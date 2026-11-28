@@ -323,7 +323,8 @@ function refs(){
   });
   return it.filter(x=>x.to>=S.start&&x.f<=S.end).sort((a,b)=>a.f<b.f?-1:1);
 }
-function render(){renderTable();renderPersons();renderDir();save()}
+function syncAbsPeople(){for(const p of S.people){if(p.name&& !S.rows.some(r=>r.pid===p.id)){const r=mk();Object.assign(r,{pid:p.id,name:p.name,cs:'',absenceOnly:true});S.rows.push(r);}}}
+function render(){syncAbsPeople();renderTable();renderPersons();renderDir();save()}
 function renderTable(){
   if(S.end<S.start)S.end=S.start;
   if((ms(S.end)-ms(S.start))/DAY>61){S.end=iso(ms(S.start)+61*DAY);say('الحد الأقصى 62 يوماً في الجدول الواحد')}
@@ -338,6 +339,7 @@ function renderTable(){
   let h='<thead><tr><th class="name">شهر '+ml+'</th>'+ds.map(m=>{const wd=new Date(m).getUTCDay();return '<th class="'+(wd===5||wd===6?'wk':'')+'">'+DN[wd]+'</th>'}).join('')+'</tr>';
   h+='<tr class="d"><th class="name">الاسم</th>'+ds.map(m=>'<th'+(al[iso(m)]?' class="warn"':'')+'>'+new Date(m).getUTCDate()+'</th>').join('')+'</tr></thead><tbody>';
   S.rows.forEach((r,i)=>{
+    if(r.absenceOnly)return;
     h+='<tr><th class="name">'+esc(nameOf(r)||'—').replace(/\s*\/\s*/g,'<br>')+'</th>'+ds.map(m=>{
       const k=iso(m),b=base(r,m),o=r.ov[k];
       let txt=o||b.v||b.abs||'',cls='',st='';
@@ -346,11 +348,12 @@ function renderTable(){
       return '<td class="'+cls+(o?' ov':'')+(swap.first&&swap.first.i===i&&swap.first.k===k?' sw':'')+'"'+st+' onclick="openMenu('+i+',\''+k+'\')">'+txt+'</td>'}).join('')+'</tr>';
   });
   $('t').innerHTML=h+'</tbody>';
-  $('em').style.display=S.rows.length?'none':'block';
+  $('em').style.display=S.rows.some(r=>!r.absenceOnly)?'none':'block';
   renderAlerts(al);renderStats(ds);renderArchive();
 }
 function renderPersons(){
-  $('ord').innerHTML=S.rows.map((r,i)=>'<div class="pc"><div class="ph"><span class="num">'+(i+1)+'</span>'+
+  syncAbsPeople();
+  $('ord').innerHTML=S.rows.map((r,i)=>r.absenceOnly?'':'<div class="pc"><div class="ph"><span class="num">'+(i+1)+'</span>'+
    nameField(r,i)+
    '<div class="mini"><button class="btn s" onclick="mv('+i+',-1)">▲</button><button class="btn s" onclick="mv('+i+',1)">▼</button><button class="btn s" onclick="delRow('+i+')">✕</button></div></div>'+
    '<div class="fg"><label class="f full">نوع الدورة (اختر من القائمة)<select onchange="setPreset('+i+',this.value)">'+Object.keys(P).map(k=>'<option value="'+k+'"'+(k===r.preset?' selected':'')+'>'+P[k].n+'</option>').join('')+'</select></label>'+
@@ -378,7 +381,7 @@ function nameField(r,i){
 function setName(i,v){const r=S.rows[i];
   if(v==='__m'){r.pid='';r.man=1}
   else if(!v){r.pid='';r.man=0;r.name=''}
-  else{const p=S.people.find(x=>x.id===v);r.pid=v;r.man=0;r.name=p?p.name:''}
+  else{const p=S.people.find(x=>x.id===v);r.pid=v;r.man=0;r.name=p?p.name:'';const hidden=S.rows.find(x=>x!==r&&x.absenceOnly&&x.pid===v);if(hidden){r.abs.push(...hidden.abs);Object.assign(r.ov,hidden.ov);S.rows.splice(S.rows.indexOf(hidden),1);}}
   render()}
 /* قائمة الموظفين */
 function renderDir(){renderDirEdit();renderDirPrint()}
@@ -410,7 +413,7 @@ function printDir(){
 function calcAlerts(ds){
   const mins=[N,OL,KL].filter(x=>(+S.min[x]||0)>0),out={};
   if(!S.rows.length||!mins.length)return out;
-  ds.forEach(m=>{const k=iso(m),cnt={};S.rows.forEach(r=>{const v=eff(r,k);cnt[v]=(cnt[v]||0)+1});
+  ds.forEach(m=>{const k=iso(m),cnt={};S.rows.forEach(r=>{if(r.absenceOnly)return;const v=eff(r,k);cnt[v]=(cnt[v]||0)+1});
     const bad=mins.filter(x=>(cnt[x]||0)<S.min[x]).map(x=>({sh:x,have:cnt[x]||0,need:+S.min[x]}));
     if(bad.length)out[k]=bad});
   return out;
@@ -427,7 +430,7 @@ function setMin(sh,v){S.min[sh]=Math.max(0,parseInt(v)||0);renderTable();save()}
 function renderStats(ds){
   const K=[N,OL,KL,L,'مرضية','اجازة وفاة','تعويضية','دورة تدريبية','سنوية'];
   $('stTbl').innerHTML='<thead><tr><th>الاسم</th>'+K.map(x=>'<th>'+x+'</th>').join('')+'<th>أيام العمل</th></tr></thead><tbody>'+
-   (S.rows.map((r,i)=>{const c={};ds.forEach(m=>{const v=eff(r,iso(m));if(v)c[v]=(c[v]||0)+1});
+   (S.rows.map((r,i)=>{if(r.absenceOnly)return '';const c={};ds.forEach(m=>{const v=eff(r,iso(m));if(v)c[v]=(c[v]||0)+1});
      return '<tr><td>'+esc(nm(r,i).split('/')[0])+'</td>'+K.map(x=>'<td>'+(c[x]||0)+'</td>').join('')+'<td><b>'+((c[N]||0)+(c[OL]||0)+(c[KL]||0))+'</b></td></tr>'}).join('')||'<tr><td class="hint">لا يوجد أشخاص بعد</td></tr>')+'</tbody>';
 }
 /* تبديل مناوبة */
@@ -456,7 +459,7 @@ function renderArchive(){
 }
 function openArchive(id){const a=S.archive.find(x=>x.id===id);if(!a)return;
   if(!confirm('سيتم استبدال الجدول الحالي بنسخة '+a.label+'. متابعة؟'))return;
-  S.rows=JSON.parse(JSON.stringify(a.rows));S.start=a.start;S.end=a.end;norm();say('تم فتح '+a.label);render()}
+  const standalone=S.rows.filter(r=>r.absenceOnly);S.rows=JSON.parse(JSON.stringify(a.rows));for(const r of standalone){const match=S.rows.find(x=>x.pid===r.pid);if(!match)S.rows.push(r);else if(match.absenceOnly){match.abs=r.abs;match.ov=r.ov;}}S.start=a.start;S.end=a.end;norm();say('تم فتح '+a.label);render()}
 function delArchive(id){if(confirm('حذف هذه النسخة من الأرشيف؟')){S.archive=S.archive.filter(x=>x.id!==id);save();renderArchive()}}
 function moveMonth(d){
   const s=ms(S.start),e=ms(S.end),full=new Date(s).getUTCDate()===1&&new Date(e+DAY).getUTCDate()===1;
@@ -508,13 +511,13 @@ function drawCal(){
    '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="calPick(\'\')">بدون تاريخ انتهاء</button><button class="btn" style="flex:1" onclick="closeMenu()">إغلاق</button></div>';
 }
 function calPick(k){S.rows[cal.i].ce=k;closeMenu();render()}
-function mv(i,d){const j=i+d,a=S.rows;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
+function mv(i,d){let j=i+d;const a=S.rows;while(j>=0&&j<a.length&&a[j].absenceOnly)j+=d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
 function ren(i,v){S.rows[i].name=v;render()}
 function setCs(i,v){S.rows[i].cs=v;render()}
 function setPreset(i,k){const r=S.rows[i];r.preset=k;if(P[k].c)r.cycle=P[k].c.slice();render()}
 function setCustom(i,v){const w=v.match(/اول ليل|اخر ليل|نهار|اجازة/g);if(w&&w.length)S.rows[i].cycle=w;render()}
 function addRow(){S.rows.push(mk());render()}
-function delRow(i){if(confirm('حذف هذا الشخص؟')){S.rows.splice(i,1);render()}}
+function delRow(i){if(confirm('حذف هذا الشخص من المناوبات؟')){const r=S.rows[i];if(r.pid&&S.people.some(p=>p.id===r.pid)){r.absenceOnly=true;r.cs='';r.ce='';}else S.rows.splice(i,1);render()}}
 function addAbs(){const f=$('af').value,t=$('at2').value||f;
   if(!S.rows.length){say('أضف شخصاً أولاً');return}
   if(!f){say('اختر تاريخ بداية الغياب');return}
@@ -607,7 +610,7 @@ printDir=function(){printReport('dir')};doPrint=function(wr){printReport('schedu
 async function loadLib(test,urls){if(test())return;for(const url of urls){try{await new Promise((ok,no)=>{const el=document.createElement('script');el.src=url;el.onload=ok;el.onerror=no;document.head.appendChild(el);});if(test())return;}catch(e){}}throw Error('تعذر تحميل المكتبة');}
 makePdf=async function(wr){await loadLib(()=>window.html2canvas,['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js']);await loadLib(()=>window.jspdf,['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js']);const root=buildReport('schedule',wr);root.style.cssText='position:absolute;top:0;left:0;width:1060px;z-index:99999;background:white;';document.body.appendChild(root);const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#000e;color:white;display:grid;place-items:center';overlay.textContent='جاري إنشاء PDF…';document.body.appendChild(overlay);const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});let first=true;try{for(const page of root.children){const cv=await html2canvas(page,{scale:2,backgroundColor:'#fff',windowWidth:1100});const w=281,h=cv.height*w/cv.width;const ratio=Math.min(1,194/h);if(!first)doc.addPage();first=false;doc.addImage(cv.toDataURL('image/png'),'PNG',(297-w*ratio)/2,8,w*ratio,h*ratio);}}finally{root.remove();overlay.remove();}return doc.output('blob');};
 pdf=async function(share,wr){say('جاري إنشاء PDF…');try{const blob=await makePdf(wr),name='schedule-'+S.start+'.pdf';if(share&&navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/pdf'})]})){const file=new File([blob],name,{type:'application/pdf'});try{await navigator.share({files:[file],title:'جدول المناوبات'});say('');return}catch(e){if(e.name==='AbortError'){say('');return}}}downloadBlob(blob,name);}catch(e){say('تعذر إنشاء PDF: '+e.message);}};
-async function exportExcel(){try{await loadLib(()=>window.XLSX,['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']);const wb=XLSX.utils.book_new();const add=(name,data,widths)=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name);};const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));add('المناوبات',[['الاسم',...dates],...S.rows.map((r,i)=>[nm(r,i),...dates.map(k=>eff(r,k))])],[30,...dates.map(()=>14)]);add('الموظفون',[dirHeaders,...dirRows()],[6,20,15,30,18,30]);add('الإحصائية',Array.from($('stTbl').rows,r=>Array.from(r.cells,c=>c.textContent)),[30,12,12,12,12,12,15,12,12]);add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);wb.Workbook={Views:[{RTL:true}]};downloadBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'schedule-'+S.start+'.xlsx');}catch(e){say('تعذر تصدير Excel: '+e.message);}}
+async function exportExcel(){try{await loadLib(()=>window.XLSX,['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']);const wb=XLSX.utils.book_new();const add=(name,data,widths)=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name);};const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));add('المناوبات',[['الاسم',...dates],...S.rows.filter(r=>!r.absenceOnly).map((r,i)=>[nm(r,i),...dates.map(k=>eff(r,k))])],[30,...dates.map(()=>14)]);add('الموظفون',[dirHeaders,...dirRows()],[6,20,15,30,18,30]);add('الإحصائية',Array.from($('stTbl').rows,r=>Array.from(r.cells,c=>c.textContent)),[30,12,12,12,12,12,15,12,12]);add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);wb.Workbook={Views:[{RTL:true}]};downloadBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'schedule-'+S.start+'.xlsx');}catch(e){say('تعذر تصدير Excel: '+e.message);}}
 /* بيانات تجريبية عند التشغيل الأول فقط */
 let fresh=false;try{fresh=!localStorage.getItem('sched3-demo-v2')}catch(e){fresh=true}
 if(fresh&&!S.initialized){
@@ -673,7 +676,7 @@ exportExcel=async function(){
  return ws;
  };
  const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));
- const schedule=add('المناوبات',[[monthLabel(S.start,S.end),...dates.map(k=>DN[new Date(ms(k)).getUTCDay()])],['الاسم',...dates.map(k=>fmt(k))],...S.rows.map((r,i)=>[nm(r,i).replace(/\s*\/\s*/g,'\n'),...dates.map(k=>eff(r,k))])],[30,...dates.map(()=>11)],2,true);
+ const schedule=add('المناوبات',[[monthLabel(S.start,S.end),...dates.map(k=>DN[new Date(ms(k)).getUTCDay()])],['الاسم',...dates.map(k=>fmt(k))],...S.rows.filter(r=>!r.absenceOnly).map((r,i)=>[nm(r,i).replace(/\s*\/\s*/g,'\n'),...dates.map(k=>eff(r,k))])],[30,...dates.map(()=>11)],2,true);
  add('الموظفون',[dirHeaders,...dirRows()],[6,22,15,30,18,30]);
  add('الإحصائية',Array.from($('stTbl').rows,(r,i)=>Array.from(r.cells,(c,j)=>i&&j&&/^\d+$/.test(c.textContent.trim())?Number(c.textContent):c.textContent)),[30,...Array(10).fill(14)]);
  add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);
