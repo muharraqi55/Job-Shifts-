@@ -216,13 +216,140 @@ td.sw{outline:3px solid #1faa59;outline-offset:-3px}
 #absNoteTooltip{position:fixed;z-index:1100;max-width:min(350px,calc(100vw - 24px));max-height:min(300px,70vh);overflow:hidden;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px #0004;padding:10px 12px;direction:rtl;pointer-events:none;font-size:12px;line-height:1.6}
 #absNoteTooltip[hidden]{display:none!important}.abs-note-detail{padding:8px 0;border-bottom:1px solid var(--bd)}.abs-note-detail:last-child{border-bottom:0}.abs-note-detail small{display:block;color:var(--mut);margin:3px 0}.abs-note-text{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.65}.abs-note-detail .abs-note-text{margin-top:4px}
 @media(pointer:coarse){#t .absence-note-icon{min-width:28px;min-height:28px}}
-@media print{.absence-note-icon,#absNoteTooltip{display:none!important}#reportPrint .absence-flow td:last-child{white-space:pre-wrap!important;overflow-wrap:anywhere!important;min-width:0}}
+@media print{.absence-note-icon,#absNoteTooltip{display:none!important}#reportPrint .absence-duration-report.notes-visible th:nth-child(8),#reportPrint .absence-duration-report.notes-visible td:nth-child(8){width:22%;min-width:0}#reportPrint .absence-duration-report.notes-visible td:nth-child(8){white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-align:right!important;color:#111!important}}
 </style>
 <style>
 .history-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.history-toolbar .btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 10px}.history-toolbar .btn:disabled{opacity:.42;cursor:not-allowed}.history-toolbar .btn span{font-size:11px;min-width:19px;text-align:center;border:1px solid var(--bd);border-radius:8px;padding:1px 3px}.history-toolbar small{color:var(--mut);font-size:11px}.history-list{max-height:45vh;overflow:auto;overscroll-behavior:contain}.history-entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 3px;border-bottom:1px solid var(--bd);font-size:13px}.history-entry small{color:var(--mut);white-space:nowrap}.history-entry:last-child{border-bottom:0}.history-title{font-size:13px;margin:12px 0 3px;color:var(--acc)}
 #reportPrint .absence-duration-report th:nth-child(7),#reportPrint .absence-duration-report td:nth-child(7){white-space:nowrap!important;min-width:64px;width:11%;text-align:center!important;font-weight:bold}
 @media(max-width:480px){.history-toolbar small{flex-basis:100%}.history-toolbar .btn{padding:7px 8px;font-size:12px}}
 @media print{#historyToolbar{display:none!important}#reportPrint .absence-duration-report th:nth-child(7),#reportPrint .absence-duration-report td:nth-child(7){min-width:0;width:11%;font-size:11px}}
+</style>
+<style id="groupFixedFooter">
+/* Keep the group form actions outside the scrolling region. */
+#menu.on{z-index:1200}
+body:has(#menu.on) :is(#quickNavUI,#remFloat,#remPopup,#absNoteTooltip){visibility:hidden!important;pointer-events:none!important}
+#mbox:has(> .group-modal-body){display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:92vh;max-height:92dvh;min-height:0}
+#mbox > .group-modal-head{flex:0 0 auto;padding:14px 14px 10px;border-bottom:1px solid var(--bd);margin:0;line-height:1.5}
+#mbox > .group-modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 14px;scroll-padding-bottom:12px}
+#mbox > .group-modal-footer{flex:0 0 auto;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px 12px;box-shadow:0 -3px 12px #0000000a}
+#mbox .group-modal-actions{display:flex;gap:8px;align-items:stretch}
+#mbox .group-modal-actions > button{flex:1 1 0;min-width:0;min-height:44px;text-align:center;white-space:normal;margin:0}
+#mbox .group-modal-footer > button{width:100%;min-height:44px;margin:0 0 8px;text-align:center;white-space:normal}
+#mbox .group-modal-footer #grpCount{font-size:12px;color:var(--mut);line-height:1.5;margin:0 0 8px}
+#mbox #grpNote,#mbox #grpSearch{display:block;width:100%;max-width:100%;margin-top:4px}
+#mbox #grpNote{font:inherit;font-size:14px;color:var(--fg);background:var(--inp);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;resize:vertical}
+#mbox #grpChoices{max-height:none;overflow:visible}
+#mbox #grpChoices label>span{min-width:0;overflow-wrap:anywhere}
+@media(max-height:440px){#mbox:has(> .group-modal-body){max-height:98vh;max-height:98dvh}#mbox > .group-modal-head{padding:6px 12px}#mbox > .group-modal-footer{padding:6px 12px}#mbox .group-modal-footer #grpCount{margin-bottom:4px}}
+</style>
+<style>#scheduleNoteHint[hidden]{display:none!important}#t .d th bdi{white-space:nowrap}</style>
+<style id="universalDialogAndNamePicker">
+/* Keep native controls in the application's selected color scheme even on macOS. */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+select{min-width:0;max-width:100%;color:var(--fg);background-color:var(--inp)}
+select option,select optgroup{color:var(--fg);background-color:var(--card)}
+.ph>label{min-width:0}
+.employee-native[hidden],.employee-picker-panel[hidden]{display:none!important}
+.employee-picker{position:relative;width:100%;min-width:0;margin-top:4px}
+.employee-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;text-align:right;min-height:40px;color:var(--fg);background:var(--inp)}
+.employee-picker-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.employee-picker-trigger .employee-chevron{flex:none;font-size:12px;color:var(--mut)}
+.employee-picker-panel{margin-top:5px;width:100%;max-width:520px;min-width:0;padding:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);box-shadow:var(--sh)}
+.employee-picker-panel>input{display:block;width:100%;min-width:0;box-sizing:border-box;margin-bottom:5px}
+.employee-picker-list{max-height:min(240px,36vh);overflow:auto;overscroll-behavior:contain;display:grid;gap:3px}
+.employee-picker-option{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:right;min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5;background:var(--card);color:var(--fg);padding:8px}
+.employee-picker-option>span:first-child{min-width:0;flex:1}
+.employee-picker-option small{color:var(--mut);flex:none;font-size:11px}
+.employee-picker-option[aria-selected="true"]{border-color:var(--acc);background:var(--inp);font-weight:bold}
+.employee-picker-option:focus-visible,.employee-picker-trigger:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.employee-picker-empty{padding:8px;color:var(--mut);font-size:12px}
+.ph:has(.employee-picker-panel:not([hidden])){align-items:flex-start}
+.ph:has(.employee-picker-panel:not([hidden]))>.mini{margin-top:21px}
+.group-delete-action{color:#c52d49;border-color:#c52d4966}
+:root[data-theme="dark"] .group-delete-action{color:#ff8a9d;border-color:#ff8a9d77}
+.btn.danger-confirm{background:#ad2540;border-color:#ad2540;color:#fff;font-weight:bold}
+/* All dialogs use a permanently visible header and footer; only the middle scrolls. */
+#menu{padding:8px;box-sizing:border-box}
+#mbox:has(>.modal-body),#mbox:has(>.group-modal-body){display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;width:min(400px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+#mbox.wide:has(>.modal-body),#mbox.wide:has(>.group-modal-body){width:min(520px,100%)}
+#mbox>.modal-head,#mbox>.group-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;margin:0;padding:10px 14px;border-bottom:1px solid var(--bd);line-height:1.45;overflow-wrap:anywhere}
+#mbox .modal-close-x{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--bd);border-radius:8px;background:var(--inp);color:var(--fg);font-size:23px;line-height:1;cursor:pointer;padding:0}
+#mbox>.modal-body,#mbox>.group-modal-body{flex:1 1 auto;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 14px;scroll-padding:12px}
+#mbox>.modal-footer,#mbox>.group-modal-footer{flex:0 0 auto;background:var(--card);border-top:1px solid var(--bd);padding:9px 12px max(9px,env(safe-area-inset-bottom));box-shadow:0 -3px 12px #00000012}
+#mbox>.modal-footer{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+#mbox>.modal-footer>button{flex:1 1 125px;width:auto;min-width:0;min-height:40px;white-space:normal;overflow-wrap:anywhere;margin:0;text-align:center;padding:8px 9px}
+#mbox>.modal-footer>.modal-action-group{display:flex!important;flex:1 1 100%;margin:0!important;gap:6px}
+#mbox>.modal-footer>.modal-action-group>button{min-width:0;min-height:40px;white-space:normal}
+#mbox>.modal-body .history-list,#mbox>.modal-body #overlapPreview{max-height:none!important;overflow:visible!important}
+#mbox>.modal-body label.f{margin:6px 0}
+#mbox .modal-body .employee-picker-panel{max-width:none}
+#remPopup>button:first-child{position:sticky;top:0;z-index:2;background:var(--inp);color:var(--fg);box-shadow:0 2px 8px #0002}
+#quickNavPanel>.quick-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:var(--card);z-index:2;padding-bottom:5px}
+#quickNavPanel .quick-nav-close{width:auto;margin:0;padding:4px 10px;text-align:center;flex:none}
+@media(max-width:480px){#mbox>.modal-body,#mbox>.group-modal-body{padding:9px 11px}#mbox>.modal-head,#mbox>.group-modal-head{padding:8px 11px}#mbox .modal-footer>button{font-size:13px}}
+@media(max-height:420px){#menu{padding:4px}#mbox:has(>.modal-body),#mbox:has(>.group-modal-body){max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px)}#mbox>.modal-head,#mbox>.group-modal-head{padding:4px 9px}#mbox>.modal-body,#mbox>.group-modal-body{padding:6px 9px}#mbox>.modal-footer,#mbox>.group-modal-footer{padding:5px 8px;gap:4px}#mbox>.modal-footer>button,#mbox .group-modal-actions>button{min-height:34px;padding:5px 7px}#mbox .modal-close-x{width:30px;height:30px}}
+@media print{.employee-picker{display:none!important}}
+</style>
+<style id="annualFormLayout">
+.person-group-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#annualBox[hidden],#absFromField[hidden],#absToField[hidden]{display:none!important}
+#annualBox{min-width:0;margin:0;background:var(--inp);padding:12px}
+#annualBox .annual-heading{display:block;font-size:15px;color:var(--fg)}
+#annualBox .annual-instruction{margin:5px 0 12px}
+#annualBox #annualModeDesc{display:block;margin-top:4px;color:var(--mut)}
+#annualBox #annualOld{width:auto}
+#annualBox #annualDays{width:100%;max-width:260px;margin-bottom:9px}
+#annualBox #annualResult{margin-top:10px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);line-height:1.7;overflow-wrap:anywhere}
+</style>
+<style>
+#swapToField[hidden],#swapBFromField[hidden]{display:none!important}
+.swap-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.swap-tools .btn{white-space:normal}
+.swap-tools .hint{flex:1 1 160px;margin:0}
+#t .swap-marked{box-shadow:inset 0 0 0 2px #2178b6!important}
+#t .swap-day-mark{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;margin-inline-start:4px;padding:0;border:1px solid #2678b6;border-radius:5px;background:#edf7ff;color:#15578a;min-width:23px;min-height:23px;line-height:1;cursor:pointer;font-size:14px;font-weight:800}
+#t .swap-day-mark::before{content:"↔"}
+[data-theme="dark"] #t .swap-day-mark{background:#15364e;color:#bde8ff;border-color:#6fb9eb}
+#t .swap-picked{outline:2px solid #e2a018;outline-offset:-2px}
+.swap-preview{border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:8px 0}
+.swap-preview .swap-preview-scroll{max-height:295px;overflow:auto}
+.swap-preview table,.swap-detail-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+.swap-preview th,.swap-preview td,.swap-detail-table th,.swap-detail-table td{padding:7px;border-bottom:1px solid var(--bd);vertical-align:top;overflow-wrap:anywhere}
+.swap-preview th,.swap-detail-table th{background:var(--soft,#e9eef8);color:var(--text,#182130)}
+[data-theme="dark"] .swap-preview th,[data-theme="dark"] .swap-detail-table th{background:#283343;color:#f5f7fa}
+.swap-preview .swap-preview-error{color:#b43b32}
+[data-theme="dark"] .swap-preview .swap-preview-error{color:#ffada7}
+.swap-state{font-size:12px;padding:3px 7px;border-radius:8px;font-weight:700;display:inline-block}
+.swap-state.active{background:#dcf4e6;color:#16613d}.swap-state.changed{background:#fff2d9;color:#925700}.swap-state.cancelled{background:#eeedf0;color:#54505b}
+.swap-record{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:6px 0;border:1px solid var(--bd);border-radius:10px}
+.swap-record .swap-record-info{min-width:0;flex:1;overflow-wrap:anywhere}.swap-record small{display:block;margin-top:4px;color:var(--mut)}
+.swap-record .btn{flex:none}
+.swap-record-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:flex-end;flex:0 0 auto}
+.swap-record-delete{color:#b62c42;border-color:#d9a7b0}
+[data-theme="dark"] .swap-record-delete{color:#ffb7c3;border-color:#935461}
+@media(max-width:480px){.swap-record-actions{flex-direction:column;align-items:stretch}}
+@media(max-width:480px){.swap-record{align-items:flex-start}.swap-preview th,.swap-preview td,.swap-detail-table td,.swap-detail-table th{font-size:12px;padding:5px}.swap-tools .hint{flex-basis:100%}}
+@media print{#t .swap-day-mark,.swap-tools{display:none!important}#t .swap-marked{box-shadow:none!important}}
+</style>
+<style>
+#swapNote{display:block;width:100%;box-sizing:border-box;min-height:66px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:inherit;font:inherit;resize:vertical}
+#swapSave:disabled{opacity:.45;cursor:not-allowed}
+#t .temporary-duty-label{display:block;font-size:11px;font-weight:normal;color:var(--mut);line-height:1.25}
+#t .swap-no-duty{color:var(--mut);font-size:12px}
+/* The report is cloned without the original #t id, so style its label explicitly. */
+.report-page .temporary-duty-label,.merged-print-table .temporary-duty-label{display:inline;font-size:inherit;font-weight:inherit;white-space:nowrap;color:inherit}
+@media print{#t .temporary-duty-label{display:inline;font-size:inherit;font-weight:inherit;color:inherit;white-space:nowrap}}
+.cycle-period-section{margin-top:8px;border-top:1px solid var(--bd);padding-top:8px}
+.cycle-periods>summary{padding:6px 2px;min-height:32px}
+.cycle-periods>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:5px}
+.cycle-periods-body{padding-top:3px}
+.cycle-period-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--bd)}
+.cycle-period-line:last-child{border-bottom:0}
+.cycle-period-line>span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.cycle-period-line>button{flex:none}
+.cycle-period-actions{display:flex;justify-content:flex-start;margin-top:6px}
+@media(max-width:480px){.cycle-period-line>span{flex-basis:140px}.cycle-period-actions>.btn{max-width:100%;white-space:normal}}
 </style>
 </head>
 <body>
@@ -247,8 +374,9 @@ td.sw{outline:3px solid #1faa59;outline-offset:-3px}
 <div class="card paper" id="cap">
   <div class="ptitle" id="pt"></div><div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><label>عرض الجدول <select id="scheduleView" onchange="scheduleMode=this.value;renderTable()"><option value="both">المجموعات والمنفردون</option><option value="groups">المجموعات فقط</option><option value="single">جميع الموظفين (منفردون)</option></select></label></div>
   <div id="historyToolbar" class="noprint history-toolbar" aria-label="التراجع وإعادة العمليات"><button type="button" class="btn" id="histUndo" disabled title="تراجع (Ctrl/⌘ + Z)">↶ تراجع <span id="histUndoCount">0</span></button><button type="button" class="btn" id="histRedo" disabled title="إعادة (Ctrl/⌘ + Shift + Z)">↷ إعادة <span id="histRedoCount">0</span></button><button type="button" class="btn" id="histOpen">◷ سجل العمليات</button><small id="histHint" aria-live="polite">آخر 100 عملية خلال الجلسة الحالية</small></div>
+  <div class="swap-tools noprint"><button type="button" class="btn p" onclick="toggleSwap()" id="swapTableBtn">↔ تبديل المناوبات</button><button type="button" class="btn" onclick="swapLogAsk()">📋 سجل التبديلات <span id="swapLogCount">0</span></button><small class="hint" id="swapTableHint">↔ اضغط العلامة في الخانة لمعرفة تفاصيل التبديل.</small></div>
   <div class="ref" id="ref" hidden style="display:none!important"></div>
-  <div class="mobile-scroll-hint noprint" style="display:none">↔ اسحب الجدول أفقياً لعرض بقية الأيام</div><div class="wrap"><table id="t"></table><div class="empty" id="em">لا يوجد أشخاص بعد. افتح "الأشخاص والدورات" بالأسفل واضغط "+ إضافة شخص".</div></div>
+  <div id="scheduleNoteHint" class="hint noprint" hidden>عند عرض عدة أشهر، تظهر علامة الملاحظة في يوم الغياب فقط. الخانات الفارغة خارج فترة الدورة أو المجموعة لا تُحتسب إجازة.</div><div class="mobile-scroll-hint noprint" style="display:none">↔ اسحب الجدول أفقياً لعرض بقية الأيام</div><div class="wrap"><table id="t"></table><div class="empty" id="em">لا يوجد أشخاص بعد. افتح "الأشخاص والدورات" بالأسفل واضغط "+ إضافة شخص".</div></div>
   <div class="foot">تم إنشاء الموقع بواسطة <bdi dir="ltr">muharraqi</bdi> — جميع الحقوق محفوظة © <bdi dir="ltr">muharraqi</bdi></div>
 </div>
 
@@ -274,8 +402,8 @@ td.sw{outline:3px solid #1faa59;outline-offset:-3px}
   <details open><summary>👥 الأشخاص والدورات</summary>
     <div id="groupPanel"></div><div id="ord"></div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button class="btn p" onclick="addRow()">+ إضافة شخص</button>
-      <button class="btn" onclick="clearOv()">مسح تعديلات الخانات</button>
+      <button type="button" class="btn p" onclick="groupAsk()">+ إنشاء مجموعة مناوبات</button>
+      <button type="button" class="btn p" onclick="addRow()">+ إضافة شخص</button>
     </div>
     <div class="hint">اضغط على أي خانة في الجدول لاختيار: اول ليل، اخر ليل، نهار، اجازة، مرضية، اجازة وفاة، تعويضية، دورة تدريبية، سنوية. استخدم "/" في الاسم لسطر جديد.</div>
   </details>
@@ -286,13 +414,14 @@ td.sw{outline:3px solid #1faa59;outline-offset:-3px}
     <div class="fg">
       <label class="f">الشخص<select id="ap"></select></label>
       <label class="f">نوع الغياب<select id="at"></select></label>
-      <label class="f">من تاريخ<input type="date" id="af"></label>
-      <label class="f">إلى تاريخ<input type="date" id="at2"></label>
+      <label class="f" id="absFromField">من تاريخ<input type="date" id="af"></label>
+      <label class="f" id="absToField">إلى تاريخ<input type="date" id="at2"></label>
+      <div id="annualBox" hidden class="pc full"><b class="annual-heading">📅 رزنامة السنوية</b><p class="hint annual-instruction">اختر يوم البداية من الرزنامة وأدخل عدد أيام الإجازة؛ تُحسب النهاية تلقائياً.</p><label class="f" style="margin-bottom:10px"><span><input type="checkbox" id="annualOld" onchange="hideAbsSaved();annualToggle()"> <b id="annualMode">📌 يعتمد تاريخ اليوم الحالي</b></span><span id="annualModeDesc">التواريخ الماضية معطلة</span></label><div class="cn"><button type="button" class="btn" onclick="annualNav(-1)">‹</button><b id="annualTitle"></b><button type="button" class="btn" onclick="annualNav(1)">›</button></div><label class="f">عدد أيام السنوية<input id="annualDays" type="number" min="1" max="3660" value="33" oninput="hideAbsSaved();annualDraw()"></label><div class="cg" id="annualGrid"></div><div id="annualResult" class="hint" role="status" aria-live="polite"></div></div>
       <label class="f full">📝 سبب الغياب / الملاحظات (اختياري)<textarea id="absNote" class="abs-note-input" rows="3" placeholder="اكتب سبب الغياب أو أي ملاحظة..."></textarea><small class="abs-note-hint">يُحفظ النص في سجل الغياب فقط؛ ويمكن الاطلاع عليه من علامة الملاحظة في الجدول.</small></label>
       <label class="f full" style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" id="apz" checked> تكمل الدورة بعد العودة من حيث توقفت</label>
-      <label class="f full" id="remToggle"><span><input type="checkbox" id="remOn" onchange="remFields()"> 🔔 تنبيه قبل العودة للدوام</span></label><div id="remFields" class="full" hidden><label class="f">موعد التنبيه<select id="remLead" onchange="remFields()"><option value="7">قبل أسبوع</option><option value="3">قبل 3 أيام</option><option value="1">قبل يوم</option><option value="0">يوم العودة</option><option value="custom">موعد مخصص</option></select></label><label class="f">الساعة<input id="remTime" type="time" value="09:00"></label><label class="f" id="remCustomLabel" hidden>التاريخ المخصص<input id="remCustom" type="date"></label></div><button id="absSaveBtn" class="btn p full" onclick="addAbs()">إضافة الغياب</button><button id="absCancelBtn" class="btn full" hidden onclick="cancelAbsEdit()">إلغاء التعديل</button><div id="absSavedInfo" class="full hint" hidden role="status" aria-live="polite"><div id="absSavedText"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn s" id="absNextPeriod">＋ إضافة فترة أخرى لنفس الموظف</button><button type="button" class="btn s" id="absShowPeriod">عرض شهر الحالة في الجدول</button></div></div>
+      <label class="f full" id="remToggle"><span><input type="checkbox" id="remOn" onchange="remFields()"> 🔔 تنبيه قبل العودة للدوام</span></label><div id="remFields" class="full" hidden><label class="f">موعد التنبيه<select id="remLead" onchange="remFields()"><option value="7">قبل أسبوع</option><option value="3">قبل 3 أيام</option><option value="1">قبل يوم</option><option value="0">يوم العودة</option><option value="custom">موعد مخصص</option></select></label><label class="f">الساعة<input id="remTime" type="time" value="09:00"></label><label class="f" id="remCustomLabel" hidden>التاريخ المخصص<input id="remCustom" type="date"></label></div><button id="absSaveBtn" class="btn p full" onclick="addAbs()">حفظ</button><button id="absCancelBtn" class="btn full" hidden onclick="cancelAbsEdit()">إلغاء التعديل</button><div id="absSavedInfo" class="full hint" hidden role="status" aria-live="polite"><div id="absSavedText"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn s" id="absNextPeriod">＋ إضافة فترة أخرى لنفس الموظف</button><button type="button" class="btn s" id="absShowPeriod">عرض شهر الحالة في الجدول</button></div></div>
     </div>
-    <div id="annualBox" hidden class="pc"><label class="f" style="margin-bottom:10px"><span><input type="checkbox" id="annualOld" onchange="annualToggle()"> <b id="annualMode">📌 يعتمد تاريخ اليوم الحالي</b></span><span id="annualModeDesc">التواريخ الماضية معطلة</span></label><div class="cn"><button class="btn" onclick="annualNav(-1)">‹</button><b id="annualTitle"></b><button class="btn" onclick="annualNav(1)">›</button></div><label class="f">عدد أيام السنوية<input id="annualDays" type="number" min="1" max="3660" value="33" oninput="annualDraw()"></label><div class="cg" id="annualGrid"></div><div id="annualResult" class="hint"></div></div><div id="abl"></div><button class="btn" style="margin-top:10px" onclick="absencePrintAsk()">🖨 طباعة سجلات الموظفين</button>
+    <div id="abl"></div><button class="btn" style="margin-top:10px" onclick="absencePrintAsk()">🖨 طباعة سجلات الموظفين</button>
   </details>
 </div>
 
@@ -309,7 +438,7 @@ td.sw{outline:3px solid #1faa59;outline-offset:-3px}
     <div class="dwrap"><table class="dtb"><thead><tr><th>م</th><th>رقم التسلسل الموظف</th><th>الدرجات الوظيفية</th><th>الاسم</th><th>رقم الهاتف</th><th>الملاحظات</th><th></th></tr></thead><tbody id="dirEdit"></tbody></table></div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
       <button class="btn p" onclick="addPerson()">+ إضافة موظف</button>
-      <button class="btn" onclick="printDir()">🖨 طباعة القائمة فقط</button>
+      <button class="btn" onclick="printDir()">🖨 طباعة قائمة الموظفين</button>
     </div>
     <div class="hint">الأسماء هنا تظهر في قائمة اختيار الاسم داخل "الأشخاص والدورات".</div>
   </details>
@@ -378,22 +507,85 @@ const mk=()=>({name:'',pid:'',man:0,preset:'g',cycle:P.g.c.slice(),cs:S.start,ce
 function findAbs(r,k){return r.abs.find(a=>k>=a.from&&k<=a.to)}
 function pure(r,m,sh){
   if(r.preset==='w'){const wd=new Date(m).getUTCDay();return(wd===5||wd===6)?L:N}
-  const n=r.cycle.length,d=Math.round((m-ms(r.cs))/DAY)-(sh||0);
+  const n=r.cycle.length,d=Math.round((m-ms(r.phaseStart||r.cs))/DAY)-(sh||0);
   return r.cycle[((d%n)+n)%n];
 }
+function cyclePeriods(r){return [...(Array.isArray(r.cycleHistory)?r.cycleHistory.map(p=>p.synchronized&&p.groupId===undefined?{...p,groupId:r.groupId||'',groupName:r.groupName||''}:p):[]),...(r.cs?[{cs:r.cs,ce:r.ce||'',preset:r.preset,cycle:r.cycle, note:r.cycleNote||'',phaseStart:r.cyclePhaseStart||r.cs, synchronized:!!r.groupId,groupId:r.groupId||'',groupName:r.groupName||''}]:[])];}
+function cycleAt(r,k){return cyclePeriods(r).find(p=>p.cs&&k>=p.cs&&(!p.ce||k<=p.ce));}
 function sharedGroup(r,k){
-  if(!r.groupId||r.absenceOnly)return null;
-  const g=groupMembers(r.groupId)[0];
-  return g&&g.cs&&k>=g.cs&&(!g.ce||k<=g.ce)?g:null;
+  if(r.absenceOnly)return null;
+  const p=cycleAt(r,k);return p?.synchronized?p:null;
 }
-function effectiveOverride(r,k){const o=r.ov[k];return sharedGroup(r,k)&&!T[o]?undefined:o;}
+// Explicit day changes are tied to the group that was active on that date.
+const DAY_SHIFTS=[OL,KL,N,L];
+// A temporary substitution is neither a permanent cycle nor a recorded absence.
+const SWAP_NO_DUTY='بدون مناوبة';
+function swapTempValue(r,k){const v=r.swapTemp?.[k]?.value;return DAY_SHIFTS.includes(v)||v===SWAP_NO_DUTY?v:undefined;}
+function clearSwapTemp(r,k){if(r.swapTemp){delete r.swapTemp[k];if(!Object.keys(r.swapTemp).length)delete r.swapTemp;}}
+function temporaryOnDate(r,k){return !!swapTempValue(r,k);}
+// Visibility is a dated question, not merely whether this row ever held a cycle.
+// A historical assignment is kept for archive/printing but must not create an empty row next month.
+function scheduleHasCycle(r,from=S.start,to=S.end){
+ return !!r&&!r.absenceOnly&&cyclePeriods(r).some(p=>p.cs&&p.cs<=to&&(!p.ce||p.ce>=from));
+}
+function scheduleHasTemporary(r,from=S.start,to=S.end){
+ return !!r&&Object.keys(r.swapTemp||{}).some(k=>k>=from&&k<=to&&temporaryOnDate(r,k));
+}
+function scheduleRowVisible(r,from=S.start,to=S.end){
+ return !!r&&!!nameOf(r).trim()&&(scheduleHasCycle(r,from,to)||scheduleHasTemporary(r,from,to));
+}
+function scheduleTemporaryOnly(r,from=S.start,to=S.end){
+ return scheduleHasTemporary(r,from,to)&&!scheduleHasCycle(r,from,to);
+}
+function scheduleDayValue(r,k){
+ return !scheduleHasCycle(r,k,k)&&!temporaryOnDate(r,k)?'':eff(r,k);
+}
+function setSwapTemp(r,k,v,recordId){(r.swapTemp||={})[k]={value:v,recordId};}
+function groupDayOverride(r,k){
+  const g=sharedGroup(r,k),o=r.groupDayOv?.[k];
+  return g&&o&&o.groupId===g.groupId&&DAY_SHIFTS.includes(o.value)?o.value:undefined;
+}
+function clearGroupDayOverride(r,k){if(r.groupDayOv){delete r.groupDayOv[k];if(!Object.keys(r.groupDayOv).length)delete r.groupDayOv;}}
+function effectiveOverride(r,k){
+  if(findAbs(r,k))return undefined;
+  const o=r.ov[k];
+  if(T[o])return o;
+  const temporary=swapTempValue(r,k);if(temporary!==undefined)return temporary;
+  if(r.absenceOnly)return undefined;
+  if(!sharedGroup(r,k))return o;
+  return T[o]?o:groupDayOverride(r,k);
+}
+function setDayShiftOverride(r,k,v){
+  clearSwapTemp(r,k);
+  if(!scheduleHasCycle(r,k,k)&&DAY_SHIFTS.includes(v)){
+    setSwapTemp(r,k,v,'manual');return;
+  }
+  const g=sharedGroup(r,k),b=base(r,ms(k));
+  if(g){
+    clearGroupDayOverride(r,k);
+    if(DAY_SHIFTS.includes(v)&&v!==b.v){(r.groupDayOv||={})[k]={groupId:g.groupId,value:v};}
+  }else{
+    delete r.ov[k];
+    if(DAY_SHIFTS.includes(v)&&v!==b.v)r.ov[k]=v;
+  }
+}
+function migrateGroupDayOverrides(r,oldPeriods,newPeriods){
+  const at=(periods,k)=>periods.find(p=>p.cs&&p.cs<=k&&(!p.ce||k<=p.ce));
+  for(const [k,o] of Object.entries(r.groupDayOv||{})){
+    const was=at(oldPeriods,k),now=at(newPeriods,k);
+    if(now?.groupId===o.groupId)continue;
+    // Dissolving a group or removing a member leaves their existing course individual.
+    if(was?.groupId===o.groupId&&now&&!now.groupId&&DAY_SHIFTS.includes(o.value)&&!findAbs(r,k)&&!T[r.ov[k]])r.ov[k]=o.value;
+    clearGroupDayOverride(r,k);
+  }
+}
 function base(r,m){
   const k=iso(m),a=findAbs(r,k);if(a)return{abs:a.type};
   const g=sharedGroup(r,k);if(g)return{v:pure(g,m,0)};
-  if(!r.cs||k<r.cs||(r.ce&&k>r.ce))return{v:''};
-  const c0=ms(r.cs);let sh=0;
+  const p=r.absenceOnly?null:cycleAt(r,k);if(!p)return{v:''};
+  const c0=ms(p.phaseStart||p.cs);let sh=0;
   r.abs.forEach(x=>{if(x.pause&&x.to<k){const f=Math.max(ms(x.from),c0);const len=(ms(x.to)-f)/DAY+1;if(len>0)sh+=len}});
-  return{v:pure(r,m,sh)};
+  return{v:pure(p,m,sh)};
 }
 function refs(){
   const it=[];
@@ -407,30 +599,31 @@ function refs(){
   return it.filter(x=>x.to>=S.start&&x.f<=S.end).sort((a,b)=>a.f<b.f?-1:1);
 }
 function syncAbsPeople(){for(const p of S.people){if(p.name&& !S.rows.some(r=>r.pid===p.id)){const r=mk();Object.assign(r,{pid:p.id,name:p.name,cs:'',absenceOnly:true});S.rows.push(r);}}}
-function render(){syncAbsPeople();S.rows.forEach(normalizeAbsOverrides);renderTable();renderPersons();renderDir();save()}
+function render(){syncAbsPeople();S.rows.forEach(normalizeAbsOverrides);syncSwapLog();renderTable();renderPersons();renderDir();save()}
 function renderTable(){
   if(S.end<S.start)S.end=S.start;
   if((ms(S.end)-ms(S.start))/DAY>61){S.end=iso(ms(S.start)+61*DAY);say('الحد الأقصى 62 يوماً في الجدول الواحد')}
   $('start').value=S.start;$('end').value=S.end;
   const s=ms(S.start),cnt=(ms(S.end)-s)/DAY+1,ds=[];for(let i=0;i<cnt;i++)ds.push(s+i*DAY);
   const m1=new Date(s).getUTCMonth()+1,m2=new Date(ms(S.end)).getUTCMonth()+1,ml=m1===m2?m1:m1+'-'+m2;
+  const multiMonth=S.start.slice(0,7)!==S.end.slice(0,7);
   $('pt').textContent='جدول المناوبات — شهر '+ml+' ('+S.start+' ← '+S.end+')';
   const rf=refs();
   const al=calcAlerts(ds);
   $('ref').style.display='none';$('ref').innerHTML='';
   let h='<thead><tr><th class="name">شهر '+ml+'</th>'+ds.map(m=>{const wd=new Date(m).getUTCDay();return '<th class="'+(wd===5||wd===6?'wk':'')+'">'+DN[wd]+'</th>'}).join('')+'</tr>';
-  h+='<tr class="d"><th class="name">الاسم</th>'+ds.map(m=>'<th'+(al[iso(m)]?' class="warn"':'')+'>'+new Date(m).getUTCDate()+'</th>').join('')+'</tr></thead><tbody>';
+  h+='<tr class="d"><th class="name">الاسم</th>'+ds.map(m=>{const k=iso(m);return '<th data-calendar-date="'+k+'" title="'+k+'"'+(al[k]?' class="warn"':'')+'>'+(multiMonth?'<bdi dir="ltr">'+fmt(k)+'</bdi>':new Date(m).getUTCDate())+'</th>'}).join('')+'</tr></thead><tbody>';
   S.rows.forEach((r,i)=>{
-    if(r.absenceOnly)return;
-    h+='<tr data-note-row="'+i+'"><th class="name">'+esc(nameOf(r)||'—').replace(/\s*\/\s*/g,'<br>')+'</th>'+ds.map(m=>{
+    if(!scheduleRowVisible(r))return;
+    h+='<tr data-note-row="'+i+'"><th class="name">'+esc(nameOf(r)||'—').replace(/\s*\/\s*/g,'<br>')+(scheduleTemporaryOnly(r)?' <small class="temporary-duty-label">(تكليف مؤقت)</small>':'')+'</th>'+ds.map(m=>{
       const k=iso(m),b=base(r,m),o=effectiveOverride(r,k);
-      let txt=o||b.v||b.abs||'',cls='',st='';
-      if(T[txt]||(!o&&b.abs)){cls='abs';st=' style="background:'+tc(txt)+'"'}
-      else if(txt===L)cls='off';
+      let txt=scheduleDayValue(r,k),cls='',st='';
+      if(T[txt]){cls='abs';st=' style="background:'+tc(txt)+'"'}
+      else if(txt===L)cls='off';else if(txt===SWAP_NO_DUTY)cls='swap-no-duty';
       return '<td data-note-date="'+k+'" data-note-members="'+i+'" class="'+cls+(o?' ov':'')+(swap.first&&swap.first.i===i&&swap.first.k===k?' sw':'')+'"'+st+' onclick="openMenu('+i+',\''+k+'\')">'+txt+'</td>'}).join('')+'</tr>';
   });
   $('t').innerHTML=h+'</tbody>';
-  $('em').style.display=S.rows.some(r=>!r.absenceOnly)?'none':'block';
+  $('em').style.display=S.rows.some(r=>scheduleRowVisible(r))?'none':'block';
   renderAlerts(al);renderStats(ds);renderArchive();
 }
 function renderPersons(){
@@ -455,15 +648,20 @@ function nameField(r,i){
   const man=!ex&&(r.man||r.name);
   const sel=ex?r.pid:(man?'__m':'');
   return '<label class="f">الاسم (اختر من القائمة)<select onchange="setName('+i+',this.value)"><option value="">— اختر الاسم —</option>'+
-   S.people.filter(p=>p.name&&(p.id===r.pid||!S.rows.some(x=>x!==r&&!x.absenceOnly&&x.pid===p.id))).map(p=>'<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')+
+   S.people.filter(p=>p.name&&(p.id===r.pid||!nameOf(r).trim()||!S.rows.some(x=>x!==r&&!x.absenceOnly&&x.pid===p.id))).map(p=>'<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+(p.id!==r.pid&&S.rows.some(x=>x!==r&&!x.absenceOnly&&x.pid===p.id)?' — إضافة دورة فردية':'')+'</option>').join('')+
    '<option value="__m"'+(sel==='__m'?' selected':'')+'>✏ كتابة اسم يدوي</option></select>'+
    (man?'<input style="margin-top:6px" value="'+esc(r.name)+'" placeholder="اكتب الاسم" onchange="ren('+i+',this.value)">':'')+
    (S.people.length?'':'<span style="display:block;margin-top:4px">أضف الأسماء أولاً في "قائمة الموظفين" بالأسفل</span>')+'</label>';
 }
 function setName(i,v){const r=S.rows[i];if(v&&v!=='__m'&&S.rows.some(x=>x!==r&&!x.absenceOnly&&x.pid===v)){alert('هذا الموظف موجود بالفعل في دورة مناوبات');render();return;}
+  const newPid=v==='__m'?'':v||'';
+  if((r.pid||'')!==newPid&&r.swapIdentity){
+   if(swapLogRecords().some(rec=>[rec.a?.id,rec.b?.id].includes(r.swapIdentity)&&rec.pairs?.some(p=>swapPairMatches(rec,p)))){alert('يوجد تبديل مناوبات نشط لهذا الموظف. ألغِ التبديل من سجل التبديلات قبل استبدال الموظف.');renderPersons();return;}
+   delete r.swapIdentity;
+  }
   if(v==='__m'){r.pid='';r.man=1}
   else if(!v){r.pid='';r.man=0;r.name=''}
-  else{const p=S.people.find(x=>x.id===v);r.pid=v;r.man=0;r.name=p?p.name:'';const hidden=S.rows.find(x=>x!==r&&x.absenceOnly&&x.pid===v);if(hidden){r.abs.push(...hidden.abs);Object.assign(r.ov,hidden.ov);S.rows.splice(S.rows.indexOf(hidden),1);}}
+  else{const p=S.people.find(x=>x.id===v);r.pid=v;r.man=0;r.name=p?p.name:'';const hidden=S.rows.find(x=>x!==r&&x.absenceOnly&&x.pid===v);if(hidden){r.abs.push(...hidden.abs);Object.assign(r.ov,hidden.ov);if(hidden.swapTemp)r.swapTemp={...(r.swapTemp||{}),...hidden.swapTemp};if(hidden.swapIdentity)r.swapIdentity=hidden.swapIdentity;S.rows.splice(S.rows.indexOf(hidden),1);}}
   render()}
 /* قائمة الموظفين */
 function renderDir(){renderDirEdit();renderDirPrint()}
@@ -495,7 +693,7 @@ function printDir(){
 function calcAlerts(ds){
   const mins=[N,OL,KL].filter(x=>(+S.min[x]||0)>0),out={};
   if(!S.rows.length||!mins.length)return out;
-  ds.forEach(m=>{const k=iso(m),cnt={};S.rows.forEach(r=>{if(r.absenceOnly)return;const v=eff(r,k);cnt[v]=(cnt[v]||0)+1});
+  ds.forEach(m=>{const k=iso(m),cnt={};S.rows.forEach(r=>{if(!scheduleRowVisible(r))return;const v=scheduleDayValue(r,k);cnt[v]=(cnt[v]||0)+1});
     const bad=mins.filter(x=>(cnt[x]||0)<S.min[x]).map(x=>({sh:x,have:cnt[x]||0,need:+S.min[x]}));
     if(bad.length)out[k]=bad});
   return out;
@@ -512,27 +710,276 @@ function setMin(sh,v){S.min[sh]=Math.max(0,parseInt(v)||0);renderTable();save()}
 function renderStats(ds){
   const K=[N,OL,KL,L,'مرضية','اجازة وفاة','تعويضية','دورة تدريبية','سنوية'];
   $('stTbl').innerHTML='<thead><tr><th>الاسم</th>'+K.map(x=>'<th>'+x+'</th>').join('')+'<th>أيام العمل</th></tr></thead><tbody>'+
-   (S.rows.map((r,i)=>{if(r.absenceOnly)return '';const c={};ds.forEach(m=>{const v=eff(r,iso(m));if(v)c[v]=(c[v]||0)+1});
+   (S.rows.map((r,i)=>{if(!scheduleRowVisible(r))return '';const c={};ds.forEach(m=>{const v=scheduleDayValue(r,iso(m));if(v)c[v]=(c[v]||0)+1});
      return '<tr><td>'+esc(nm(r,i).split('/')[0])+'</td>'+K.map(x=>'<td>'+(c[x]||0)+'</td>').join('')+'<td><b>'+((c[N]||0)+(c[OL]||0)+(c[KL]||0))+'</b></td></tr>'}).join('')||'<tr><td class="hint">لا يوجد أشخاص بعد</td></tr>')+'</tbody>';
 }
 /* تبديل مناوبة */
-function updSwap(){const b=$('swb');b.querySelector('span').textContent=swap.on?'إلغاء':'تبديل';b.classList.toggle('p',swap.on)}
-function toggleSwap(){swap.on=!swap.on;swap.first=null;say(swap.on?'وضع التبديل: اضغط خانة الشخص الأول في الجدول':'');updSwap();renderTable()}
+/* التبديل بين الموظفين: عملية واحدة موثقة، مستقلة عن الدورة الأصلية. */
+function swapLogRecords(){return Array.isArray(S.swapLog)?S.swapLog:[];}
+function swapIdentity(r){if(!r.swapIdentity)r.swapIdentity='swp-person-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid());return r.swapIdentity;}
+function swapByIdentity(id){return id?S.rows.find(r=>r.swapIdentity===id):null;}
+function swapName(id,fallback){const r=swapByIdentity(id);return r?nameOf(r)||fallback:fallback;}
+function swapCycleSignature(r,k){
+ const p=cycleAt(r,k);
+ return p&&!r.absenceOnly?JSON.stringify([p.groupId||'',p.cs,p.phaseStart||p.cs,p.preset,p.cycle,base(r,ms(k)).v||'']):'';
+}
+function swapOverrideSnapshot(r,k){
+ const group=r.groupDayOv?.[k];
+ const snapshot={ordinary:r.ov?.[k]??null,group:group?{groupId:group.groupId,value:group.value}:null};
+ // Leave the shape of legacy snapshots untouched when no temporary assignment exists.
+ if(r.swapTemp?.[k])snapshot.temp={...r.swapTemp[k]};
+ return snapshot;
+}
+function swapRestoreSnapshot(r,k,x){
+ if(x.ordinary===null)delete r.ov[k];else r.ov[k]=x.ordinary;
+ clearGroupDayOverride(r,k);
+ if(x.group)(r.groupDayOv||={})[k]={...x.group};
+ clearSwapTemp(r,k);if(x.temp)(r.swapTemp||={})[k]={...x.temp};
+}
+function swapSideMatches(r,side){
+ return !!r&&!findAbs(r,side.date)&&swapValue(r,side.date)===side.after&&
+ swapCycleSignature(r,side.date)===side.cycle&&JSON.stringify(swapOverrideSnapshot(r,side.date))===JSON.stringify(side.applied);
+}
+function swapPairMatches(rec,pair){
+ return pair.status==='active'&&swapSideMatches(swapByIdentity(rec.a.id),pair.a)&&swapSideMatches(swapByIdentity(rec.b.id),pair.b);
+}
+function syncSwapLog(){
+ for(const rec of swapLogRecords()){
+  if(!Array.isArray(rec?.pairs)||!rec.a||!rec.b)continue;
+  for(const pair of rec.pairs)if(pair.status==='active'&&!swapPairMatches(rec,pair)){pair.status='changed';pair.changedAt=new Date().toISOString();}
+ }
+}
+function swapActiveAt(r,k){
+ if(!r?.swapIdentity)return [];
+ const out=[];
+ for(const rec of swapLogRecords()){
+  const own=rec.a?.id===r.swapIdentity?'a':rec.b?.id===r.swapIdentity?'b':'';
+  if(!own||!Array.isArray(rec.pairs))continue;
+  for(const pair of rec.pairs)if(pair[own]?.date===k&&swapPairMatches(rec,pair)){const other=own==='a'?'b':'a';out.push({rec,pair,own,other});}
+ }
+ return out;
+}
+function swapDateValid(k){return typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(ms(k))&&iso(ms(k))===k;}
+function sameSwapEmployee(a,b){
+ if(!a||!b)return false;
+ if(a===b)return true;
+ if(a.pid&&b.pid)return a.pid===b.pid;
+ const an=absNorm(nameOf(a).trim()),bn=absNorm(nameOf(b).trim());
+ return !!an&&an===bn;
+}
+function swapCandidates(){
+ syncAbsPeople();
+ const out=[];
+ // Preserve directory entries and prefer a named regular row if an old backup contains duplicate rows.
+ const rows=S.rows.map((r,i)=>({r,i})).filter(x=>nameOf(x.r).trim()).sort((a,b)=>Number(!!a.r.absenceOnly)-Number(!!b.r.absenceOnly)||a.i-b.i);
+ for(const x of rows)if(!out.some(y=>sameSwapEmployee(x.r,y.r)))out.push(x);
+ return out;
+}
+function swapValue(r,k){
+ // A recorded absence still blocks the swap, even outside a cycle.
+ const v=eff(r,k);
+ return T[v]?v:scheduleDayValue(r,k)||SWAP_NO_DUTY;
+}
+function swapOutsideCycle(r,k){return r.absenceOnly||!cycleAt(r,k);}
+function swapPlan(a,b,from,to,bfrom){
+ const result={pairs:[],errors:[],same:0,empty:0,temporary:0};
+ if(!a||!b||sameSwapEmployee(a,b)||!S.rows.includes(a)||!S.rows.includes(b)||!nameOf(a).trim()||!nameOf(b).trim()){result.errors.push('اختر موظفين مختلفين من قائمة الموظفين.');return result;}
+ if(!swapDateValid(from)||!swapDateValid(to)||!swapDateValid(bfrom)||to<from){result.errors.push('اختر تواريخ صحيحة.');return result;}
+ const days=(ms(to)-ms(from))/DAY+1;
+ if(days>366){result.errors.push('الحد الأقصى للتبديل الواحد 366 يوماً.');return result;}
+ if(!swapDateValid(iso(ms(bfrom)+(days-1)*DAY))){result.errors.push('تاريخ نهاية الموظف الثاني غير صالح.');return result;}
+ for(let n=0;n<days;n++){
+  const ka=iso(ms(from)+n*DAY),kb=iso(ms(bfrom)+n*DAY),va=swapValue(a,ka),vb=swapValue(b,kb);
+  const reason=(r,k,v)=>findAbs(r,k)||T[v]?'لديه حالة غياب ('+v+')':swapActiveAt(r,k).length?'توجد عملية تبديل نشطة في هذه الخانة':!DAY_SHIFTS.includes(v)&&v!==SWAP_NO_DUTY?'مناوبة غير قابلة للتبديل':'';
+  const erra=reason(a,ka,va),errb=reason(b,kb,vb);
+  if(erra||errb){if(erra)result.errors.push(nameOf(a)+' — '+ka+': '+erra);if(errb)result.errors.push(nameOf(b)+' — '+kb+': '+errb);continue;}
+  if(va===SWAP_NO_DUTY&&vb===SWAP_NO_DUTY){result.empty++;continue;}
+  const temporary=swapOutsideCycle(a,ka)||swapOutsideCycle(b,kb)||temporaryOnDate(a,ka)||temporaryOnDate(b,kb)||va===SWAP_NO_DUTY||vb===SWAP_NO_DUTY;
+  if(temporary)result.temporary++;
+  if(va===vb)result.same++;
+  result.pairs.push({temporary:!!temporary,a:{date:ka,before:va,after:vb,previous:swapOverrideSnapshot(a,ka),cycle:swapCycleSignature(a,ka)},b:{date:kb,before:vb,after:va,previous:swapOverrideSnapshot(b,kb),cycle:swapCycleSignature(b,kb)},status:'active'});
+ }
+ if(!result.errors.length&&!result.pairs.length)result.errors.push('لا توجد مناوبة لدى أي من الموظفين في الأيام المحددة. اختر تاريخاً به مناوبة واحدة على الأقل.');
+ return result;
+}
+function swapCommit(a,b,from,to,bfrom,note=''){
+ const plan=swapPlan(a,b,from,to,bfrom);
+ if(plan.errors.length)return {ok:false,...plan};
+ const rec={id:'swap-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid()),created:new Date().toISOString(),a:{id:swapIdentity(a),name:nameOf(a)},b:{id:swapIdentity(b),name:nameOf(b)},note:String(note||'').trim(),from,to,bfrom,bto:iso(ms(bfrom)+(ms(to)-ms(from))),same:plan.same,empty:plan.empty,temporary:plan.temporary,pairs:plan.pairs};
+ for(const pair of rec.pairs){for(const [r,side] of [[a,pair.a],[b,pair.b]]){if(side.before!==side.after){
+   if(pair.temporary)setSwapTemp(r,side.date,side.after,rec.id);
+   else setDayShiftOverride(r,side.date,side.after);
+  }else if(pair.temporary&&swapOutsideCycle(r,side.date)&&DAY_SHIFTS.includes(side.after))setSwapTemp(r,side.date,side.after,rec.id);
+  side.applied=swapOverrideSnapshot(r,side.date);}}
+ if(!Array.isArray(S.swapLog))S.swapLog=[];
+ S.swapLog.unshift(rec);
+ return {ok:true,rec};
+}
+function updSwap(){
+ const b=$('swb'),btn=$('swapTableBtn'),hint=$('swapTableHint');
+ if(b){b.querySelector('span').textContent=swap.on?'إلغاء التبديل':'تبديل';b.classList.toggle('p',swap.on);}
+ if(btn)btn.textContent=swap.on?'× إلغاء اختيار الخانات':'↔ تبديل المناوبات';
+ if(hint)hint.textContent=swap.on?(swap.first?'اختر خانة الموظف الثاني لإكمال التبديل.':'اختر خانة الموظف الأول من الجدول.'):'↔ اضغط العلامة في الخانة لمعرفة تفاصيل التبديل.';
+ const count=$('swapLogCount');if(count)count.textContent=swapLogRecords().length;
+}
+function toggleSwap(){
+ if(swap.on){swap.on=false;swap.first=null;updSwap();renderTable();say('تم إلغاء اختيار الخانات');return;}
+ swapAsk();
+}
+function swapQuickStart(){closeMenu();swap.on=true;swap.first=null;updSwap();say('اختر خانة الموظف الأول في الجدول');renderTable();}
 function swapClick(i,k){
-  if(!swap.first){swap.first={i,k};say('اختر خانة الشخص الثاني (أو اضغط نفس الخانة للإلغاء)');renderTable();return}
-  if(swap.first.i===i&&swap.first.k===k){swap.first=null;say('وضع التبديل: اضغط خانة الشخص الأول في الجدول');renderTable();return}
-  const A=S.rows[swap.first.i],B=S.rows[i],ka=swap.first.k,va=eff(A,ka),vb=eff(B,k);
-  if(!va||!vb){say('لا يمكن التبديل مع خانة فارغة');swap.first=null;renderTable();return}
-  if(T[va]||T[vb]){say('لا يمكن تبديل خانة غياب');swap.first=null;renderTable();return}
-  const put=(r,kk,v)=>{const b=base(r,ms(kk));if(!b.abs&&v===b.v)delete r.ov[kk];else r.ov[kk]=v};
-  put(A,ka,vb);put(B,k,va);
-  say('تم التبديل: '+nm(A,swap.first.i).split('/')[0]+' ⇄ '+nm(B,i).split('/')[0]);
-  swap.on=false;swap.first=null;updSwap();render();
+ const r=S.rows[i];if(!r||!nameOf(r).trim())return;
+ if(findAbs(r,k)||T[eff(r,k)]){say('لا يمكن تبديل خانة غياب مسجلة');return;}
+ if(swapActiveAt(r,k).length){say('هذه الخانة مرتبطة بتبديل نشط. افتح سجل التبديلات أولاً.');return;}
+ if(!swap.first){swap.first={i,k};updSwap();say('اختر خانة موظف آخر');renderTable();return;}
+ if(sameSwapEmployee(S.rows[swap.first.i],r)){if(swap.first.i===i&&swap.first.k===k){swap.first=null;updSwap();renderTable();}else say('اختر موظفاً آخر للتبديل');return;}
+ const first=swap.first;swap.on=false;swap.first=null;updSwap();renderTable();
+ swapAsk({a:first.i,b:i,from:first.k,to:first.k,bfrom:k});
+}
+function swapAsk(draft={}){
+ const rows=swapCandidates();
+ if(rows.length<2){alert('أضف موظفين اثنين على الأقل إلى قائمة الموظفين.');return;}
+ const today=annualToday(),def=today>=S.start&&today<=S.end?today:S.start;
+ const from=draft.from||def,to=draft.to||from,bfrom=draft.bfrom||from;
+ const opts=selected=>'<option value="">— اختر الموظف —</option>'+rows.map(({r,i})=>`<option value="${i}" ${i===selected?'selected':''}>${esc(nameOf(r))}${r.absenceOnly?' — خارج الجدول':''}</option>`).join('');
+ $('mbox').className='wide';
+ $('mbox').innerHTML=`<div class="t">↔ تبديل المناوبات</div><p class="hint">اختر أي موظفين من القائمة، حتى لو لم تبدأ دورتهما أو كان أحدهما خارج الجدول. التكليف مؤقت ولا يغير الدورة الأصلية.</p><button type="button" class="btn opt" id="swapQuick">اختيار خانتين مباشرة من الجدول</button><div class="fg"><label class="f">الموظف الأول<select id="swapPersonA">${opts(draft.a)}</select></label><label class="f">الموظف الثاني<select id="swapPersonB">${opts(draft.b)}</select></label><label class="f full">مدة التبديل<select id="swapMode"><option value="one" ${from===to?'selected':''}>مناوبة واحدة</option><option value="range" ${from!==to?'selected':''}>فترة — عدة أيام</option></select></label><label class="f">تاريخ البداية للموظف الأول<input type="date" id="swapFrom" value="${esc(from)}"></label><label class="f" id="swapToField">تاريخ النهاية<input type="date" id="swapTo" value="${esc(to)}"></label><label class="f full"><span><input type="checkbox" id="swapDifferent" style="width:auto" ${bfrom!==from?'checked':''}> تاريخ مختلف للموظف الثاني</span></label><label class="f full" id="swapBFromField">تاريخ بداية الموظف الثاني<input type="date" id="swapBFrom" value="${esc(bfrom)}"></label><label class="f full">سبب التبديل / ملاحظات (اختياري)<textarea id="swapNote" rows="2" placeholder="سبب التبديل..."></textarea></label></div><div id="swapPreview" class="swap-preview"></div><button class="btn p opt" id="swapSave" disabled>✓ تأكيد وحفظ التبديل</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
+ $('swapNote').value=draft.note||'';
+ const read=()=>({a:$('swapPersonA').value===''?null:S.rows[+$('swapPersonA').value],b:$('swapPersonB').value===''?null:S.rows[+$('swapPersonB').value],from:$('swapFrom').value,to:$('swapMode').value==='one'?$('swapFrom').value:$('swapTo').value,bfrom:$('swapDifferent').checked?$('swapBFrom').value:$('swapFrom').value});
+ const draw=(event)=>{
+  // Filtering both native options and our searchable list prevents selecting the same person.
+  const first=$('swapPersonA'),second=$('swapPersonB');
+  const rowOf=v=>v===''?null:S.rows[Number(v)];
+  if(sameSwapEmployee(rowOf(first.value),rowOf(second.value))){
+   (event?.target===second?first:second).value='';
+  }
+  for(const [select,other] of [[first,second],[second,first]]){
+   const otherRow=rowOf(other.value);
+   for(const opt of select.options)opt.hidden=opt.value!==''&&sameSwapEmployee(rowOf(opt.value),otherRow);
+   if(typeof syncEmployeePicker==='function')syncEmployeePicker(select);
+  }
+  const single=$('swapMode').value==='one',different=$('swapDifferent').checked;
+  $('swapToField').hidden=single;$('swapTo').disabled=single;$('swapTo').min=$('swapFrom').value;
+  $('swapBFromField').hidden=!different;$('swapBFrom').disabled=!different;
+  if(single)$('swapTo').value=$('swapFrom').value;
+  if(!different)$('swapBFrom').value=$('swapFrom').value;
+  const x=read(),plan=swapPlan(x.a,x.b,x.from,x.to,x.bfrom);
+  const tempInfo=plan.temporary?'<div style="padding:9px" class="hint">تكليف مؤقت في '+plan.temporary+' يوم: تنتقل المناوبة إلى الموظف الآخر، ويظهر الموظف الذي لم تكن له دورة في الجدول خلال أيام تكليفه فقط.</div>':'';
+  const emptyInfo=plan.empty?'<div style="padding:9px" class="hint">تم تجاوز '+plan.empty+' يوم بدون مناوبة لكلا الموظفين.</div>':'';
+  const error=plan.errors.length?'<div class="swap-preview-error" style="padding:9px"><b>لا يمكن الحفظ قبل معالجة التالي:</b>'+plan.errors.slice(0,8).map(v=>'<div>'+esc(v)+'</div>').join('')+(plan.errors.length>8?'<div>... '+(plan.errors.length-8)+' تعارضات أخرى</div>':'')+'</div>':'';
+  $('swapPreview').innerHTML=error+tempInfo+emptyInfo+(plan.pairs.length?`<div style="padding:8px"><b>معاينة: ${plan.pairs.length} ${plan.pairs.length===1?'تبديل':'أيام تبديل'}</b>${plan.same?' • '+plan.same+' أيام متطابقة (توثيق التبديل دون تغيير نوع المناوبة)':''}</div><div class="swap-preview-scroll"><table><thead><tr><th>${esc(nameOf(x.a))}</th><th>${esc(nameOf(x.b))}</th></tr></thead><tbody>${plan.pairs.map(p=>`<tr><td><small>${esc(p.a.date)}</small><div>${esc(p.a.before)} ← <b>${esc(p.a.after)}</b></div></td><td><small>${esc(p.b.date)}</small><div>${esc(p.b.before)} ← <b>${esc(p.b.after)}</b></div></td></tr>`).join('')}</tbody></table></div>`:'');
+  $('swapSave').disabled=!!plan.errors.length||!plan.pairs.length;
+ };
+ for(const id of ['swapPersonA','swapPersonB','swapMode','swapFrom','swapTo','swapDifferent','swapBFrom'])$(id).addEventListener('change',draw);
+ $('swapQuick').onclick=swapQuickStart;
+ $('swapSave').onclick=()=>{const x=read(),res=swapCommit(x.a,x.b,x.from,x.to,x.bfrom,$('swapNote').value);if(!res.ok){draw();return;}closeMenu();render();say('تم حفظ التبديل بين '+res.rec.a.name+' و'+res.rec.b.name+' — '+res.rec.pairs.length+' يوم');};
+ draw();$('menu').classList.add('on');
+}
+function swapRecordCounts(rec){
+ const p=Array.isArray(rec?.pairs)?rec.pairs:[];
+ return {active:p.filter(x=>swapPairMatches(rec,x)).length,changed:p.filter(x=>x.status==='changed'||x.status==='active'&&!swapPairMatches(rec,x)).length,cancelled:p.filter(x=>x.status==='cancelled').length,total:p.length};
+}
+function swapStateText(rec){const c=swapRecordCounts(rec);return c.active===c.total?'نشط':c.cancelled===c.total?'ملغى':c.active?'نشط جزئياً':c.changed?'تغيّر لاحقاً':'ملغى';}
+function swapRecordPeriod(rec){return rec.from+(rec.to!==rec.from?' — '+rec.to:'')+(rec.bfrom!==rec.from?' / '+rec.bfrom+(rec.bto!==rec.bfrom?' — '+rec.bto:''):'');}
+function swapRecordHTML(rec){
+ const c=swapRecordCounts(rec),state=swapStateText(rec),cls=c.active?'active':c.changed?'changed':'cancelled';
+ return `<div class="swap-record"><div class="swap-record-info"><b>${esc(swapName(rec.a.id,rec.a.name))} ↔ ${esc(swapName(rec.b.id,rec.b.name))}</b><small>${esc(swapRecordPeriod(rec))} • ${c.total} يوم</small><small><span class="swap-state ${cls}">${esc(state)}</span> ${c.active?'نشط: '+c.active:''} ${c.changed?'تغيّر: '+c.changed:''} ${c.cancelled?'ملغى: '+c.cancelled:''}</small></div><div class="swap-record-actions"><button class="btn s swap-detail-link" type="button" data-swap-id="${esc(rec.id)}">التفاصيل</button><button class="btn s swap-record-delete" type="button" data-swap-id="${esc(rec.id)}">🗑 حذف</button></div></div>`;
+}
+function swapLogAsk(ids=null,view={}){
+ const records=swapLogRecords().filter(r=>r?.a&&r?.b&&Array.isArray(r.pairs)&&(!ids||ids.includes(r.id)));
+ $('mbox').className='wide';$('mbox').innerHTML='<div class="t">📋 سجل التبديلات</div><div class="fg"><label class="f">عرض السجلات<select id="swapLogFilter"><option value="all">جميع التبديلات</option><option value="period">الفترة المعروضة</option><option value="active">التبديلات النشطة</option></select></label><label class="f">بحث بالاسم<input type="search" id="swapLogSearch" placeholder="ابحث باسم الموظف"></label></div><div id="swapRecords"></div><button type="button" class="btn p opt" id="swapPrintLog">🖨 طباعة السجلات المعروضة</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ $('swapLogFilter').value=view.mode||'all';$('swapLogSearch').value=view.q||'';
+ let shown=[];
+ const back=()=>swapLogAsk(ids,{mode:view.mode,q:view.q});
+ const draw=()=>{
+  const mode=$('swapLogFilter').value,q=$('swapLogSearch').value.trim().toLocaleLowerCase();
+  shown=records.filter(r=>(mode==='all'||mode==='active'&&swapRecordCounts(r).active>0||mode==='period'&&r.pairs.some(p=>[p.a.date,p.b.date].some(k=>S.start<=k&&k<=S.end)))&&(!q||(swapName(r.a.id,r.a.name)+' '+swapName(r.b.id,r.b.name)+' '+r.a.name+' '+r.b.name).toLocaleLowerCase().includes(q)));
+  $('swapRecords').innerHTML=shown.map(swapRecordHTML).join('')||'<p class="hint">لا توجد تبديلات مطابقة.</p>';
+  view={mode,q:$('swapLogSearch').value};
+  $('swapRecords').querySelectorAll('.swap-detail-link').forEach(b=>b.onclick=()=>swapDetails(b.dataset.swapId,back));
+  $('swapRecords').querySelectorAll('.swap-record-delete').forEach(b=>b.onclick=()=>swapDeleteAsk(b.dataset.swapId,back));
+  $('swapPrintLog').disabled=!shown.length;
+ };
+ $('swapLogFilter').onchange=draw;$('swapLogSearch').oninput=draw;$('swapPrintLog').onclick=()=>printSwapLog(shown.map(r=>r.id));draw();$('menu').classList.add('on');
+}
+function swapDetails(id,back=swapLogAsk){
+ const r=swapLogRecords().find(x=>x.id===id);if(!r)return;
+ const c=swapRecordCounts(r);
+ $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">↔ تفاصيل التبديل</div><b>${esc(swapName(r.a.id,r.a.name))} ↔ ${esc(swapName(r.b.id,r.b.name))}</b><p class="hint">${esc(swapRecordPeriod(r))} • ${esc(swapStateText(r))} • ${c.total} يوم${r.same?' (منها '+r.same+' أيام موثقة بمناوبات متطابقة)':''}${r.empty?' • تم تجاوز '+r.empty+' يوم بدون مناوبة للطرفين':''}</p>${r.note?'<p>📝 '+esc(r.note)+'</p>':''}<div class="swap-preview"><div class="swap-preview-scroll"><table class="swap-detail-table"><thead><tr><th>${esc(r.a.name)}</th><th>${esc(r.b.name)}</th><th>الحالة</th></tr></thead><tbody>${r.pairs.map(p=>`<tr><td>${esc(p.a.date)}<div>${esc(p.a.before)} ← <b>${esc(p.a.after)}</b></div></td><td>${esc(p.b.date)}<div>${esc(p.b.before)} ← <b>${esc(p.b.after)}</b></div></td><td>${swapPairMatches(r,p)?'نشط':p.status==='cancelled'?'ملغى':'تغيّر لاحقاً'}</td></tr>`).join('')}</tbody></table></div></div>${c.changed?'<p class="hint">الخانات التي عُدلت لاحقاً لا تُستعاد تلقائياً؛ حمايةً للتعديلات الجديدة.</p>':''}${c.active?'<button class="btn opt danger-confirm" id="swapCancelRecord">إلغاء التبديل واستعادة المناوبات السابقة</button>':''}<button class="btn opt" id="swapPrintOne">🖨 طباعة هذه العملية</button><button class="btn opt swap-record-delete" id="swapDeleteOne">🗑 حذف سجل التبديل</button><button class="btn opt" id="swapDetailsBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
+ if($('swapCancelRecord'))$('swapCancelRecord').onclick=()=>swapCancelAsk(r.id);
+ $('swapPrintOne').onclick=()=>printSwapLog([r.id]);$('swapDeleteOne').onclick=()=>swapDeleteAsk(r.id,back);$('swapDetailsBack').onclick=()=>back();$('menu').classList.add('on');
+}
+function swapCancelRecord(id){
+ const rec=swapLogRecords().find(x=>x.id===id);if(!rec)return 0;
+ let n=0;
+ for(const pair of rec.pairs){
+  if(!swapPairMatches(rec,pair)){if(pair.status==='active')pair.status='changed';continue;}
+  swapRestoreSnapshot(swapByIdentity(rec.a.id),pair.a.date,pair.a.previous);
+  swapRestoreSnapshot(swapByIdentity(rec.b.id),pair.b.date,pair.b.previous);
+  pair.status='cancelled';pair.cancelledAt=new Date().toISOString();n++;
+ }
+ return n;
+}
+function swapCancelAsk(id){
+ const r=swapLogRecords().find(x=>x.id===id);if(!r)return;
+ const c=swapRecordCounts(r);
+ if(!c.active)return swapDetails(id);
+ $('mbox').className='';$('mbox').innerHTML='<div class="t">إلغاء التبديل؟</div><p>ستتم استعادة المناوبات السابقة للموظفين في '+c.active+' يوم فقط.</p>'+(c.changed?'<p>لن تُمس '+c.changed+' من الأيام المتغيرة لاحقاً، حتى لا تضيع التعديلات الأحدث.</p>':'')+'<button class="btn opt danger-confirm" id="swapCancelConfirm">تأكيد الإلغاء والاستعادة</button><button class="btn opt" id="swapCancelBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ $('swapCancelConfirm').onclick=()=>{const n=swapCancelRecord(id);closeMenu();render();say('تم إلغاء '+n+' يوم من التبديل واستعادة المناوبات السابقة');swapDetails(id);};$('swapCancelBack').onclick=()=>swapDetails(id);$('menu').classList.add('on');
+}
+// Deleting a live record must not silently leave an untracked active swap.
+// Restore only the intact pairs; preserve later changes on either side of changed pairs.
+function swapDeleteRecord(id){
+ const rec=swapLogRecords().find(x=>x.id===id);if(!rec)return null;
+ const before=swapRecordCounts(rec);
+ const restored=swapCancelRecord(id);
+ S.swapLog=swapLogRecords().filter(x=>x.id!==id);
+ return {restored,changed:before.changed,deleted:1};
+}
+function swapDeleteAsk(id,back=()=>swapLogAsk()){
+ const r=swapLogRecords().find(x=>x.id===id);if(!r)return;
+ const c=swapRecordCounts(r);
+ $('mbox').className='';
+ $('mbox').innerHTML='<div class="t">⚠️ حذف سجل التبديل</div><p>هل تريد حذف سجل التبديل بين <b>'+esc(swapName(r.a.id,r.a.name))+'</b> و <b>'+esc(swapName(r.b.id,r.b.name))+'</b>؟</p><p>'+esc(swapRecordPeriod(r))+'</p>'+
+ (c.active?'<p>سيتم إلغاء التبديل النشط في '+c.active+' يوم واستعادة مناوبات الموظفين السابقة قبل حذف السجل، وإزالة التكليفات المؤقتة الناتجة عنه.</p>':'<p>سيُحذف سجل العملية دون تغيير المناوبات الحالية.</p>')+
+ (c.changed?'<p>⚠️ الأيام التي تغيّرت لاحقاً ('+c.changed+') ستبقى كما هي، بما في ذلك أي تكليف متبقٍ، حمايةً للتعديلات الجديدة. يمكن تعديلها من الجدول عند الحاجة.</p>':'')+
+ '<p class="hint">يمكن التراجع عن الحذف من زر التراجع خلال الجلسة الحالية. النسخ الاحتياطية والأرشيف لا تتغير.</p><button type="button" class="btn opt danger-confirm" id="swapDeleteConfirm">تأكيد الحذف</button><button type="button" class="btn opt" id="swapDeleteBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ $('swapDeleteConfirm').onclick=()=>{const res=swapDeleteRecord(id);closeMenu();if(!res)return;render();say('تم حذف سجل التبديل'+(res.restored?' واستعادة المناوبات في '+res.restored+' يوم':'')+(res.changed?' — بقيت التعديلات اللاحقة كما هي':''));back();};
+ $('swapDeleteBack').onclick=()=>back();$('menu').classList.add('on');
+}
+let swapPrintIds=null;
+function printSwapLog(ids){swapPrintIds=ids;closeMenu();try{printReport('swaplog');}finally{swapPrintIds=null;}}
+function swapReportRows(){
+ const records=swapLogRecords().filter(r=>r?.a&&r?.b&&Array.isArray(r.pairs)&&(!swapPrintIds||swapPrintIds.includes(r.id)));
+ return records.flatMap(r=>r.pairs.map(p=>[r.a.name,p.a.date,p.a.before+' ← '+p.a.after,r.b.name,p.b.date,p.b.before+' ← '+p.b.after,swapPairMatches(r,p)?'نشط':p.status==='cancelled'?'ملغى':'تغيّر لاحقاً',r.note||'']));
+}
+function decorateSwapCells(){
+ // Decorations do not change the textContent used by merged printing, PDF and statistics.
+ updSwap();if(rawGroupRender)return;
+ const activeIndex=new Map();
+ for(const r of S.rows){
+  if(!r.swapIdentity)continue;
+  const dates=new Set();
+  for(const rec of swapLogRecords()){
+   const key=rec.a?.id===r.swapIdentity?'a':rec.b?.id===r.swapIdentity?'b':'';
+   if(key)for(const p of rec.pairs||[])if(p.status==='active'&&p[key]?.date>=S.start&&p[key]?.date<=S.end)dates.add(p[key].date);
+  }
+  const i=S.rows.indexOf(r);for(const k of dates){const hits=swapActiveAt(r,k);if(hits.length)activeIndex.set(i+'|'+k,hits);}
+ }
+ for(const cell of $('t').querySelectorAll('td[data-note-date][data-note-members]')){
+  const ids=(cell.dataset.noteMembers||'').split(',').filter(Boolean).map(Number),k=cell.dataset.noteDate;
+  if(swap.on&&swap.first?.k===k&&ids.includes(swap.first.i))cell.classList.add('swap-picked');
+  const hits=ids.flatMap(i=>activeIndex.get(i+'|'+k)||[]);
+  if(!hits.length)continue;
+  cell.classList.add('swap-marked');const b=document.createElement('button');b.type='button';b.className='swap-day-mark noprint';b.setAttribute('aria-label','عرض تفاصيل التبديل');
+  b.title=hits.map(({rec,pair,own,other})=>swapName(rec[own].id,rec[own].name)+' ↔ '+swapName(rec[other].id,rec[other].name)+' ('+pair[own].before+' ← '+pair[own].after+')').join(' | ');
+  b.onclick=e=>{e.stopPropagation();if(swap.on){cell.click();return;}const distinct=[...new Set(hits.map(x=>x.rec.id))];if(distinct.length===1)swapDetails(distinct[0]);else swapLogAsk(distinct);};cell.append(b);
+ }
 }
 /* الأشهر والأرشيف */
 function monthLabel(a,b){const d=new Date(ms(a));return(a.slice(0,7)===b.slice(0,7))?MN[d.getUTCMonth()]+' '+d.getUTCFullYear():a+' ← '+b}
 function archiveCurrent(auto){
-  const a={id:uid(),start:S.start,end:S.end,label:monthLabel(S.start,S.end),saved:iso(Date.now()),rows:JSON.parse(JSON.stringify(S.rows))};
+  const a={id:uid(),start:S.start,end:S.end,label:monthLabel(S.start,S.end),saved:iso(Date.now()),rows:JSON.parse(JSON.stringify(S.rows)),swapLog:JSON.parse(JSON.stringify(swapLogRecords()))};
   S.archive=S.archive.filter(x=>!(x.start===a.start&&x.end===a.end));S.archive.unshift(a);
   if(!auto){say('تم حفظ '+a.label+' في الأرشيف');save();}renderArchive();
 }
@@ -541,7 +988,7 @@ function renderArchive(){
 }
 function openArchive(id){const a=S.archive.find(x=>x.id===id);if(!a)return;
   if(!confirm('سيتم استبدال الجدول الحالي بنسخة '+a.label+'. متابعة؟'))return;
-  const standalone=S.rows.filter(r=>r.absenceOnly);S.rows=JSON.parse(JSON.stringify(a.rows));for(const r of standalone){const match=S.rows.find(x=>x.pid===r.pid);if(!match)S.rows.push(r);else if(match.absenceOnly){match.abs=r.abs;match.ov=r.ov;}}S.start=a.start;S.end=a.end;norm();say('تم فتح '+a.label);render()}
+  const standalone=S.rows.filter(r=>r.absenceOnly);S.rows=JSON.parse(JSON.stringify(a.rows));S.swapLog=JSON.parse(JSON.stringify(Array.isArray(a.swapLog)?a.swapLog:[]));for(const r of standalone){const match=S.rows.find(x=>x.pid===r.pid);if(!match){const copy={...r};delete copy.swapTemp;delete copy.swapIdentity;S.rows.push(copy);}else if(match.absenceOnly){match.abs=r.abs;match.ov=r.ov;}}S.start=a.start;S.end=a.end;swap.on=false;swap.first=null;norm();say('تم فتح '+a.label);render()}
 function delArchive(id){if(confirm('حذف هذه النسخة من الأرشيف؟')){S.archive=S.archive.filter(x=>x.id!==id);save();renderArchive()}}
 function moveMonth(d){
   const s=ms(S.start),e=ms(S.end),full=new Date(s).getUTCDate()===1&&new Date(e+DAY).getUTCDate()===1;
@@ -556,24 +1003,32 @@ function moveMonth(d){
 }
 /* قائمة الخانة */
 function openMenu(i,k){
-  if(swap.on){swapClick(i,k);return}
-  const r=S.rows[i];
+  const r=S.rows[i];if(!r)return;
+  if(swap.on){closeMenu();swapClick(i,k);return}
+  const g=sharedGroup(r,k),currentSwaps=swapActiveAt(r,k),canSwap=!!nameOf(r).trim()&&!findAbs(r,k)&&!T[eff(r,k)];
   $('mbox').className='';
   $('mbox').innerHTML='<div class="t">'+esc(nm(r,i).split('/')[0])+' — '+fmt(k)+'</div>'+
-   OPT.filter(o=>!sharedGroup(r,k)||T[o]).map(o=>'<button class="btn opt" '+(T[o]?'style="border-right:8px solid '+T[o]+'"':'')+' onclick="pick('+i+',\''+k+'\',\''+o+'\')">'+o+'</button>').join('')+
-   ((r.ov[k]||findAbs(r,k))?'<button class="btn opt" onclick="pick('+i+',\''+k+'\',\'\')">↩ إرجاع للدورة</button>':'')+
+   (g?'<p class="hint">تعديل هذا الموظف فقط في هذا اليوم دون تغيير دورة المجموعة.</p>':'')+
+   (currentSwaps.length?'<button class="btn opt" id="cellSwapDetails">↔ عرض تفاصيل التبديل</button>':canSwap?'<button class="btn opt" id="cellSwapStart">↔ تبديل مع موظف آخر</button>':'')+
+   OPT.map(o=>'<button class="btn opt" '+(T[o]?'style="border-right:8px solid '+T[o]+'"':'')+' onclick="pick('+i+',\''+k+'\',\''+o+'\')">'+o+'</button>').join('')+
+   ((effectiveOverride(r,k)||findAbs(r,k))?'<button class="btn opt" onclick="pick('+i+',\''+k+'\',\'\')">↩ إرجاع للدورة</button>':'')+
+   (g?'<button class="btn opt" id="backToGroupDay">↩ خيارات المجموعة</button>':'')+
    '<button class="btn opt" onclick="closeMenu()">إلغاء</button>';
+  if(g)$('backToGroupDay').onclick=()=>groupCell(g.groupId,k);
+  if($('cellSwapStart'))$('cellSwapStart').onclick=()=>swapAsk({a:i,from:k,to:k});
+  if($('cellSwapDetails'))$('cellSwapDetails').onclick=()=>swapDetails(currentSwaps[0].rec.id,()=>openMenu(i,k));
   $('menu').classList.add('on');
 }
 function closeMenu(){$('menu').classList.remove('on')}
 function absenceSlice(a,from,to){const x={...a,from,to};if(a.type==='سنوية'){x.days=(ms(to)-ms(from))/DAY+1;let ret=ms(to)+DAY;while([5,6].includes(new Date(ret).getUTCDay()))ret+=DAY;x.returnDate=iso(ret);}if(to!==a.to){delete x.reminder;}return x;}
 function cutAbsDay(r,k){r.abs=r.abs.flatMap(a=>{if(k<a.from||k>a.to)return [a];const parts=[];if(a.from<k)parts.push(absenceSlice(a,a.from,iso(ms(k)-DAY)));if(k<a.to)parts.push(absenceSlice(a,iso(ms(k)+DAY),a.to));return parts;});}
-function normalizeAbsOverrides(r){for(const k of Object.keys(r.ov||{})){const v=r.ov[k];if(T[v]){if(findAbs(r,k)?.type!==v){cutAbsDay(r,k);r.abs.push(absenceSlice({type:v,pause:false},k,k));}delete r.ov[k];}}}
+function normalizeAbsOverrides(r){for(const k of Object.keys(r.ov||{})){const v=r.ov[k];if(T[v]){if(findAbs(r,k)?.type!==v){cutAbsDay(r,k);r.abs.push(absenceSlice({type:v,pause:false},k,k));}delete r.ov[k];clearGroupDayOverride(r,k);clearSwapTemp(r,k);}}}
 function pick(i,k,v){const r=S.rows[i];if(!r)return;
-  if(v&&sharedGroup(r,k)&&!T[v]){alert('تعديل المناوبة المشتركة يتم من تعديل المجموعة؛ يمكن تسجيل الغياب الفردي فقط.');return;}
   const old=findAbs(r,k);if(T[v]&&old?.type===v){closeMenu();return;}
-  cutAbsDay(r,k);delete r.ov[k];
-  if(T[v])r.abs.push(absenceSlice({type:v,pause:false},k,k));else if(v&&v!==base(r,ms(k)).v)r.ov[k]=v;
+  cutAbsDay(r,k);
+  if(!sharedGroup(r,k)||T[r.ov[k]])delete r.ov[k];
+  if(T[v]){clearGroupDayOverride(r,k);clearSwapTemp(r,k);r.abs.push(absenceSlice({type:v,pause:false},k,k));}
+  else setDayShiftOverride(r,k,v);
   closeMenu();render();}
 /* رزنامة تاريخ انتهاء الدورة */
 let cal=null;
@@ -601,11 +1056,11 @@ function drawCal(){
 function calPick(k){S.rows[cal.i].ce=k;groupSync(S.rows[cal.i]);closeMenu();render()}
 function mv(i,d){let j=i+d;const a=S.rows;while(j>=0&&j<a.length&&a[j].absenceOnly)j+=d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
 function ren(i,v){const r=S.rows[i];if(v.trim()&&S.rows.some(x=>x!==r&&!x.absenceOnly&&absNorm(nameOf(x).trim())===absNorm(v.trim()))){alert('هذا الاسم موجود بالفعل في دورة مناوبات');render();return;}r.name=v;render()}
-function setCs(i,v){S.rows[i].cs=v;groupSync(S.rows[i]);render()}
+function setCs(i,v){S.rows[i].cs=v;S.rows[i].cyclePhaseStart=v;groupSync(S.rows[i]);render()}
 function setPreset(i,k){const r=S.rows[i];r.preset=k;if(P[k].c)r.cycle=P[k].c.slice();groupSync(r);render()}
 function setCustom(i,v){const w=v.match(/اول ليل|اخر ليل|نهار|اجازة/g);if(w&&w.length)S.rows[i].cycle=w;groupSync(S.rows[i]);render()}
 function addRow(){S.rows.push(mk());render()}
-function delRow(i){if(confirm('حذف هذا الشخص من المناوبات؟')){const r=S.rows[i];if(r.pid&&S.people.some(p=>p.id===r.pid)){r.absenceOnly=true;r.cs='';r.ce='';delete r.groupId;delete r.groupName;}else S.rows.splice(i,1);render()}}
+function delRow(i){if(confirm('حذف هذا الشخص من المناوبات؟')){const r=S.rows[i];if(r.pid&&S.people.some(p=>p.id===r.pid)){r.absenceOnly=true;r.cs='';r.ce='';delete r.cycleHistory;delete r.cycleNote;delete r.cyclePhaseStart;delete r.groupId;delete r.groupName;delete r.groupDayOv;delete r.swapTemp;}else S.rows.splice(i,1);render()}}
 function addAbs(){const f=$('af').value,t=$('at2').value||f;
   if(!S.rows.length){say('أضف شخصاً أولاً');return}
   if(!f){say('اختر تاريخ بداية الغياب');return}
@@ -613,7 +1068,22 @@ function addAbs(){const f=$('af').value,t=$('at2').value||f;
   S.rows[+$('ap').value].abs.push({type:$('at').value,from:f,to:t,pause:$('apz').checked});say('');render()}
 function delAbs(i,j){const r=S.rows[i],a=r.abs[j];if(!a)return;for(const k of Object.keys(r.ov))if(k>=a.from&&k<=a.to&&T[r.ov[k]])delete r.ov[k];r.abs.splice(j,1);render()}
 function removeCellAbs(i,k){delete S.rows[i].ov[k];render()}
-function clearOv(){S.rows.forEach(r=>r.ov={});render()}
+function clearManualShiftOverrides(){
+ let removed=0;
+ for(const r of S.rows){
+  for(const k of Object.keys(r.ov||{})){if(!T[r.ov[k]]){delete r.ov[k];removed++;}}
+  removed+=Object.keys(r.groupDayOv||{}).length+Object.keys(r.swapTemp||{}).length;delete r.groupDayOv;delete r.swapTemp;
+ }
+ return removed;
+}
+function clearOv(){
+ const count=S.rows.reduce((n,r)=>n+Object.values(r.ov||{}).filter(v=>!T[v]).length+Object.keys(r.groupDayOv||{}).length+Object.keys(r.swapTemp||{}).length,0);
+ if(!count){say('لا توجد تعديلات مناوبة يدوية لمسحها');return;}
+ $('mbox').className='wide';
+ $('mbox').innerHTML='<div class="t">⚠️ مسح تعديلات الخانات</div><p>سيتم مسح '+count+' تعديل يدوي على المناوبات في جميع التواريخ، بما في ذلك التبديلات، وإعادة الخانات إلى الدورات الأصلية.</p><p>لن تُحذف بيانات الموظفين أو دوراتهم أو سجلات الإجازات والغياب والملاحظات والتنبيهات. تُحفظ سجلات التبديل أيضاً، لكن العمليات التي لم تعد سارية تظهر بوصفها متغيرة لاحقاً. ويمكن التراجع عن العملية خلال الجلسة الحالية.</p><button type="button" class="btn danger-confirm opt" id="clearOvConfirm">مسح التعديلات</button><button type="button" class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ $('clearOvConfirm').onclick=()=>{const n=clearManualShiftOverrides();closeMenu();render();say('تم مسح '+n+' تعديل يدوي وإبقاء سجلات الغياب');};
+ $('menu').classList.add('on');
+}
 function say(t){$('st').textContent=t}
 $('start').onchange=e=>{if(e.target.value){S.start=e.target.value;say('');render()}};
 $('end').onchange=e=>{if(e.target.value){S.end=e.target.value;say('');render()}};
@@ -626,16 +1096,16 @@ function toggleRot(){const on=document.body.classList.toggle('land');$('rob').qu
 
 function askOpt(kind){
  if(kind!=='print'){runOpt(kind,0);return;}
- $('mbox').className='';$('mbox').innerHTML=`<div class="t">ماذا تريد أن تطبع؟</div><button class="btn opt" onclick="printScheduleMode('both')">🖨 جدول المناوبات (المجموعات + المنفرد) بالكامل</button><button class="btn opt" onclick="printScheduleMode('single')">🖨 جدول المناوبات (المنفرد) بالكامل</button><button class="btn opt" onclick="printScheduleMode('groups')">🖨 جدول المناوبات (المجموعات) بالكامل</button><button class="btn opt" onclick="personScheduleAsk()">👤 جدول موظف محدد</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;$('menu').classList.add('on');
+ $('mbox').className='';$('mbox').innerHTML=`<div class="t">ماذا تريد أن تطبع؟</div><button class="btn opt" onclick="printScheduleMode('both')">🖨 جدول المناوبات (المجموعات + المنفرد) بالكامل</button><button class="btn opt" onclick="printScheduleMode('single')">🖨 جدول المناوبات (المنفرد) بالكامل</button><button class="btn opt" onclick="printScheduleMode('groups')">🖨 جدول المناوبات (المجموعات) بالكامل</button><button class="btn opt" onclick="personScheduleAsk()">👤 جدول موظف محدد</button><button class="btn opt" onclick="absencePrintAsk()">🖨 طباعة سجلات الموظفين</button><button class="btn opt" onclick="printDir()">🖨 طباعة قائمة الموظفين</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;$('menu').classList.add('on');
 }
 function personScheduleAsk(){
- const options=S.rows.map((r,i)=>r.absenceOnly?'':`<option value="${i}">${esc(nm(r,i))}</option>`).join('');
+ const options=S.rows.map((r,i)=>r.absenceOnly&&!Object.keys(r.swapTemp||{}).length?'':`<option value="${i}">${esc(nm(r,i))}${r.absenceOnly?' (تكليف مؤقت)':''}</option>`).join('');
  if(!options){alert('لا يوجد موظفون مكلفون بدورات');return;}
  $('mbox').className='';$('mbox').innerHTML=`<div class="t">طباعة جدول موظف محدد</div><label class="f">الموظف<select id="psPerson">${options}</select></label><label class="f">من تاريخ<input id="psFrom" type="date" value="${esc(S.start)}"></label><label class="f">إلى تاريخ<input id="psTo" type="date" value="${esc(S.end)}"></label><button class="btn opt" onclick="personSchedulePrint()">🖨 طباعة</button><button class="btn opt" onclick="askOpt('print')">رجوع</button>`;
 }
 function personSchedulePrint(){
  const r=S.rows[Number($('psPerson').value)],f=$('psFrom').value,t=$('psTo').value;
- if(!r||r.absenceOnly||!f||!t||t<f||!Number.isFinite(ms(f))||!Number.isFinite(ms(t)))return alert('حدد الموظف والفترة الصحيحة');
+ if(!r||!f||!t||t<f||!Number.isFinite(ms(f))||!Number.isFinite(ms(t))||!scheduleRowVisible(r,f,t))return alert('حدد الموظف والفترة الصحيحة');
  const count=(ms(t)-ms(f))/DAY+1;if(count>3660)return alert('اختر فترة لا تتجاوز 3660 يوماً');
  const p=S.people.find(x=>x.id===r.pid)||{}, root=document.createElement('div');root.dir='rtl';
  const colors={[N]:'#dbeafe',[OL]:'#ffedd5',[KL]:'#e9d5ff',[L]:'#f1f5f9'};
@@ -643,7 +1113,7 @@ function personSchedulePrint(){
  const page=document.createElement('section');page.className='report-page individual-report';
  let h='<h2>جدول المناوبات الفردي</h2><div class="individual-meta"><div><b>رقم الموظف:</b> '+esc(p.serial||'—')+'</div><div><b>اسم الموظف:</b> '+esc(nameOf(r)||'—')+'</div><div><b>الدرجة الوظيفية:</b> '+esc(p.rank||'—')+'</div><div><b>الفترة:</b> '+dateLabel(f)+' إلى '+dateLabel(t)+'</div></div>';
  h+='<table class="individual-table"><thead><tr><th>م</th><th>التاريخ</th><th>اليوم</th><th>المناوبة / الحالة</th></tr></thead><tbody>';
- for(let i=0;i<count;i++){const m=ms(f)+i*DAY,k=iso(m),v=eff(r,k)||'بدون مناوبة';totals.set(v,(totals.get(v)||0)+1);const bg=T[v]||colors[v]||'#ffffff';h+='<tr><td>'+(i+1)+'</td><td dir="ltr">'+dateLabel(k)+'</td><td>'+esc(DN[new Date(m).getUTCDay()])+'</td><td style="background:'+bg+';color:'+(T[v]?'white':'#111')+'">'+esc(v)+'</td></tr>';}
+ for(let i=0;i<count;i++){const m=ms(f)+i*DAY,k=iso(m),v=scheduleDayValue(r,k)||'بدون مناوبة';totals.set(v,(totals.get(v)||0)+1);const bg=T[v]||colors[v]||'#ffffff';h+='<tr><td>'+(i+1)+'</td><td dir="ltr">'+dateLabel(k)+'</td><td>'+esc(DN[new Date(m).getUTCDay()])+'</td><td style="background:'+bg+';color:'+(T[v]?'white':'#111')+'">'+esc(v)+'</td></tr>';}
  h+='</tbody></table><div class="individual-summary"><h3>ملخص الفترة</h3><div class="individual-totals">'+[...totals].map(([v,n])=>'<div><b>'+n+'</b><span>'+esc(v)+'</span></div>').join('')+'<div><b>'+count+'</b><span>إجمالي الأيام</span></div></div></div>';
  page.innerHTML=h;root.append(page);
  closeMenu();let el=$('reportPrint');if(!el){el=document.createElement('div');el.id='reportPrint';document.body.appendChild(el);}el.replaceChildren(root);
@@ -708,15 +1178,16 @@ renderDirPrint=function(){$('dirp').innerHTML='<h2>قائمة الموظفين</
 function buildReport(kind,wr=true){const root=document.createElement('div');root.dir='rtl';const page=(title,content)=>{const el=document.createElement('section');el.className='report-page';el.innerHTML='<h2>'+esc(title)+'</h2>'+content;root.appendChild(el);};const period=S.start+' — '+S.end;
 if(kind==='dir')page('قائمة الموظفين',reportTable(dirHeaders,dirRows(),'directory'));
 else if(kind==='stats')page('إحصائية الأشخاص — '+period,$('stTbl').outerHTML.replace('id="stTbl"',''));
+else if(kind==='swaplog'){const rows=swapReportRows(),headers=['الموظف الأول','تاريخه','قبل ← بعد','الموظف الثاني','تاريخه','قبل ← بعد','الحالة','الملاحظات'];for(let i=0;i<rows.length;i+=22)page('سجل تبديلات المناوبات',reportTable(headers,rows.slice(i,i+22),'directory'));if(!rows.length)page('سجل تبديلات المناوبات','<p>لا توجد سجلات.</p>');}
 else if(kind==='archive')page('أرشيف الأشهر',reportTable(['م','الفترة','البداية','النهاية','تاريخ الحفظ','عدد الأشخاص'],S.archive.map((a,i)=>[i+1,a.label,a.start,a.end,a.saved,a.rows.length])));
 else {const src=$('t'),count=src.rows[0].cells.length-1,groups=Math.ceil(count/16),size=Math.ceil(count/groups);for(let g=0;g<groups;g+=2){let content='';if(g===0&&wr&&$('ref').style.display!=='none')content+='<div class="ref">'+$('ref').innerHTML+'</div>';for(let j=g;j<Math.min(g+2,groups);j++){const from=j*size+1,to=Math.min(count,(j+1)*size),t=src.cloneNode(true);t.removeAttribute('id');for(const row of t.rows){for(let k=row.cells.length-1;k>=1;k--)if(k<from||k>to)row.deleteCell(k);}t.querySelectorAll('[onclick]').forEach(x=>x.removeAttribute('onclick'));t.querySelectorAll('.warn,.sw').forEach(x=>x.classList.remove('warn','sw'));content+='<h3>'+iso(ms(S.start)+(from-1)*DAY)+' — '+iso(ms(S.start)+(to-1)*DAY)+'</h3>'+t.outerHTML;}page('جدول المناوبات — '+period,content);}}
 return root;}
 function printReport(kind,wr=true){let el=$('reportPrint');if(!el){el=document.createElement('div');el.id='reportPrint';document.body.appendChild(el);}el.replaceChildren(buildReport(kind,wr));document.body.classList.add('report-mode');const clean=()=>document.body.classList.remove('report-mode');window.addEventListener('afterprint',clean,{once:true});try{window.print()}catch(e){clean();say('الطباعة غير مدعومة في هذا العرض');}}
-printDir=function(){printReport('dir')};doPrint=function(wr){printReport('schedule',wr)};
+printDir=function(){closeMenu();printReport('dir')};doPrint=function(wr){printReport('schedule',wr)};
 async function loadLib(test,urls){if(test())return;for(const url of urls){try{await new Promise((ok,no)=>{const el=document.createElement('script');el.src=url;el.onload=ok;el.onerror=no;document.head.appendChild(el);});if(test())return;}catch(e){}}throw Error('تعذر تحميل المكتبة');}
 makePdf=async function(wr){await loadLib(()=>window.html2canvas,['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js']);await loadLib(()=>window.jspdf,['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js']);const root=buildReport('schedule',wr);root.style.cssText='position:absolute;top:0;left:0;width:1060px;z-index:99999;background:white;';document.body.appendChild(root);const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#000e;color:white;display:grid;place-items:center';overlay.textContent='جاري إنشاء PDF…';document.body.appendChild(overlay);const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});let first=true;try{for(const page of root.children){const cv=await html2canvas(page,{scale:2,backgroundColor:'#fff',windowWidth:1100});const w=281,h=cv.height*w/cv.width;const ratio=Math.min(1,194/h);if(!first)doc.addPage();first=false;doc.addImage(cv.toDataURL('image/png'),'PNG',(297-w*ratio)/2,8,w*ratio,h*ratio);}}finally{root.remove();overlay.remove();}return doc.output('blob');};
 pdf=async function(share,wr){say('جاري إنشاء PDF…');try{const blob=await makePdf(wr),name='schedule-'+S.start+'.pdf';if(share&&navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/pdf'})]})){const file=new File([blob],name,{type:'application/pdf'});try{await navigator.share({files:[file],title:'جدول المناوبات'});say('');return}catch(e){if(e.name==='AbortError'){say('');return}}}downloadBlob(blob,name);}catch(e){say('تعذر إنشاء PDF: '+e.message);}};
-async function exportExcel(){try{await loadLib(()=>window.XLSX,['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']);const wb=XLSX.utils.book_new();const add=(name,data,widths)=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name);};const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));add('المناوبات',[['الاسم',...dates],...S.rows.filter(r=>!r.absenceOnly).map((r,i)=>[nm(r,i),...dates.map(k=>eff(r,k))])],[30,...dates.map(()=>14)]);add('الموظفون',[dirHeaders,...dirRows()],[6,20,15,30,18,30]);add('الإحصائية',Array.from($('stTbl').rows,r=>Array.from(r.cells,c=>c.textContent)),[30,12,12,12,12,12,15,12,12]);add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);wb.Workbook={Views:[{RTL:true}]};downloadBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'schedule-'+S.start+'.xlsx');}catch(e){say('تعذر تصدير Excel: '+e.message);}}
+async function exportExcel(){try{await loadLib(()=>window.XLSX,['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']);const wb=XLSX.utils.book_new();const add=(name,data,widths)=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name);};const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));add('المناوبات',[['الاسم',...dates],...S.rows.filter(r=>scheduleRowVisible(r)).map((r,i)=>[nm(r,i),...dates.map(k=>scheduleDayValue(r,k))])],[30,...dates.map(()=>14)]);add('الموظفون',[dirHeaders,...dirRows()],[6,20,15,30,18,30]);add('الإحصائية',Array.from($('stTbl').rows,r=>Array.from(r.cells,c=>c.textContent)),[30,12,12,12,12,12,15,12,12]);add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);wb.Workbook={Views:[{RTL:true}]};downloadBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'schedule-'+S.start+'.xlsx');}catch(e){say('تعذر تصدير Excel: '+e.message);}}
 /* بيانات تجريبية عند التشغيل الأول فقط */
 let fresh=false;try{fresh=!localStorage.getItem('sched3-demo-v2')}catch(e){fresh=true}
 if(fresh&&!S.initialized){
@@ -782,10 +1253,11 @@ exportExcel=async function(){
  return ws;
  };
  const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));
- const schedule=add('المناوبات',[[monthLabel(S.start,S.end),...dates.map(k=>DN[new Date(ms(k)).getUTCDay()])],['الاسم',...dates.map(k=>fmt(k))],...S.rows.filter(r=>!r.absenceOnly).map((r,i)=>[nm(r,i).replace(/\s*\/\s*/g,'\n'),...dates.map(k=>eff(r,k))])],[30,...dates.map(()=>11)],2,true);
+ const schedule=add('المناوبات',[[monthLabel(S.start,S.end),...dates.map(k=>DN[new Date(ms(k)).getUTCDay()])],['الاسم',...dates.map(k=>fmt(k))],...S.rows.filter(r=>scheduleRowVisible(r)).map((r,i)=>[nm(r,i).replace(/\s*\/\s*/g,'\n')+(scheduleTemporaryOnly(r)?' (تكليف مؤقت)':''),...dates.map(k=>scheduleDayValue(r,k))])],[30,...dates.map(()=>11)],2,true);
  add('الموظفون',[dirHeaders,...dirRows()],[6,22,15,30,18,30]);
  add('الإحصائية',Array.from($('stTbl').rows,(r,i)=>Array.from(r.cells,(c,j)=>i&&j&&/^\d+$/.test(c.textContent.trim())?Number(c.textContent):c.textContent)),[30,...Array(10).fill(14)]);
  add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);
+ add('التبديلات',[['الموظف الأول','تاريخه','قبل ← بعد','الموظف الثاني','تاريخه','قبل ← بعد','الحالة','الملاحظات'],...swapReportRows()],[28,15,25,28,15,25,16,38]);
  const bytes=await wb.xlsx.writeBuffer();await finishSave(handle,new Blob([bytes],{type:mime}),name);
  }catch(e){saveError(e)}
 };
@@ -798,18 +1270,18 @@ function annualToggle(){const old=$('annualOld').checked;$('annualMode').textCon
 
 function annualCalc(){const f=$('af').value,n=Number($('annualDays').value);if(!f||(!$('annualOld').checked&&f<annualToday())||!Number.isInteger(n)||n<1||n>3660)return null;const end=ms(f)+(n-1)*DAY;let ret=end+DAY;while([5,6].includes(new Date(ret).getUTCDay()))ret+=DAY;return {from:f,to:iso(end),returnDate:iso(ret),days:n};}
 function annualNav(d){annualView=new Date(Date.UTC(annualView.getUTCFullYear(),annualView.getUTCMonth()+d,1));annualDraw();}
-function annualPick(k){if(!$('annualOld').checked&&k<annualToday())return;$('af').value=k;annualDraw();}
-function annualDraw(){const active=$('at').value==='سنوية';$('annualBox').hidden=!active;$('at2').readOnly=false;$('af').min=active&&!$('annualOld').checked?annualToday():'';if(!active)return;if(!$('annualOld').checked&&(!$('af').value||$('af').value<annualToday())){$('af').value=annualToday();annualView=new Date(ms(annualToday()));}if(!annualView)annualView=new Date(ms($('af').value||S.start));const a=annualCalc();$('at2').value=a?a.to:'';const y=annualView.getUTCFullYear(),m=annualView.getUTCMonth();$('annualTitle').textContent=MN[m]+' '+y;let h=SD.map(x=>'<div>'+x+'</div>').join('')+'<span></span>'.repeat(new Date(Date.UTC(y,m,1)).getUTCDay());for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(Date.UTC(y,m,d)),wd=new Date(ms(k)).getUTCDay();let style=[5,6].includes(wd)?'color:#d81b4a;':'';if(a&&k>=a.from&&k<=a.to)style+='background:#b8c4e6;color:#182440;';if(a&&k===a.returnDate)style+='background:#16804a;color:white;';h+=`<button class="cd ${a&&(k===a.from||k===a.to)?'sel':''}" style="${style}" ${!$('annualOld').checked&&k<annualToday()?'disabled':''} onclick="annualPick('${k}')">${d}</button>`;}$('annualGrid').innerHTML=h;$('annualResult').textContent=a?`البداية: ${a.from} | المدة: ${a.days} يوم | آخر يوم: ${a.to} | أول دوام حسب الحاسبة: ${a.returnDate}`:'اختر بداية الإجازة وأدخل عدد الأيام';}
-$('at').addEventListener('change',()=>{hideAbsSaved();annualDraw();});
+function annualPick(k){if(!$('annualOld').checked&&k<annualToday())return;hideAbsSaved();$('af').value=k;annualDraw();}
+function annualDraw(){const active=$('at').value==='سنوية';$('annualBox').hidden=!active;$('absFromField').hidden=active;$('absToField').hidden=active;$('af').readOnly=active;$('at2').readOnly=active;$('af').min=active&&!$('annualOld').checked?annualToday():'';if(!active)return;if(!$('af').value||(!$('annualOld').checked&&$('af').value<annualToday())){$('af').value=annualToday();annualView=new Date(ms(annualToday()));}if(!annualView)annualView=new Date(ms($('af').value||S.start));const a=annualCalc();$('at2').value=a?a.to:'';const y=annualView.getUTCFullYear(),m=annualView.getUTCMonth();$('annualTitle').textContent=MN[m]+' '+y;let h=SD.map(x=>'<div>'+x+'</div>').join('')+'<span></span>'.repeat(new Date(Date.UTC(y,m,1)).getUTCDay());for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(Date.UTC(y,m,d)),wd=new Date(ms(k)).getUTCDay();let style=[5,6].includes(wd)?'color:#d81b4a;':'';if(a&&k>=a.from&&k<=a.to)style+='background:#b8c4e6;color:#182440;';if(a&&k===a.returnDate)style+='background:#16804a;color:white;';h+=`<button type="button" aria-label="${k}" class="cd ${a&&(k===a.from||k===a.to)?'sel':''}" style="${style}" ${!$('annualOld').checked&&k<annualToday()?'disabled':''} onclick="annualPick('${k}')">${d}</button>`;}$('annualGrid').innerHTML=h;$('annualResult').textContent=a?`البداية: ${a.from} | المدة: ${a.days} يوم | آخر يوم: ${a.to} | أول دوام حسب الحاسبة: ${a.returnDate}`:'اختر بداية الإجازة وأدخل عدد الأيام';}
+$('at').addEventListener('change',()=>{hideAbsSaved();if($('at').value==='سنوية')annualView=null;annualDraw();});
 $('af').addEventListener('change',()=>{hideAbsSaved();const f=$('af').value;if(f){annualView=new Date(ms(f));if($('at').value!=='سنوية'&&$('at2').value&&$('at2').value<f)$('at2').value=f;}annualDraw();});
-$('at2').addEventListener('change',()=>{hideAbsSaved();if($('at').value!=='سنوية')return;const f=$('af').value,t=$('at2').value;if(!f||!t||t<f)return;const n=(ms(t)-ms(f))/DAY+1;if(Number.isInteger(n)&&n>=1&&n<=3660){$('annualDays').value=n;annualDraw();}});
+$('at2').addEventListener('change',()=>{hideAbsSaved();if($('at').value==='سنوية')annualDraw();});
 $('ap').addEventListener('change',hideAbsSaved);
 function hideAbsSaved(){$('absSavedInfo').hidden=true;}
 function showAbsSaved(r,added){
  const first=added[0],last=added[added.length-1];
  $('absSavedText').textContent='✓ تم حفظ '+nm(r,S.rows.indexOf(r))+' — '+added.map(x=>x.from+' ← '+x.to).join('، ')+' | يمكنك تسجيل فترة أخرى دون حذف السابقة.';
  $('absSavedInfo').hidden=false;
- $('absNextPeriod').onclick=()=>{const i=S.rows.indexOf(r);if(i<0){hideAbsSaved();return;}cancelAbsEdit();$('ap').value=String(i);$('at').value=last.type;const next=iso(ms(last.to)+DAY);if(last.type==='سنوية'&&next<annualToday())$('annualOld').checked=true;$('af').value=next;$('at2').value=next;$('annualDays').value=1;annualView=new Date(ms(next));annualToggle();hideAbsSaved();$('af').focus();};
+ $('absNextPeriod').onclick=()=>{const i=S.rows.indexOf(r);if(i<0){hideAbsSaved();return;}cancelAbsEdit();$('ap').value=String(i);syncEmployeePicker($('ap'));$('at').value=last.type;const next=iso(ms(last.to)+DAY);if(last.type==='سنوية'&&next<annualToday())$('annualOld').checked=true;$('af').value=next;$('at2').value=next;$('annualDays').value=1;annualView=new Date(ms(next));annualToggle();hideAbsSaved();$(last.type==='سنوية'?'annualDays':'af').focus();};
  $('absShowPeriod').onclick=()=>{const d=new Date(ms(first.from));S.start=iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1));S.end=iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));render();say('تم عرض شهر الحالة');$('cap').scrollIntoView({behavior:'smooth',block:'start'});};
 }
 const originalAddAbs=addAbs;addAbs=function(){if($('at').value!=='سنوية')return originalAddAbs();const a=annualCalc(),r=S.rows[+$('ap').value];if(!a||!r){alert('اختر الموظف وتاريخ البداية وعدد الأيام الصحيح');return;}r.abs.push({type:'سنوية',from:a.from,to:a.to,pause:$('apz').checked,returnDate:a.returnDate,days:a.days});render();annualDraw();};
@@ -825,9 +1297,9 @@ function absMonthChoices(){
 }
 function absMonthAll(v,year){document.querySelectorAll('.absPrintMonth').forEach(x=>{if(year===undefined||+x.dataset.year===year)x.checked=v;});}
 function absencePrintAsk(){
- $('mbox').className='wide';$('mbox').innerHTML='<div class="t">طباعة سجلات الغياب</div><label class="f">الموظف<select id="absPrintPerson"><option value="all">جميع الموظفين</option>'+S.rows.map((r,i)=>`<option value="${i}">${esc(nm(r,i))}</option>`).join('')+'</select></label><label class="f">السنة<select id="absPrintYear" onchange="absMonthChoices()">'+absYearOptions()+'</select></label><div class="hint">يمكنك اختيار عدة أشهر من سنوات مختلفة. تظهر كل حالة تتداخل مع الأشهر المحددة حتى لو بدأت في سنة سابقة أو انتهت في سنة لاحقة.</div><div style="margin:8px 0"><b>اختر الأشهر المطلوبة</b> <button class="btn s" onclick="absMonthAll(true)">تحديد الكل</button> <button class="btn s" onclick="absMonthAll(false)">إلغاء التحديد</button></div><div id="absMonthGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px"></div><label class="f" style="margin-top:10px">طريقة عرض فترة الغياب<select id="absPrintRange"><option value="full" selected>الفترة الكاملة — من البداية إلى النهاية</option><option value="selected">الأيام الواقعة داخل الأشهر المحددة فقط</option></select></label>'+Object.keys(T).map((t,i)=>`<label style="display:block;padding:8px"><input type="checkbox" class="absPrintType" value="${i}" checked> ${esc(t)}</label>`).join('')+'<label style="display:flex;align-items:center;gap:8px;padding:8px"><input type="checkbox" id="absPrintNotes" style="width:auto"> إظهار ملاحظات الغياب في هذا التقرير فقط</label><button class="btn p opt" onclick="absencePrintRun()">طباعة الجداول المحددة</button><label class="f">تصنيف الطباعة حسب جدول المناوبات<select id="absPrintGroup"><option value="both">الجميع — فصل الموجودين عن خارج الجدول</option><option value="inside">الموجودون في الجدول فقط</option><option value="outside">خارج الجدول فقط</option></select></label><button class="btn p opt" onclick="absencePrintRun(true)">🖨 طباعة حسب الانضمام لجدول المناوبات</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';absMonthChoices();$('menu').classList.add('on');
+ $('mbox').className='wide';$('mbox').innerHTML='<div class="t">طباعة سجلات الغياب</div><label class="f">الموظف<select id="absPrintPerson"><option value="all">جميع الموظفين</option>'+S.rows.map((r,i)=>`<option value="${i}">${esc(nm(r,i))}</option>`).join('')+'</select></label><label class="f">السنة<select id="absPrintYear" onchange="absMonthChoices()">'+absYearOptions()+'</select></label><div class="hint">يمكنك اختيار عدة أشهر من سنوات مختلفة. تظهر كل حالة تتداخل مع الأشهر المحددة حتى لو بدأت في سنة سابقة أو انتهت في سنة لاحقة.</div><div style="margin:8px 0"><b>اختر الأشهر المطلوبة</b> <button class="btn s" onclick="absMonthAll(true)">تحديد الكل</button> <button class="btn s" onclick="absMonthAll(false)">إلغاء التحديد</button></div><div id="absMonthGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px"></div><label class="f" style="margin-top:10px">طريقة عرض فترة الغياب<select id="absPrintRange"><option value="full" selected>الفترة الكاملة — من البداية إلى النهاية</option><option value="selected">الأيام الواقعة داخل الأشهر المحددة فقط</option></select></label>'+Object.keys(T).map((t,i)=>`<label style="display:block;padding:8px"><input type="checkbox" class="absPrintType" value="${i}" checked> ${esc(t)}</label>`).join('')+'<label style="display:flex;align-items:center;gap:8px;padding:8px"><input type="checkbox" id="absPrintNotes" style="width:auto" checked> إظهار سبب الغياب والملاحظات في الطباعة</label><button class="btn p opt" onclick="absencePrintRun()">طباعة الجداول المحددة</button><label class="f">تصنيف الطباعة حسب جدول المناوبات<select id="absPrintGroup"><option value="both">الجميع — فصل الموجودين عن خارج الجدول</option><option value="inside">الموجودون في الجدول فقط</option><option value="outside">خارج الجدول فقط</option></select></label><button class="btn p opt" onclick="absencePrintRun(true)">🖨 طباعة حسب الانضمام لجدول المناوبات</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';absMonthChoices();$('menu').classList.add('on');
 }
-function absencePrintRanges(r,t,monthMatch,full,includeNotes){
+function absencePrintRanges(r,t,monthMatch,full,includeNotes=true){
  // Build effective ranges before filtering, retaining each original record's identity.
  const days=new Map();
  for(const a of r.abs.filter(a=>a.type===t)){for(let m=ms(a.from);m<=ms(a.to);m+=DAY){const k=iso(m);if(!days.has(k))days.set(k,a);}}
@@ -843,7 +1315,7 @@ function absencePrintRanges(r,t,monthMatch,full,includeNotes){
 }
 function absencePrintDayLabel(n){return n+' '+(n>=3&&n<=10?'أيام':'يوم');}
 function absencePrintRun(grouped=false){
- const includeNotes=!!$('absPrintNotes')?.checked,full=$('absPrintRange').value==='full',mode=grouped?$('absPrintGroup').value:'normal',groups=mode==='both'?['inside','outside']:[mode];
+ const includeNotes=$('absPrintNotes')?.checked!==false,full=$('absPrintRange').value==='full',mode=grouped?$('absPrintGroup').value:'normal',groups=mode==='both'?['inside','outside']:[mode];
  const types=Array.from(document.querySelectorAll('.absPrintType:checked'),x=>Object.keys(T)[+x.value]),person=$('absPrintPerson').value;
  const selected=Array.from(document.querySelectorAll('.absPrintMonth:checked'),x=>({year:+x.dataset.year,month:+x.value})).filter(x=>Number.isInteger(x.year)&&x.year>=1900&&x.year<=9999&&x.month>=1&&x.month<=12).sort((a,b)=>a.year-b.year||a.month-b.month);
  if(!selected.length){alert('حدد السنة وشهراً واحداً على الأقل');return;}if(!types.length){alert('اختر نوعاً واحداً على الأقل');return;}
@@ -853,9 +1325,10 @@ function absencePrintRun(grouped=false){
  el.innerHTML='<div style="text-align:center;color:#222;margin:0 0 10px"><b>تقرير سجلات الموظفين — '+esc(period)+'</b><div style="font-size:12px;margin-top:4px">'+(full?'عرض الفترة الكاملة للحالات المتداخلة مع الأشهر المختارة':'عرض الأيام داخل الأشهر المختارة فقط')+'</div></div>'+groups.map((group,gi)=>{
   const heading=group==='inside'?'الموظفون الموجودون في جدول المناوبات':group==='outside'?'الموظفون خارج جدول المناوبات':'';
   return (heading?'<h2 style="text-align:center;margin:12px 0;color:#222;'+(gi?'break-before:page;page-break-before:always;':'')+'">'+heading+'</h2>':'')+types.map(t=>{
+   const headers=['م','رقم التسلسل الموظف','الدرجات الوظيفية','الاسم','من','إلى','عدد أيام الاجازة',...(includeNotes?['الملاحظات']:[])];
    const rows=[];S.rows.forEach((r,i)=>{if(person!=='all'&&+person!==i)return;if(group==='inside'&&r.absenceOnly)return;if(group==='outside'&&!r.absenceOnly)return;const p=S.people.find(p=>p.id===r.pid)||{};
-    absencePrintRanges(r,t,monthMatch,full,includeNotes).forEach(a=>rows.push([rows.length+1,p.serial||'',p.rank||'',nm(r,i),a.from,a.to,absencePrintDayLabel((ms(a.to)-ms(a.from))/DAY+1),a.note]));
-   });return '<section class="report-page absence-flow"><h2>'+esc(t)+'</h2>'+reportTable(['م','رقم التسلسل الموظف','الدرجات الوظيفية','الاسم','من','إلى','عدد أيام الغياب','الملاحظات'],rows.length?rows:[['','','','لا توجد سجلات','','','','']],'absence-duration-report')+'</section>';
+    absencePrintRanges(r,t,monthMatch,full,includeNotes).forEach(a=>rows.push([rows.length+1,p.serial||'',p.rank||'',nm(r,i),a.from,a.to,absencePrintDayLabel((ms(a.to)-ms(a.from))/DAY+1),...(includeNotes?[a.note]:[])]));
+   });return '<section class="report-page absence-flow"><h2>'+esc(t)+'</h2>'+reportTable(headers,rows.length?rows:[headers.map((_,i)=>i===3?'لا توجد سجلات':'')],'absence-duration-report'+(includeNotes?' notes-visible':''))+'</section>';
   }).join('');
  }).join('');closeMenu();document.body.classList.add('report-mode');window.addEventListener('afterprint',()=>document.body.classList.remove('report-mode'),{once:true});try{window.print()}catch(e){document.body.classList.remove('report-mode');say('الطباعة غير متاحة');}
 }
@@ -864,9 +1337,9 @@ let absEditing=null;
 function remFields(){ $('remFields').hidden=!$('remOn').checked;$('remCustomLabel').hidden=$('remLead').value!=='custom'; }
 function returnFor(a){if(a.returnDate)return a.returnDate;return iso(ms(a.to)+DAY);}
 function reminderFor(a){if(!$('remOn').checked)return null;const lead=$('remLead').value,time=$('remTime').value;if(!time)throw Error('حدد ساعة التنبيه');const date=lead==='custom'?$('remCustom').value:iso(ms(returnFor(a))-Number(lead)*DAY);if(!date)throw Error('حدد تاريخ التنبيه');if(date>returnFor(a))throw Error('موعد التنبيه بعد العودة');return {lead,time,date,seen:false};}
-function cancelAbsEdit(){absEditing=null;$('absNote').value='';$('absSaveBtn').textContent='إضافة الغياب';$('absCancelBtn').hidden=true;$('remOn').checked=false;remFields();}
-function editAbs(i,j,k){hideAbsSaved();const r=S.rows[i],a=k?{type:r.ov[k],from:k,to:k,pause:false}:r.abs[j];if(!a)return;absEditing={r,a,k};$('absNote').value=absenceNote(a);$('ap').closest('details').open=true;$('ap').value=i;$('at').value=a.type;$('af').value=a.from;$('at2').value=a.to;$('apz').checked=!!a.pause;$('annualOld').checked=a.from<annualToday();$('annualDays').value=(ms(a.to)-ms(a.from))/DAY+1;annualView=new Date(ms(a.from));annualToggle();$('remOn').checked=!!a.reminder;$('remLead').value=a.reminder?.lead||'7';$('remTime').value=a.reminder?.time||'09:00';$('remCustom').value=a.reminder?.date||'';remFields();$('absSaveBtn').textContent='💾 حفظ التعديل';$('absCancelBtn').hidden=false;$('ap').scrollIntoView({behavior:'smooth',block:'center'});}
-addAbs=function(){const r=S.rows[+$('ap').value],type=$('at').value,from=$('af').value,to=$('at2').value||from;if(!r||!from||!T[type])return alert('تحقق من الموظف وتاريخ البداية ونوع الغياب');if(to<from)return alert('تاريخ نهاية الغياب قبل البداية؛ اختر تاريخ نهاية الفترة الجديدة');let a={type,from,to,pause:$('apz').checked,note:$('absNote').value.trim()};if(type==='سنوية'){if(!$('at2').value)return alert('حدد تاريخ نهاية السنوية أو عدد الأيام');const n=(ms(to)-ms(from))/DAY+1;if(!Number.isInteger(n)||n<1||n>3660)return alert('تحقق من عدد أيام السنوية (1 إلى 3660)');$('annualDays').value=n;const c=annualCalc();if(!c)return alert('تحقق من حساب السنوية؛ فعّل السماح بالتواريخ القديمة عند الحاجة');Object.assign(a,c);}try{a.reminder=reminderFor(a)}catch(e){return alert(e.message)}if(absEditing){const old=absEditing;if(!S.rows.includes(old.r)||(!old.k&&!old.r.abs.includes(old.a))||(old.k&&!T[old.r.ov[old.k]])){cancelAbsEdit();return alert('السجل لم يعد موجوداً');}}resolveAbsOverlap(r,a,absEditing);};
+function cancelAbsEdit(){absEditing=null;$('absNote').value='';$('absSaveBtn').textContent='حفظ';$('absCancelBtn').hidden=true;$('remOn').checked=false;remFields();}
+function editAbs(i,j,k){hideAbsSaved();const r=S.rows[i],a=k?{type:r.ov[k],from:k,to:k,pause:false}:r.abs[j];if(!a)return;absEditing={r,a,k};$('absNote').value=absenceNote(a);$('ap').closest('details').open=true;$('ap').value=i;syncEmployeePicker($('ap'));$('at').value=a.type;$('af').value=a.from;$('at2').value=a.to;$('apz').checked=!!a.pause;$('annualOld').checked=a.from<annualToday();$('annualDays').value=(ms(a.to)-ms(a.from))/DAY+1;annualView=new Date(ms(a.from));annualToggle();$('remOn').checked=!!a.reminder;$('remLead').value=a.reminder?.lead||'7';$('remTime').value=a.reminder?.time||'09:00';$('remCustom').value=a.reminder?.date||'';remFields();$('absSaveBtn').textContent='حفظ التعديل';$('absCancelBtn').hidden=false;$('ap').scrollIntoView({behavior:'smooth',block:'center'});}
+addAbs=function(){const r=$('ap').value===''?null:S.rows[+$('ap').value],type=$('at').value;if(!r||!T[type])return alert('تحقق من الموظف ونوع الغياب');let a={type,pause:$('apz').checked,note:$('absNote').value.trim()};if(type==='سنوية'){const c=annualCalc();if(!c)return alert('اختر تاريخ البداية من الرزنامة وعدد أيام السنوية الصحيح (1 إلى 3660)، وفعّل السماح بالتواريخ القديمة عند الحاجة');Object.assign(a,c);$('at2').value=c.to;}else{const from=$('af').value,to=$('at2').value||from;if(!from)return alert('اختر تاريخ بداية الغياب');if(to<from)return alert('تاريخ نهاية الغياب قبل البداية؛ اختر تاريخ نهاية الفترة الجديدة');Object.assign(a,{from,to});}try{a.reminder=reminderFor(a)}catch(e){return alert(e.message)}if(absEditing){const old=absEditing;if(!S.rows.includes(old.r)||(!old.k&&!old.r.abs.includes(old.a))||(old.k&&!T[old.r.ov[old.k]])){cancelAbsEdit();return alert('السجل لم يعد موجوداً');}}resolveAbsOverlap(r,a,absEditing);};
 function overlapPlan(records,a,mode){
  const hit=x=>x.from<=a.to&&x.to>=a.from;
  const slice=(x,f,t)=>{const z=absenceSlice(x,f,t);if(z.reminder)z.reminder={...z.reminder};return z;};
@@ -879,11 +1352,11 @@ function overlapPlan(records,a,mode){
 }
 function resolveAbsOverlap(r,a,editing,cell=false){
  const records=r.abs.filter(x=>!(editing?.r===r&&editing.a===x));const hits=records.filter(x=>x.from<=a.to&&x.to>=a.from);
- const commit=mode=>{const plan=overlapPlan(records,a,mode);if(!plan.added.length){closeMenu();say('لم تتم إضافة أيام جديدة؛ بقيت الحالة السابقة');return;}if(editing){if(editing.k)delete editing.r.ov[editing.k];else if(editing.r!==r)editing.r.abs=editing.r.abs.filter(x=>x!==editing.a);}r.abs=plan.records;for(const k of Object.keys(r.ov))if(plan.added.some(x=>k>=x.from&&k<=x.to))delete r.ov[k];closeMenu();if(!cell)cancelAbsEdit();render();annualDraw();if(!cell)showAbsSaved(r,plan.added);say('تم حفظ الحالة وتحديث الجدول');};
+ const commit=mode=>{const plan=overlapPlan(records,a,mode);if(!plan.added.length){closeMenu();say('لم تتم إضافة أيام جديدة؛ بقيت الحالة السابقة');return;}if(editing){if(editing.k)delete editing.r.ov[editing.k];else if(editing.r!==r)editing.r.abs=editing.r.abs.filter(x=>x!==editing.a);}r.abs=plan.records;for(const k of Object.keys(r.ov))if(plan.added.some(x=>k>=x.from&&k<=x.to))delete r.ov[k];for(const k of Object.keys(r.groupDayOv||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearGroupDayOverride(r,k);for(const k of Object.keys(r.swapTemp||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearSwapTemp(r,k);closeMenu();if(!cell)cancelAbsEdit();render();annualDraw();if(!cell)showAbsSaved(r,plan.added);say('تم حفظ الحالة وتحديث الجدول');};
  if(!hits.length){commit('replace');return;}
- const line=x=>`<div style="padding:6px;border-bottom:1px solid #9995"><b>${esc(x.type)}</b> — ${esc(x.from)} ← ${esc(x.to)}${absenceNote(x)?'<div class="abs-note-text">📝 '+esc(absenceNote(x))+'</div>':''}</div>`;
+ const line=x=>`<div style="padding:6px;border-bottom:1px solid #9995"><b>${esc(x.type)}</b> — ${esc(x.from)} ← ${esc(x.to)}<div class="abs-note-text">📝 الملاحظات: ${esc(absenceNote(x)||'لا توجد ملاحظات')}</div></div>`;
  const days=new Set();for(const x of hits)for(let m=Math.max(ms(x.from),ms(a.from));m<=Math.min(ms(x.to),ms(a.to));m+=DAY)days.add(m);
- $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">⚠️ توجد حالة متداخلة في هذه الفترة</div><b>${esc(nm(r,S.rows.indexOf(r)))}</b><p>الحالات السابقة:</p>${hits.map(line).join('')}<p>الحالة الجديدة:</p>${line(a)}<p>الأيام المتداخلة: ${days.size}</p><label class="f">طريقة معالجة التداخل<select id="overlapMode"><option value="replace">استبدال الأيام المتداخلة فقط</option><option value="keep">المحافظة على السابقة وإضافة الأيام غير المتداخلة</option><option value="full">حذف الحالات المتداخلة بالكامل واعتماد الجديدة</option></select></label><b>معاينة النتيجة قبل الحفظ</b><div id="overlapPreview" style="max-height:220px;overflow:auto"></div><button class="btn p opt" id="overlapSave">✓ تأكيد وحفظ</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
+ $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">⚠️ يوجد تعارض — توجد حالة متداخلة في هذه الفترة</div><b>${esc(nm(r,S.rows.indexOf(r)))}</b><p>الحالات السابقة:</p>${hits.map(line).join('')}<p>الحالة الجديدة:</p>${line(a)}<p>الأيام المتداخلة: ${days.size}</p><label class="f">طريقة معالجة التداخل<select id="overlapMode"><option value="replace">استبدال الأيام المتداخلة فقط</option><option value="keep">المحافظة على السابقة وإضافة الأيام غير المتداخلة</option><option value="full">حذف الحالات المتداخلة بالكامل واعتماد الجديدة</option></select></label><b>معاينة النتيجة قبل الحفظ</b><div id="overlapPreview" style="max-height:220px;overflow:auto"></div><button class="btn p opt" id="overlapSave">✓ تأكيد وحفظ</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
  const preview=()=>{const plan=overlapPlan(records,a,$('overlapMode').value);$('overlapPreview').innerHTML=plan.records.filter(x=>x.from<=a.to&&x.to>=a.from||hits.some(h=>x.from<=h.to&&x.to>=h.from)).map(line).join('')+(!plan.added.length?'<p>لا توجد أيام جديدة لإضافتها.</p>':'');};$('overlapMode').onchange=preview;$('overlapSave').onclick=()=>commit($('overlapMode').value);preview();$('menu').classList.add('on');
 }
 const overlapPriorPick=pick;pick=function(i,k,v){const r=S.rows[i];if(!r||!T[v])return overlapPriorPick(i,k,v);const old=findAbs(r,k);if(old?.type===v)return editAbsNoteOnly(r,old,()=>openMenu(i,k));openAbsNoteEditor(r,{type:v,from:k,to:k,note:''},note=>{if(!S.rows.includes(r))return closeMenu();resolveAbsOverlap(r,absenceSlice({type:v,pause:false,note},k,k),null,true);},()=>openMenu(i,k),'إضافة حالة غياب');};
@@ -910,26 +1383,137 @@ let compactDay=annualToday();setInterval(()=>{const now=annualToday();if(now!==c
 
 
 function groupKey(r){return r.pid?"pid:"+r.pid:"name:"+absNorm(nameOf(r).trim());}
-function groupAvailable(r,id){return !!nameOf(r).trim()&&!S.rows.some(x=>x!==r&&!x.absenceOnly&&groupKey(x)===groupKey(r))&&(!r.groupId||r.groupId===id)&&!S.rows.some(x=>x!==r&&x.groupId&&x.groupId!==id&&groupKey(x)===groupKey(r));}
+const groupMaxDate='9999-12-31';
+function groupOverlap(a,b){return a.cs<=(b.ce||groupMaxDate)&&b.cs<=(a.ce||groupMaxDate);}
+function groupAvailable(r,id){return !!nameOf(r).trim()&&!S.rows.some(x=>x!==r&&!x.absenceOnly&&groupKey(x)===groupKey(r));}
 function groupMembers(id){return id?S.rows.filter(r=>!r.absenceOnly&&r.groupId===id):[];}
-function newGroupId(){let id;do{id='grp-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid());}while(S.rows.some(r=>r.groupId===id));return id;}
-function applyGroupEdit(id,rows,name,k,cs,ce){
- if(id&&!groupMembers(id).length)throw Error('المجموعة غير موجودة');
- if(rows.length<2||rows.some(r=>!S.rows.includes(r)||!groupAvailable(r,id))||new Set(rows.map(groupKey)).size!==rows.length||!P[k]?.c)throw Error('اختيار المجموعة غير صالح');
- const gid=id||newGroupId(), selected=new Set(rows);
- for(const r of groupMembers(gid))if(!selected.has(r)){delete r.groupId;delete r.groupName;}
- for(const r of selected){Object.assign(r,{groupId:gid,groupName:name,absenceOnly:false,preset:k,cycle:[...P[k].c],cs,ce});}
+function groupPeriodMembers(id,start){if(!id)return [];return S.rows.filter(r=>!r.absenceOnly&&cyclePeriods(r).some(p=>p.groupId===id&&(!start||p.cs===start)));}
+function groupPeriods(){const out=new Map();for(const r of S.rows){if(r.absenceOnly)continue;for(const p of cyclePeriods(r)){if(!p.groupId)continue;const key=p.groupId+'|'+p.cs;if(!out.has(key))out.set(key,{...p,rows:[]});out.get(key).rows.push(r);}}return [...out.values()].sort((a,b)=>a.cs.localeCompare(b.cs));}
+function newGroupId(){let id;do{id='grp-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid());}while(groupPeriods().some(p=>p.groupId===id));return id;}
+function storeCyclePeriods(r,periods){migrateGroupDayOverrides(r,cyclePeriods(r),periods);const list=periods.map(p=>({...p,cycle:[...p.cycle],groupId:p.groupId||'',groupName:p.groupName||''})).sort((a,b)=>a.cs.localeCompare(b.cs)),last=list.pop();r.cycleHistory=list;if(!last){r.cs='';r.ce='';r.cycleNote='';delete r.groupId;delete r.groupName;return;}Object.assign(r,{absenceOnly:false,cs:last.cs,ce:last.ce||'',preset:last.preset,cycle:last.cycle,cycleNote:last.note||'',cyclePhaseStart:last.phaseStart||last.cs});if(last.groupId){r.groupId=last.groupId;r.groupName=last.groupName;}else{delete r.groupId;delete r.groupName;}}
+function groupConflicts(id,start,rows,p){return rows.flatMap(r=>cyclePeriods(r).filter(x=>!(id&&x.groupId===id&&x.cs===start)&&groupOverlap(x,p)).map(x=>({r,x})));}
+function applyGroupEdit(id,rows,name,k,cs,ce,start='',note='',convert=false){
+ if(id&&!start)start=groupMembers(id)[0]?.cs||groupPeriods().find(p=>p.groupId===id)?.cs||'';if(id&&!groupPeriodMembers(id,start).length)throw Error('المجموعة غير موجودة');
+ if(rows.length<2||rows.some(r=>!S.rows.includes(r)||!groupAvailable(r,id))||new Set(rows.map(groupKey)).size!==rows.length||!P[k]?.c||!cs||ce&&ce<cs)throw Error('اختيار المجموعة غير صالح');
+ const gid=id||newGroupId(), old=groupPeriodMembers(id,start), selected=new Set(rows),p={groupId:gid,groupName:name,preset:k,cycle:[...P[k].c],cs,ce,note,synchronized:true};
+ const hits=groupConflicts(id,start,rows,p);if(hits.some(({x})=>x.groupId||!convert))throw Error('يوجد تعارض مع دورة سابقة؛ راجع التواريخ.');
+ for(const r of new Set([...old,...rows])){let periods=cyclePeriods(r);if(id)periods=periods.flatMap(x=>x.groupId===id&&(!start||x.cs===start)?selected.has(r)?[]:[{...x,groupId:'',groupName:'',synchronized:false}]:[x]);if(selected.has(r)){if(convert)periods=periods.flatMap(x=>!x.groupId&&groupOverlap(x,p)?[...(x.cs<cs?[{...x,ce:iso(ms(cs)-DAY)}]:[]),...(ce&&(!x.ce||x.ce>ce)?[{...x,cs:iso(ms(ce)+DAY),phaseStart:x.phaseStart||x.cs}]:[])]:[x]);periods.push(p);}storeCyclePeriods(r,periods);}
  return gid;
 }
-function groupSync(r){if(!r.groupId)return;for(const x of groupMembers(r.groupId)){if(x===r)continue;for(const k of ['preset','cs','ce'])x[k]=r[k];x.cycle=r.cycle.slice();}}
-function groupAsk(id=''){syncAbsPeople();const members=groupMembers(id), first=members[0];if(id&&!first){alert('المجموعة غير موجودة');return;}$('mbox').className='wide';$('mbox').innerHTML=`<div class="t">👥 ${id?'تعديل':'إنشاء'} مجموعة مناوبات</div><label class="f">اسم المجموعة (اختياري)<input placeholder="اتركه فارغاً لعرض الأسماء فقط" id="grpName" value="${esc(first?.groupName||'')}"></label><label class="f">الدورة<select id="grpPreset">${Object.keys(P).filter(k=>k!=='x').map(k=>`<option value="${k}" ${first?.preset===k?'selected':''}>${esc(P[k].n)}</option>`).join('')}</select></label><label class="f">بداية الدورة<input type="date" id="grpStart" value="${esc(first?.cs||S.start)}"></label><label class="f">نهاية الدورة (اختياري)<input type="date" id="grpEnd" value="${esc(first?.ce||'')}"></label><label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="checkbox" id="grpNoEnd" style="width:auto;flex:none" ${!first?.ce?'checked':''}> بدون تاريخ انتهاء</label><input id="grpSearch" placeholder="بحث بالاسم أو الرقم"><div id="grpChoices" style="max-height:240px;overflow:auto">${S.rows.map((r,i)=>!groupAvailable(r,id)?'':`<label style="display:flex;align-items:center;gap:8px;padding:8px" data-search="${esc(nm(r,i)+' '+(absPerson(r).serial||''))}"><input style="width:auto;flex:none" type="checkbox" value="${i}" ${members.includes(r)?'checked':''}> ${esc(nm(r,i))} ${esc(absPerson(r).serial||'')}</label>`).join('')}</div><div id="grpCount" style="margin:8px 0"></div><button class="btn opt" id="grpSave">حفظ المجموعة</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;const update=()=>{const a=[...$('grpChoices').children];for(const x of a)x.style.display=absNorm(x.dataset.search).includes(absNorm($('grpSearch').value))?'flex':'none';const n=$('grpChoices').querySelectorAll('input:checked').length;$('grpCount').textContent=a.length?'المتاحون: '+a.length+' | المحددون: '+n:'لا يوجد موظفون متاحون — أضف موظفين أو فك مجموعة.';$('grpSave').disabled=n<2;};const syncGroupEnd=()=>{$('grpEnd').disabled=$('grpNoEnd').checked;};$('grpNoEnd').onchange=syncGroupEnd;syncGroupEnd();$('grpSearch').oninput=update;$('grpChoices').onchange=update;update();$('grpSave').onclick=()=>{const rows=[...$('grpChoices').querySelectorAll('input:checked')].map(x=>S.rows[+x.value]),cs=$('grpStart').value,ce=$('grpNoEnd').checked?'':$('grpEnd').value,k=$('grpPreset').value;if(rows.some(r=>!r||!groupAvailable(r,id))||new Set(rows.map(groupKey)).size!==rows.length){alert('لا يمكن تكرار الموظف في المجموعة أو في مجموعة أخرى');return;}if(rows.length<2||!cs||(!$('grpNoEnd').checked&&!ce)||ce&&ce<cs){alert('اختر شخصين على الأقل وتواريخ صحيحة');return;}if(!confirm('سيتم توحيد الدورة وتاريخ بدايتها للأعضاء، مع حفظ الغياب الفردي. تعديلات المناوبات الفردية القديمة لن تؤثر خلال فترة المجموعة.'))return;const name=$('grpName').value.trim();try{applyGroupEdit(id,rows,name,k,cs,ce)}catch(e){alert(e.message);return;}closeMenu();render();};$('menu').classList.add('on');}
-function groupDissolve(id){if(!confirm('فك المجموعة مع إبقاء دورات وسجلات الأعضاء؟'))return;for(const r of groupMembers(id)){delete r.groupId;delete r.groupName;}render();}
-const groupPersonsPrior=renderPersons;renderPersons=function(){groupPersonsPrior();const cards=[...$('ord').children];S.rows.filter(r=>!r.absenceOnly).forEach((r,i)=>{if(r.groupId&&cards[i])cards[i].hidden=true;});const ids=[...new Set(S.rows.filter(r=>!r.absenceOnly&&r.groupId).map(r=>r.groupId))];$('groupPanel').innerHTML='<button class="btn p" onclick="groupAsk()">+ إنشاء مجموعة مناوبات</button>'+ids.map(id=>{const a=groupMembers(id);return `<div class="pc">${a[0].groupName?.trim()?`<b>${esc(a[0].groupName)} (${a.length})</b>`:`<b>${a.length} موظفين</b>`}<div>${esc(P[a[0].preset]?.n||'دورة مخصصة')} — ${esc(a[0].cs||'')}</div><div>${a.map(r=>esc(nameOf(r))).join('، ')}</div><button class="btn s" onclick="groupAsk('${id}')">تعديل المجموعة</button> <button class="btn s" onclick="groupDissolve('${id}')">فك المجموعة</button></div>`;}).join('');};
+function groupSync(r){if(!r.groupId)return;for(const x of groupMembers(r.groupId)){if(x===r||x.cs!==r.cs)continue;for(const k of ['preset','cs','ce','cyclePhaseStart'])x[k]=r[k];x.cycle=r.cycle.slice();}}
+function groupAsk(id='',start='',draft=null){syncAbsPeople();const old=groupPeriodMembers(id,start),first=old[0]&&cyclePeriods(old[0]).find(p=>p.groupId===id&&(!start||p.cs===start));if(id&&!first){alert('المجموعة غير موجودة');return;}if(first)start=first.cs;const d=draft||{name:first?.groupName||'',k:first?.preset||'g',cs:first?.cs||annualToday(),ce:first?.ce||'',note:first?.note||'',selected:old.map(r=>S.rows.indexOf(r))};
+ $('mbox').className='wide';$('mbox').innerHTML=`<div class="t group-modal-head">👥 ${id?'تعديل':'إنشاء'} مجموعة مناوبات</div><div class="group-modal-body"><label class="f">اسم المجموعة (اختياري)<input id="grpName" value="${esc(d.name)}"></label><label class="f">الدورة<select id="grpPreset">${Object.keys(P).filter(k=>k!=='x').map(k=>`<option value="${k}" ${d.k===k?'selected':''}>${esc(P[k].n)}</option>`).join('')}</select></label><label class="f">بداية الدورة<input type="date" id="grpStart" value="${esc(d.cs)}"></label><button type="button" class="btn s" id="grpToday">📅 تاريخ اليوم</button><p class="hint" id="grpDateBasis" style="margin:6px 0;line-height:1.6"></p><label class="f">نهاية الدورة (اختياري)<input type="date" id="grpEnd" value="${esc(d.ce)}"></label><label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="checkbox" id="grpNoEnd" style="width:auto;flex:none" ${!d.ce?'checked':''}> بدون تاريخ انتهاء</label><label class="f">ملاحظات المجموعة (اختياري)<textarea id="grpNote" rows="2">${esc(d.note)}</textarea></label><input id="grpSearch" placeholder="بحث بالاسم أو الرقم"><div id="grpChoices">${S.rows.map((r,i)=>!groupAvailable(r,id)?'':`<label style="display:flex;align-items:center;gap:8px;padding:8px" data-search="${esc(nm(r,i)+' '+(absPerson(r).serial||''))}"><input style="width:auto;flex:none" type="checkbox" value="${i}" ${d.selected.includes(i)?'checked':''}><span>${esc(nm(r,i))} ${esc(absPerson(r).serial||'')}<small class="grp-state" style="display:block;line-height:1.6"></small><small class="grp-today-state" style="display:block;line-height:1.6"></small></span></label>`).join('')}</div></div><div class="group-modal-footer"><div id="grpCount"></div><div class="group-modal-actions"><button class="btn p" id="grpSave">حفظ المجموعة</button><button class="btn" onclick="closeMenu()">إلغاء</button></div></div>`;
+ const read=()=>({name:$('grpName').value.trim(),k:$('grpPreset').value,cs:$('grpStart').value,ce:$('grpNoEnd').checked?'':$('grpEnd').value,note:$('grpNote').value.trim(),selected:[...$('grpChoices').querySelectorAll('input:checked')].map(x=>+x.value)});
+ const dateLabel=k=>k?k.split('-').reverse().join('/'):'بدون نهاية';
+ const update=()=>{
+  const d=read(),today=annualToday(),a=[...$('grpChoices').children],valid=!!d.cs&&($('grpNoEnd').checked||!!d.ce)&&(!d.ce||d.ce>=d.cs);
+  $('grpEnd').disabled=$('grpNoEnd').checked;
+  $('grpEnd').min=d.cs||'';
+  $('grpDateBasis').textContent='تاريخ اليوم: '+dateLabel(today)+' | '+(valid?'فحص التعارض للفترة: '+dateLabel(d.cs)+' — '+dateLabel(d.ce):'حدد فترة صحيحة لفحص التعارض');
+  let free=0,busyToday=0;
+  for(const el of a){
+   el.style.display=absNorm(el.dataset.search).includes(absNorm($('grpSearch').value))?'flex':'none';
+   const r=S.rows[+el.querySelector('input').value],status=el.querySelector('.grp-state'),todayStatus=el.querySelector('.grp-today-state');
+   const todayHits=groupConflicts(id,start,[r],{cs:today,ce:today}),hits=valid?groupConflicts(id,start,[r],d):[];
+   if(todayHits.length)busyToday++;
+   todayStatus.textContent=todayHits.length?'🔴 يوجد ارتباط بتاريخ اليوم'+(id?' خارج هذه المجموعة':''):'🟢 متاح بتاريخ اليوم'+(id?' لهذه المجموعة':'');
+   todayStatus.style.color=todayHits.length?'#b45309':'#16865d';
+   todayStatus.hidden=false;
+   if(!valid){status.textContent='حدد تواريخ صحيحة للتحقق من الفترة';status.style.color='var(--muted, #777)';continue;}
+   status.textContent=hits.length?'⚠️ تعارض في الفترة المحددة: '+hits.map(({x})=>(x.groupName||P[x.preset]?.n||'دورة')+' ('+dateLabel(x.cs)+' — '+dateLabel(x.ce)+')').join('، '):'✓ متاح في الفترة المحددة';
+   status.style.color=hits.length?'#b45309':'#16865d';
+   if(!hits.length)free++;
+  }
+  $('grpCount').textContent='المتاحون اليوم: '+(a.length-busyToday)+' من '+a.length+' | '+(valid?'المتاحون دون تعارض: '+free:'الفترة غير مكتملة')+' | المحددون: '+d.selected.length;
+  $('grpSave').disabled=!valid||d.selected.length<2;
+ };
+ $('grpToday').onclick=()=>{$('grpStart').value=annualToday();update();};
+ for(const k of ['grpStart','grpEnd','grpNoEnd','grpSearch','grpChoices']){const el=$(k);el.addEventListener('change',update);if(['grpStart','grpEnd','grpSearch'].includes(k))el.addEventListener('input',update);}
+ update();
+ $('grpSave').onclick=()=>{const d=read(),rows=d.selected.map(i=>S.rows[i]);if(!d.cs||(!$('grpNoEnd').checked&&!d.ce)||d.ce&&d.ce<d.cs)return alert('اختر تواريخ صحيحة');const hits=groupConflicts(id,start,rows,d);const commit=convert=>{try{applyGroupEdit(id,rows,d.name,d.k,d.cs,d.ce,start,d.note,convert);closeMenu();render();say('تم حفظ المجموعة مع الاحتفاظ بالدورات السابقة');}catch(e){alert(e.message);}};if(!hits.length){commit(false);return;}
+ $('mbox').innerHTML=`<div class="t group-modal-head">⚠️ يوجد تعارض في فترة المجموعة</div><div class="group-modal-body"><p>الفترة الجديدة: ${esc(d.cs)} ← ${esc(d.ce||'بدون نهاية')}</p><p>📝 الملاحظات الجديدة: ${esc(d.note||'لا توجد ملاحظات')}</p>${hits.map(({r,x})=>`<div class="ab" style="display:block"><b>${esc(nameOf(r))} — ${esc(x.groupName||P[x.preset]?.n||'دورة')}</b><div>${esc(x.cs)} ← ${esc(x.ce||'بدون نهاية')}</div><div>📝 ملاحظات الدورة: ${esc(x.note||'لا توجد ملاحظات')}</div>${r.abs.filter(a=>a.from<=(d.ce||groupMaxDate)&&a.to>=d.cs&&a.from<=(x.ce||groupMaxDate)&&a.to>=x.cs).map(a=>`<div>${esc(a.type)} — ${esc(a.from)} ← ${esc(a.to)}<br>📝 ملاحظات الغياب: ${esc(absenceNote(a)||'لا توجد ملاحظات')}</div>`).join('')}</div>`).join('')}<p class="hint">${hits.some(({x})=>x.groupId)?'لا يمكن الانضمام إلى مجموعتين في اليوم نفسه. عدّل تواريخ المجموعة.':'يمكن تحويل الجزء المتداخل من الدورات الفردية إلى المجموعة مع حفظ الأيام الأخرى.'}</p></div><div class="group-modal-footer">${hits.every(({x})=>!x.groupId)?'<button class="btn p opt" id="grpConvert">تأكيد تحويل الأيام المتداخلة إلى المجموعة</button>':''}<div class="group-modal-actions"><button class="btn" id="grpBack">تعديل التواريخ أو الموظفين</button><button class="btn" onclick="closeMenu()">إلغاء</button></div></div>`;$('grpBack').onclick=()=>groupAsk(id,start,d);if($('grpConvert'))$('grpConvert').onclick=()=>commit(true);
+ };$('menu').classList.add('on');}
+function groupDissolve(id,start=''){if(!confirm('فك المجموعة في هذه الفترة مع إبقاء دورات وسجلات الأعضاء؟'))return;for(const r of groupPeriodMembers(id,start))storeCyclePeriods(r,cyclePeriods(r).map(p=>p.groupId===id&&(!start||p.cs===start)?{...p,groupId:'',groupName:'',synchronized:false}:p));render();}
+function deleteGroupPeriods(id,start=''){
+ if(!id)return 0;
+ let count=0;
+ for(const r of S.rows){
+  const periods=cyclePeriods(r),matches=p=>p.groupId===id&&(!start||p.cs===start);
+  const removed=periods.filter(matches);if(!removed.length)continue;
+  const kept=periods.filter(p=>!matches(p));
+  // A deleted group assignment must not reveal obsolete manual shift overrides.
+  // Retain all absence records/absence overrides and every other cycle.
+  for(const k of Object.keys(r.ov||{})){
+   const contains=p=>p.cs<=k&&(!p.ce||k<=p.ce);
+   if(!T[r.ov[k]]&&removed.some(contains)&&!kept.some(contains))delete r.ov[k];
+  }
+  for(const k of Object.keys(r.swapTemp||{})){
+   const contains=p=>p.cs<=k&&(!p.ce||k<=p.ce);
+   if(removed.some(contains)&&!kept.some(contains))clearSwapTemp(r,k);
+  }
+  storeCyclePeriods(r,kept);
+  if(!kept.length){r.absenceOnly=true;delete r.cyclePhaseStart;}
+  count++;
+ }
+ return count;
+}
+function groupDeleteAsk(id,start=''){
+ const periods=groupPeriods().filter(p=>p.groupId===id),picked=periods.find(p=>p.cs===start)||periods[0];
+ if(!picked)return alert('المجموعة غير موجودة');
+ const members=[...new Set(periods.flatMap(p=>p.rows))];
+ $('mbox').className='wide';
+ $('mbox').innerHTML='<div class="t">⚠️ حذف المجموعة</div><p><b>'+esc(picked.groupName||'مجموعة مناوبات')+'</b></p><p>عدد الأعضاء: '+members.length+' | عدد الفترات: '+periods.length+'</p><p>سيتم حذف تكليفات المجموعة والفترات المحددة من جدول المناوبات، وليس حذف الموظفين من قائمة الموظفين. تبقى سجلات الغياب والملاحظات والتنبيهات والدورات الأخرى والأرشيف محفوظة.</p><div class="pc">'+periods.map(p=>'<div style="padding:5px 0">'+esc(p.cs)+' ← '+esc(p.ce||'بدون نهاية')+' — '+p.rows.length+' موظف</div>').join('')+'</div><p class="hint">تُحذف تعديلات المناوبة الخاصة بالفترات المحذوفة فقط. يمكنك التراجع عن العملية في الجلسة الحالية.</p>'+(periods.length>1?'<button type="button" class="btn opt" id="groupDeletePeriod">حذف هذه الفترة فقط</button>':'')+'<button type="button" class="btn danger-confirm opt" id="groupDeleteAll">حذف المجموعة بالكامل</button><button type="button" class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ const commit=only=>{const n=deleteGroupPeriods(id,only?picked.cs:'');closeMenu();render();say(n?(only?'تم حذف فترة المجموعة':'تم حذف المجموعة بالكامل')+' مع الاحتفاظ ببيانات الموظفين وسجلات الغياب':'المجموعة غير موجودة');};
+ if($('groupDeletePeriod'))$('groupDeletePeriod').onclick=()=>commit(true);
+ $('groupDeleteAll').onclick=()=>commit(false);
+ $('menu').classList.add('on');
+}
+const groupPersonsPrior=renderPersons;renderPersons=function(){groupPersonsPrior();const cards=[...$('ord').children];S.rows.filter(r=>!r.absenceOnly).forEach((r,i)=>{if(r.groupId&&cards[i])cards[i].hidden=true;});$('groupPanel').innerHTML='<div class="person-group-actions"><button type="button" class="btn p" onclick="groupAsk()">+ إنشاء مجموعة مناوبات</button><button type="button" class="btn p" onclick="addRow()">+ إضافة شخص</button></div>'+groupPeriods().map(p=>`<div class="pc" data-group-id="${esc(p.groupId)}" data-group-start="${esc(p.cs)}"><b>${esc(p.groupName||'مجموعة مناوبات')} (${p.rows.length})</b><div>${esc(P[p.preset]?.n||'دورة مخصصة')} — ${esc(p.cs)} ← ${esc(p.ce||'بدون نهاية')}</div><div>${p.rows.map(r=>esc(nameOf(r))).join('، ')}</div>${p.note?'<div>📝 '+esc(p.note)+'</div>':''}<button class="btn s" onclick="groupAsk(this.closest('.pc').dataset.groupId,this.closest('.pc').dataset.groupStart)">تعديل المجموعة</button> <button class="btn s" onclick="groupDissolve(this.closest('.pc').dataset.groupId,this.closest('.pc').dataset.groupStart)">فك المجموعة</button> <button type="button" class="btn s group-delete-action" onclick="groupDeleteAsk(this.closest('.pc').dataset.groupId,this.closest('.pc').dataset.groupStart)">🗑 حذف المجموعة بالكامل</button></div>`).join('');};
 let scheduleMode='both';
 function printScheduleMode(mode){const merge=mode==='both'||mode==='groups';closeMenu();const old=scheduleMode;scheduleMode=mode;rawGroupRender=merge;try{renderTable()}finally{rawGroupRender=false;}if(!$('t').tBodies[0].rows.length){scheduleMode=old;renderTable();alert('لا توجد سجلات في هذا العرض');return;}const restore=()=>{scheduleMode=old;renderTable();};window.addEventListener('afterprint',restore,{once:true});try{if(merge)printMergedSchedule(restore);else doPrint(false)}catch(e){restore();}}
-const groupTablePrior=renderTable;renderTable=function(){groupTablePrior();const active=S.rows.map((r,i)=>({r,i})).filter(x=>!x.r.absenceOnly),trs=[...$('t').tBodies[0].rows],seen=new Set();const inGroup=r=>!!r.groupId&&(!r.cs||r.cs<=S.end)&&(!r.ce||r.ce>=S.start);active.forEach((x,j)=>{const tr=trs[j];const id=inGroup(x.r)?x.r.groupId:null;tr.cells[0].textContent=nameOf(x.r)||'—';if(!id){if(scheduleMode==='groups')tr.remove();return;}if(scheduleMode==='single'){return;}if(seen.has(id)){tr.remove();return;}seen.add(id);const a=active.map((v,k)=>({...v,tr:trs[k]})).filter(v=>inGroup(v.r)&&v.r.groupId===id);tr.dataset.noteGroup=a.map(v=>v.i).join(',');tr.cells[0].innerHTML=(x.r.groupName?.trim()?'<b class="group-heading">'+esc(x.r.groupName)+'</b>':'')+a.map((v,z)=>'<div class="group-person">'+(z+1)+'. '+esc(nameOf(v.r))+'</div>').join('');for(let c=1;c<tr.cells.length;c++){const td=tr.cells[c],k=iso(ms(S.start)+(c-1)*DAY),values=a.map(v=>v.tr.cells[c].textContent);if(!values.every(v=>v===values[0])){td.className='';td.removeAttribute('style');td.className='group-mixed';td.innerHTML=a.map((v,z)=>{const src=v.tr.cells[c],val=values[z];return '<div class="group-status '+(T[val]?'abs':val===L?'off':'')+'"'+(T[val]?' style="background:'+tc(val)+';color:white"':'')+' title="'+esc(nameOf(v.r))+'">'+(z+1)+'. '+esc(val||'—')+'</div>';}).join('');}td.onclick=null;td.removeAttribute('onclick');td.setAttribute('onclick',`groupCell('${id}','${k}')`);}a.slice(1).forEach(v=>v.tr.remove());});$('em').style.display=$('t').tBodies[0].rows.length?'none':'block';$('pt').textContent+=' — '+({both:'المجموعات والمنفردون',groups:'المجموعات',single:'جميع الموظفين (منفردون)'}[scheduleMode]);};
-function groupCell(id,k){$('mbox').className='';$('mbox').innerHTML='<div class="t">اختر الموظف لتعديل يوم '+esc(k)+'</div>'+groupMembers(id).map(r=>`<button class="btn opt" onclick="openMenu(${S.rows.indexOf(r)},'${k}')">${esc(nameOf(r))}</button>`).join('')+'<button class="btn opt" onclick="closeMenu()">إلغاء</button>';$('menu').classList.add('on');}
-
+const groupTablePrior=renderTable;renderTable=function(){groupTablePrior();const body=$('t').tBodies[0],active=S.rows.map((r,i)=>({r,i})).filter(x=>scheduleRowVisible(x.r)),trs=[...body.rows],days=Array.from({length:$('t').tHead.rows[0].cells.length-1},(_,j)=>iso(ms(S.start)+j*DAY));if(scheduleMode!=='single'){
+ const groups=new Map();active.forEach((x,j)=>{x.tr=trs[j];x.periods=days.map(k=>x.r.absenceOnly?undefined:cycleAt(x.r,k));for(const p of x.periods){if(p?.groupId&&!groups.has(p.groupId))groups.set(p.groupId,{name:p.groupName,members:[]});}for(const id of new Set(x.periods.map(p=>p?.groupId).filter(Boolean)))groups.get(id).members.push(x);});body.replaceChildren();
+ for(const [id,g] of groups){const a=g.members,tr=a[0].tr.cloneNode(true);tr.removeAttribute('data-note-row');tr.dataset.noteGroup=a.map(v=>v.i).join(',');tr.dataset.noteGroupId=id;tr.cells[0].innerHTML=(g.name?.trim()?'<b class="group-heading">'+esc(g.name)+'</b>':'')+a.map((v,z)=>'<div class="group-person">'+(z+1)+'. '+esc(nameOf(v.r))+'</div>').join('');days.forEach((k,j)=>{const td=tr.cells[j+1],values=a.map(v=>v.periods[j]?.groupId===id?v.tr.cells[j+1].textContent:'');td.className='';td.removeAttribute('style');td.removeAttribute('onclick');td.dataset.noteMembers=a.filter(v=>v.periods[j]?.groupId===id).map(v=>v.i).join(',');if(values.every(v=>v===values[0])){td.textContent=values[0];if(T[values[0]]){td.className='abs';td.style.background=tc(values[0]);}else if(values[0]===L)td.className='off';}else{td.className='group-mixed';td.innerHTML=values.map((v,z)=>'<div class="group-status '+(T[v]?'abs':v===L?'off':'')+'"'+(T[v]?' style="background:'+tc(v)+';color:white"':'')+'>'+(z+1)+'. '+esc(v)+'</div>').join('');}if(a.some(v=>v.periods[j]?.groupId===id))td.setAttribute('onclick',`groupCell('${id}','${k}')`);});body.append(tr);}
+ if(scheduleMode!=='groups')for(const x of active){const hasGroup=x.periods.some(p=>p?.groupId),hasIndividual=x.periods.some(p=>p&&!p.groupId)||days.some((k,j)=>!x.periods[j]?.groupId&&!!x.tr.cells[j+1].textContent);if(hasGroup&&!hasIndividual)continue;const tr=x.tr;tr.dataset.noteScope='individual';days.forEach((k,j)=>{if(x.periods[j]?.groupId){const td=tr.cells[j+1];td.textContent='';td.className='';td.removeAttribute('style');td.removeAttribute('onclick');td.removeAttribute('data-note-members');}});body.append(tr);}
+ }$('em').style.display=body.rows.length?'none':'block';$('pt').textContent+=' — '+({both:'المجموعات والمنفردون',groups:'المجموعات',single:'جميع الموظفين (منفردون)'}[scheduleMode]);};
+// Group cells allow either an individual assignment or a whole-group day change.
+function groupDayMembers(id,k){return S.rows.filter(r=>!r.absenceOnly&&sharedGroup(r,k)?.groupId===id);}
+function groupCell(id,k){
+ const rows=groupDayMembers(id,k);if(!rows.length)return;
+ $('mbox').className='';
+ $('mbox').innerHTML='<div class="t">تعديل مناوبات المجموعة — '+esc(k)+'</div>'+
+ (swap.on?'<div class="hint">اختر الموظف للتبديل.</div>':'<button type="button" class="btn opt" id="groupDayAll">👥 تعديل مناوبة المجموعة بالكامل</button><div class="hint">أو اختر موظفاً لتعديل مناوبته أو غيابه فقط:</div>')+
+ rows.map(r=>`<button class="btn opt" onclick="openMenu(${S.rows.indexOf(r)},'${k}')">${esc(nameOf(r))} — ${esc(eff(r,k)||'بدون مناوبة')}${swapActiveAt(r,k).length?' ↔':''}</button>`).join('')+
+ '<button class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ if(!swap.on)$('groupDayAll').onclick=()=>groupDayMenu(id,k);
+ $('menu').classList.add('on');
+}
+function groupDayMenu(id,k){
+ const rows=groupDayMembers(id,k);if(!rows.length)return closeMenu();
+ const absent=rows.filter(r=>findAbs(r,k)||T[eff(r,k)]).length;
+ $('mbox').className='';
+ $('mbox').innerHTML='<div class="t">👥 المجموعة بالكامل — '+esc(k)+'</div><p class="hint">التعديل لهذا اليوم فقط. لا تتغير الدورة الأصلية أو بقية الأيام.'+
+ (absent?' سيتم استثناء '+absent+' من الأعضاء لديهم غياب مسجل في هذا اليوم.':'')+'</p>'+
+ DAY_SHIFTS.map((v,i)=>`<button type="button" class="btn opt" id="groupDayShift${i}">${esc(v)}</button>`).join('')+
+ (rows.some(r=>groupDayOverride(r,k)||temporaryOnDate(r,k))?'<button type="button" class="btn opt" id="groupDayReset">↩ إرجاع المجموعة للدورة الأصلية</button>':'')+
+ '<button type="button" class="btn opt" id="groupDayBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ DAY_SHIFTS.forEach((v,i)=>{$('groupDayShift'+i).disabled=absent===rows.length;$('groupDayShift'+i).onclick=()=>groupDayPick(id,k,v);});
+ if($('groupDayReset'))$('groupDayReset').onclick=()=>groupDayPick(id,k,'');
+ $('groupDayBack').onclick=()=>groupCell(id,k);
+ $('menu').classList.add('on');
+}
+function groupDayPick(id,k,v){
+ if(v&&!DAY_SHIFTS.includes(v))return;
+ const rows=groupDayMembers(id,k);if(!rows.length)return closeMenu();
+ let skipped=0;
+ for(const r of rows){
+  if(!v){clearGroupDayOverride(r,k);clearSwapTemp(r,k);continue;}
+  if(findAbs(r,k)||T[eff(r,k)]){skipped++;continue;}
+  setDayShiftOverride(r,k,v);
+ }
+ closeMenu();render();
+ say(v?'تم تعديل مناوبة '+(rows.length-skipped)+' من أعضاء المجموعة في '+fmt(k)+(skipped?' — مع إبقاء غياب '+skipped+' من الأعضاء':''):'تم إرجاع مناوبات المجموعة في '+fmt(k)+' إلى الدورة الأصلية مع إبقاء الغياب');
+}
 let rawGroupRender=false;
 const compactGroupRender=renderTable;
 renderTable=function(){
@@ -940,10 +1524,10 @@ renderTable=function(){
   const heading=row.cells[0].querySelector('.group-heading')?.textContent;
   const days=[...row.cells].slice(1), body=row.parentNode, memberIndices=(row.dataset.noteGroup||'').split(',').map(Number);
   const tracks=names.map((_,i)=>days.map(c=>{const a=c.querySelectorAll('.group-status');return a.length?(a[i]?.textContent||'').replace(/^\d+\.\s*/,''):c.textContent.trim();}));
-  const rows=names.map((name,i)=>{const tr=document.createElement('tr');tr.className='screen-group-member';tr.dataset.noteRow=memberIndices[i];const th=document.createElement('th');th.className='name screen-group-name'+(i===0?' screen-group-first':'')+(i===names.length-1?' screen-group-last':'');th.textContent=name;tr.append(th);body.insertBefore(tr,row);return tr;});
+  const rows=names.map((name,i)=>{const tr=document.createElement('tr');tr.className='screen-group-member';tr.dataset.noteRow=memberIndices[i];tr.dataset.noteScope='group';tr.dataset.noteGroupId=row.dataset.noteGroupId;const th=document.createElement('th');th.className='name screen-group-name'+(i===0?' screen-group-first':'')+(i===names.length-1?' screen-group-last':'');th.textContent=name;tr.append(th);body.insertBefore(tr,row);return tr;});
   if(heading){const tr=document.createElement('tr');tr.className='screen-group-title';const th=document.createElement('th');th.className='name';th.textContent=heading;tr.append(th);const rest=document.createElement('td');rest.colSpan=days.length;tr.append(rest);body.insertBefore(tr,rows[0]);}
   const used=tracks.map(()=>Array(days.length).fill(false));
-  tracks.forEach((track,i)=>track.forEach((value,j)=>{if(used[i][j])return;let end=i+1;while(end<names.length&&tracks[end][j]===value)end++;for(let k=i;k<end;k++)used[k][j]=true;const td=mergedDayCell({value,count:1});td.rowSpan=end-i;td.dataset.noteDate=iso(ms(S.start)+j*DAY);td.dataset.noteMembers=memberIndices.slice(i,end).join(',');td.className='screen-group-day'+(T[value]?' abs':value===L?' off':'');if(T[value])td.textContent=Array.from({length:end-i},(_,k)=>i+k+1).join('، ')+'. '+value;const click=days[j].getAttribute('onclick');if(click)td.setAttribute('onclick',click);rows[i].append(td);}));row.remove();
+  tracks.forEach((track,i)=>track.forEach((value,j)=>{if(used[i][j])return;let end=i+1;while(end<names.length&&tracks[end][j]===value)end++;for(let k=i;k<end;k++)used[k][j]=true;const td=mergedDayCell({value,count:1});td.rowSpan=end-i;td.dataset.noteDate=iso(ms(S.start)+j*DAY);td.dataset.noteMembers=memberIndices.slice(i,end).filter(v=>(days[j].dataset.noteMembers||'').split(',').includes(String(v))).join(',');td.className='screen-group-day'+(T[value]?' abs':value===L?' off':'');if(T[value])td.textContent=Array.from({length:end-i},(_,k)=>i+k+1).join('، ')+'. '+value;const click=days[j].getAttribute('onclick');if(click&&td.dataset.noteMembers)td.setAttribute('onclick',click);rows[i].append(td);}));row.remove();
  }
 };
 /* ملاحظات الغياب: النص يبقى في سجل الغياب، والجدول يعرض علامة فقط. */
@@ -957,7 +1541,27 @@ function editAbsNoteOnly(r,a,onCancel=closeMenu){
  if(!r.abs.includes(a)){alert('السجل لم يعد موجوداً');return;}
  openAbsNoteEditor(r,a,note=>{if(!S.rows.includes(r)||!r.abs.includes(a)){closeMenu();return alert('السجل لم يعد موجوداً');}a.note=note;if(absEditing?.a===a)$('absNote').value=note;closeMenu();render();say('تم حفظ الملاحظة');},onCancel);
 }
-function noteEntries(indices,date){const out=[];for(const i of indices){const r=S.rows[i];if(!r)continue;const records=date?[findAbs(r,date)]:r.abs.filter(a=>a.from<=S.end&&a.to>=S.start);for(const a of records){if(absenceNote(a))out.push({r,a,i});}}return out.sort((x,y)=>x.i-y.i||x.a.from.localeCompare(y.a.from));}
+function noteEntries(indices,date,scope=null){
+ const out=[];
+ for(const i of indices){
+  const r=S.rows[i];if(!r)continue;
+  const belongs=k=>{
+   if(!scope)return true;
+   const gid=cycleAt(r,k)?.groupId||'';
+   return scope.type==='group'?gid===scope.groupId:scope.type==='individual'?!gid:true;
+  };
+  const records=date?[findAbs(r,date)]:r.abs.filter(a=>a.from<=S.end&&a.to>=S.start);
+  for(const a of records){
+   if(!absenceNote(a))continue;
+   const from=date|| (a.from>S.start?a.from:S.start),to=date|| (a.to<S.end?a.to:S.end);
+   // Only annotate a row if at least one dated absence day is actually displayed in it.
+   let matched=false;
+   for(let m=ms(from);m<=ms(to);m+=DAY){const k=iso(m);if(belongs(k)&&scheduleDayValue(r,k)===a.type&&findAbs(r,k)===a){matched=true;break;}}
+   if(matched)out.push({r,a,i});
+  }
+ }
+ return out.sort((x,y)=>x.i-y.i||x.a.from.localeCompare(y.a.from));
+}
 function noteDetailsHTML(entries){return entries.map(({r,a,i})=>`<div class="abs-note-detail"><b>${esc(nm(r,i))}</b><small>${esc(a.type)} | ${esc(a.from)}${a.to!==a.from?' ← '+esc(a.to):''}</small><div class="abs-note-text">${esc(absenceNote(a))}</div></div>`).join('');}
 const absNoteTooltip=document.createElement('div');absNoteTooltip.id='absNoteTooltip';absNoteTooltip.className='noprint';absNoteTooltip.setAttribute('role','tooltip');absNoteTooltip.hidden=true;document.body.append(absNoteTooltip);
 let absNoteHoverTarget=null;
@@ -980,7 +1584,25 @@ function decorateAbsNote(target,entries){if(!entries.length)return;
  target.addEventListener('click',e=>{hideAbsNoteTooltip();if(held){held=false;e.preventDefault();e.stopImmediatePropagation();}},true);
 }
 const notesPriorRenderTable=renderTable;
-renderTable=function(){hideAbsNoteTooltip();notesPriorRenderTable();if(rawGroupRender)return;for(const row of $('t').tBodies[0].rows){if(row.dataset.noteRow!==undefined)decorateAbsNote(row.cells[0],noteEntries([Number(row.dataset.noteRow)]));for(const cell of row.querySelectorAll('td[data-note-date][data-note-members]'))decorateAbsNote(cell,noteEntries(cell.dataset.noteMembers.split(',').map(Number),cell.dataset.noteDate));}};
+renderTable=function(){
+ hideAbsNoteTooltip();notesPriorRenderTable();
+ const multiMonth=S.start.slice(0,7)!==S.end.slice(0,7);
+ $('scheduleNoteHint').hidden=!multiMonth;
+ if(rawGroupRender)return;
+ for(const row of $('t').tBodies[0].rows){
+  // In a multi-month table the sticky name column is shared by all months.
+  // Keep notes on their exact days only so a future absence never appears next to an earlier month.
+  if(!multiMonth&&row.dataset.noteRow!==undefined){
+   const scope={type:row.dataset.noteScope||'all',groupId:row.dataset.noteGroupId||''};
+   decorateAbsNote(row.cells[0],noteEntries([Number(row.dataset.noteRow)],null,scope));
+  }
+  for(const cell of row.querySelectorAll('td[data-note-date][data-note-members]')){
+   const indices=cell.dataset.noteMembers.split(',').filter(Boolean).map(Number);
+   decorateAbsNote(cell,noteEntries(indices,cell.dataset.noteDate));
+  }
+ }
+ decorateSwapCells();
+};
 window.addEventListener('scroll',()=>{if(absNoteHoverTarget&&!absNoteHoverTarget.matches(':hover'))hideAbsNoteTooltip();},true);window.addEventListener('resize',hideAbsNoteTooltip);window.addEventListener('beforeprint',hideAbsNoteTooltip);
 
 applyTheme();render();annualDraw();remFields();remRefresh(true);setInterval(()=>remRefresh(true),30000);
@@ -1012,7 +1634,7 @@ function printMergedSchedule(restore){const section=buildMergedScheduleSection()
 
 const originalBuildReportForExport=buildReport;
 buildReport=function(kind,wr=true){
- if(kind!=='schedule')return originalBuildReportForExport(kind,wr);if(scheduleMode==='single'){const root=originalBuildReportForExport(kind,wr);root.querySelectorAll('.absence-note-icon').forEach(b=>b.remove());return root;}
+ if(kind!=='schedule')return originalBuildReportForExport(kind,wr);if(scheduleMode==='single'){const root=originalBuildReportForExport(kind,wr);root.querySelectorAll('.absence-note-icon,.swap-day-mark').forEach(b=>b.remove());root.querySelectorAll('.swap-marked,.swap-picked').forEach(b=>b.classList.remove('swap-marked','swap-picked'));return root;}
  const previousRaw=rawGroupRender;
  try{
   rawGroupRender=true;renderTable();
@@ -1038,7 +1660,7 @@ document.addEventListener('click',e=>{if(!ui.contains(e.target))close()});docume
 </script>
 <script>
 (()=>{
-function metrics(){const today=annualToday(),rows=S.rows||[];const assigned=new Set(rows.filter(r=>!r.absenceOnly&&nameOf(r).trim()).map(r=>r.pid||nameOf(r).trim()));document.getElementById('pkPeople').textContent=(S.people||[]).filter(p=>String(p.name||'').trim()).length;document.getElementById('pkRows').textContent=assigned.size;document.getElementById('pkAbs').textContent=rows.filter(r=>nameOf(r).trim()&&(findAbs(r,today)||T[effectiveOverride(r,today)])).length;document.getElementById('pkArchive').textContent=(S.archive||[]).length;}
+function metrics(){const today=annualToday(),rows=S.rows||[];const assigned=new Set(rows.filter(r=>scheduleHasCycle(r)&&nameOf(r).trim()).map(r=>r.pid||nameOf(r).trim()));document.getElementById('pkPeople').textContent=(S.people||[]).filter(p=>String(p.name||'').trim()).length;document.getElementById('pkRows').textContent=assigned.size;document.getElementById('pkAbs').textContent=rows.filter(r=>nameOf(r).trim()&&(findAbs(r,today)||T[effectiveOverride(r,today)])).length;document.getElementById('pkArchive').textContent=(S.archive||[]).length;}
 const previousRender=render;render=function(){const result=previousRender.apply(this,arguments);metrics();return result};metrics();
 })();
 </script>
@@ -1057,10 +1679,11 @@ const previousRender=render;render=function(){const result=previousRender.apply(
   if(!equal(a.archive,b.archive))return (b.archive||[]).length<(a.archive||[]).length?'حذف من الأرشيف':'حفظ أو تعديل الأرشيف';
   if(!equal(ap,bp))return bp.length>ap.length?'إضافة موظف':bp.length<ap.length?'حذف موظف':'تعديل بيانات الموظفين';
   if(countRows(a)!==countRows(b))return countRows(b)>countRows(a)?'إضافة شخص إلى المناوبات':'إزالة شخص من المناوبات';
+  if(!equal(a.swapLog,b.swapLog)){const x=(a.swapLog||[]).length,y=(b.swapLog||[]).length;return y>x?'تبديل مناوبات بين موظفين':y<x?'حذف سجل تبديل':'تحديث أو إلغاء تبديل المناوبات';}
   if(!equal(a.rows,b.rows)){
    if(countAbs(a)!==countAbs(b))return countAbs(b)>countAbs(a)?'إضافة أو تقسيم حالة غياب':'حذف أو دمج حالة غياب';
    if(!equal(a.rows.map(r=>r.abs),b.rows.map(r=>r.abs)))return 'تعديل حالة غياب أو ملاحظة أو تنبيه';
-   if(!equal(a.rows.map(r=>r.ov),b.rows.map(r=>r.ov)))return 'تغيير أو تبديل حالة في الجدول';
+   if(!equal(a.rows.map(r=>[r.ov,r.groupDayOv,r.swapTemp]),b.rows.map(r=>[r.ov,r.groupDayOv,r.swapTemp])))return 'تغيير أو تبديل حالة في الجدول';
    if(!equal(a.rows.map(r=>[r.groupId,r.groupName]),b.rows.map(r=>[r.groupId,r.groupName])))return 'تعديل مجموعات المناوبات';
    return 'تعديل الأشخاص أو الدورات';
   }
@@ -1088,6 +1711,214 @@ const previousRender=render;render=function(){const result=previousRender.apply(
  document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.repeat||e.defaultPrevented||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||$('menu').classList.contains('on'))return;const k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo();}});
  update();
 })();
+</script>
+
+<script>
+/* دورات متعددة لكل موظف، دون تكرار صف الموظف أو فقد الغياب. */
+(()=>{
+ const max='9999-12-31';
+ const hit=(a,b)=>a.cs<=(b.ce||max)&&b.cs<=(a.ce||max);
+ const label=p=>P[p.preset]?.n||'دورة مخصصة';
+ const range=p=>esc(p.cs)+' ← '+esc(p.ce||'بدون تاريخ انتهاء');
+ const note=p=>esc(p.note||'لا توجد ملاحظات');
+ const current=r=>cyclePeriods(r).at(-1);
+ const copy=p=>({...p,cycle:[...p.cycle]});
+ function put(r,periods){storeCyclePeriods(r,periods);}
+ function conflicts(rows,p,editing){return rows.flatMap(r=>cyclePeriods(r).filter(x=>!(editing&&x.cs===editing)&&hit(x,p)).map(x=>({r,x})));}
+ function conflictHTML(hits,p){return `<div class="t">⚠️ يوجد تعارض مع دورة مناوبات سابقة</div><p>الفترة الجديدة: ${range(p)}</p><p>الدورة: ${esc(label(p))}</p><p>📝 الملاحظات الجديدة: ${note(p)}</p>${hits.map(({r,x})=>`<div class="ab" style="display:block"><b>${esc(nameOf(r))} — ${esc(x.groupId?(x.groupName||'مجموعة مناوبات'):'دورة فردية')}</b><div>${esc(label(x))}</div><div>${range(x)}</div><div>📝 ملاحظات الدورة: ${note(x)}</div>${r.abs.filter(a=>a.from<=(p.ce||max)&&a.to>=p.cs&&a.from<=(x.ce||max)&&a.to>=x.cs).map(a=>`<div>${esc(a.type)} — ${esc(a.from)} ← ${esc(a.to)}<br>📝 ملاحظات الغياب: ${esc(absenceNote(a)||'لا توجد ملاحظات')}</div>`).join('')}</div>`).join('')}<p class="hint">لم تتغير أي بيانات. اختر فترة لا تتداخل مع دورة أخرى.</p>`;}
+ function warn(hits,p,back){$('mbox').className='wide';$('mbox').innerHTML=conflictHTML(hits,p)+'<button class="btn p opt" id="cycleBack">تعديل التواريخ</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';$('cycleBack').onclick=back;$('menu').classList.add('on');}
+ function ask(rows,editing='',draft=null,placeholder=null,groupPeriod=null){
+  if(!rows.length||rows.some(r=>!S.rows.includes(r)))return;
+  const r=rows[0],old=groupPeriod||(editing?cyclePeriods(r).find(p=>p.cs===editing):current(r));if(!old)return;
+  // New individual assignments must not inherit a historical group ID.
+  // Only the group-card action (or an explicit group-period edit) can create a grouped period.
+  const assignmentGroup=groupPeriod?.groupId?groupPeriod:editing&&old.groupId?old:null;
+  const group=!!assignmentGroup;
+  if(!group&&rows.length!==1){alert('اختر موظفاً واحداً للدورة الفردية');return;}
+  if(editing&&group&&rows.some(row=>!cyclePeriods(row).some(x=>x.cs===editing&&x.ce===old.ce&&x.preset===old.preset&&JSON.stringify(x.cycle)===JSON.stringify(old.cycle)))){alert('هذه الفترة ليست مشتركة بين جميع الأعضاء؛ لا يمكن تعديلها جماعياً دون التأثير على سجلاتهم السابقة.');return;}
+  const p=draft||{cs:editing?old.cs:old.ce?iso(ms(old.ce)+DAY):S.start,ce:editing?old.ce:'',preset:old.preset,cycle:old.cycle,note:editing?old.note:''};
+  $('mbox').className='wide';$('mbox').innerHTML=`<div class="t"> ${editing?'تعديل فترة الدورة':group?'＋ إضافة دورة جديدة للمجموعة':'＋ إضافة دورة فردية جديدة'}</div><b>${esc(group?rows.map(nameOf).join('، '):nameOf(r))}</b><p class="hint">${editing?'تعديل الفترة المحددة فقط.':group?'تُضاف الفترة لجميع الأعضاء المذكورين في هذه المجموعة، وتُحفظ الفترات السابقة.':'تُضاف هذه الفترة للموظف المحدد فقط، وتبقى فتراته السابقة في المجموعات أو الدورات الفردية دون تغيير.'}</p><label class="f">نوع الدورة<select id="cycleNewPreset">${Object.keys(P).map(k=>`<option value="${k}" ${k===p.preset?'selected':''}>${esc(P[k].n)}</option>`).join('')}</select></label><label class="f" id="cycleCustomLabel">الدورة المخصصة<input id="cycleNewCustom" value="${esc((p.cycle||[]).join('، '))}"></label><label class="f">تاريخ بداية الدورة<input type="date" id="cycleNewStart" value="${esc(p.cs)}"></label><label class="f">تاريخ نهاية الدورة<input type="date" id="cycleNewEnd" value="${esc(p.ce||'')}"></label><label class="f" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cycleNewNoEnd" ${!p.ce?'checked':''}> بدون تاريخ انتهاء</label><label class="f">ملاحظات الدورة (اختياري)<textarea id="cycleNewNote" class="abs-note-input" rows="3">${esc(p.note||'')}</textarea></label><button class="btn p opt" id="cycleNewSave">✓ حفظ الدورة</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
+  const sync=()=>{$('cycleNewEnd').disabled=$('cycleNewNoEnd').checked;$('cycleCustomLabel').hidden=$('cycleNewPreset').value!=='x';};$('cycleNewNoEnd').onchange=sync;$('cycleNewPreset').onchange=sync;sync();
+  $('cycleNewSave').onclick=()=>{const k=$('cycleNewPreset').value,cs=$('cycleNewStart').value,ce=$('cycleNewNoEnd').checked?'':$('cycleNewEnd').value,cycle=k==='x'?($('cycleNewCustom').value.match(/اول ليل|اخر ليل|نهار|اجازة/g)||[]):P[k].c;
+   if(!cs||(!$('cycleNewNoEnd').checked&&!ce)||(ce&&ce<cs)||!cycle.length)return alert('تحقق من نوع الدورة وتاريخ البداية والنهاية');
+   const proposed={cs,ce,preset:k,cycle:[...cycle],note:$('cycleNewNote').value.trim(),synchronized:group,groupId:assignmentGroup?.groupId||'',groupName:assignmentGroup?.groupName||''};
+   const hits=conflicts(rows,proposed,editing);if(hits.length)return warn(hits,proposed,()=>ask(rows,editing,proposed,placeholder,groupPeriod));
+   for(const row of rows){const periods=cyclePeriods(row).filter(x=>!editing||x.cs!==editing);put(row,[...periods,proposed]);}
+   if(placeholder&&S.rows.includes(placeholder)&&!nameOf(placeholder).trim()&&!placeholder.abs.length&&!Object.keys(placeholder.ov).length)S.rows.splice(S.rows.indexOf(placeholder),1);
+   closeMenu();render();say('تم حفظ الدورة مع الاحتفاظ بالفترات السابقة');
+  };$('menu').classList.add('on');
+ }
+ // Default to collapsed. Retain each row's open state only during the current session.
+ const cyclePeriodsExpanded=new WeakMap();
+ function listUI(rows,container){
+  const r=rows[0];if(!r?.cs||!nameOf(r).trim())return;
+  const periods=cyclePeriods(r);
+  const div=document.createElement('div');div.className='cycle-period-section';
+  const details=document.createElement('details');details.className='cycle-periods';details.open=cyclePeriodsExpanded.get(r)===true;
+  const title=document.createElement('summary');title.textContent='فترات الدورات ('+periods.length+')';details.append(title);
+  const body=document.createElement('div');body.className='cycle-periods-body';
+  for(const p of periods){
+   const line=document.createElement('div');line.className='cycle-period-line';
+   const text=document.createElement('span');text.textContent=p.cs+' ← '+(p.ce||'بدون نهاية')+' | '+label(p)+(p.note?' | 📝 '+p.note:'');line.append(text);
+   const b=document.createElement('button');b.type='button';b.className='btn s';b.textContent='تعديل الفترة';b.onclick=()=>p.groupId?groupAsk(p.groupId,p.cs):ask(rows,p.cs);line.append(b);body.append(line);
+  }
+  details.append(body);details.addEventListener('toggle',()=>{if(details.isConnected)cyclePeriodsExpanded.set(r,details.open);});div.append(details);
+  // Adding a course stays available even while the historical period list is collapsed.
+  const actions=document.createElement('div');actions.className='cycle-period-actions';
+  const add=document.createElement('button');add.type='button';add.className='btn p';add.textContent='＋ إضافة دورة فردية جديدة';add.onclick=()=>ask(rows);actions.append(add);div.append(actions);container.append(div);
+ }
+ const prior=renderPersons;renderPersons=function(){prior();const rows=S.rows.filter(r=>!r.absenceOnly),cards=[...$('ord').children];rows.forEach((r,i)=>{if(!r.groupId&&cards[i])listUI([r],cards[i]);});for(const card of $('groupPanel').querySelectorAll('.pc')){const p=groupPeriods().find(p=>p.groupId===card.dataset.groupId&&p.cs===card.dataset.groupStart);if(!p)continue;const add=document.createElement('button');add.className='btn p';add.textContent='＋ إضافة دورة جديدة للمجموعة';add.onclick=()=>ask(p.rows,'',null,null,p);card.append(add);}};
+ const oldSetName=setName;setName=function(i,v){const row=S.rows[i],existing=S.rows.find(x=>x!==row&&!x.absenceOnly&&x.pid===v);if(v&&v!=='__m'&&existing&&row&&!nameOf(row).trim()){renderPersons();ask([existing],'',null,row);return;}return oldSetName(i,v);};
+ const oldRen=ren;ren=function(i,v){const row=S.rows[i],existing=S.rows.find(x=>x!==row&&!x.absenceOnly&&absNorm(nameOf(x))===absNorm(v));if(v.trim()&&existing&&row&&!nameOf(row).trim()){renderPersons();ask([existing],'',null,row);return;}return oldRen(i,v);};
+ function guard(r,p,back){const rows=r.groupId?groupPeriodMembers(r.groupId,r.cs):[r],hits=conflicts(rows,p,r.cs);if(hits.length){warn(hits,p,back);return false;}return true;}
+ const oldCs=setCs;setCs=function(i,v){const r=S.rows[i];if(!r||!v||r.ce&&r.ce<v){alert('تاريخ بداية الدورة غير صالح');renderPersons();return;}const p={...current(r),cs:v};if(!guard(r,p,()=>{closeMenu();renderPersons();})){renderPersons();return;}oldCs(i,v);};
+ const oldCal=calPick;calPick=function(k){const r=S.rows[cal.i],p={...current(r),ce:k};if(!guard(r,p,()=>{drawCal();$('menu').classList.add('on');}))return;oldCal(k);};
+ renderPersons();
+})();
+</script>
+<script>
+/* Searchable in-page employee dropdowns: native selects still own the selected value
+   and dispatch their original change handlers. They never open an OS popup. */
+const employeePickerStates=new WeakMap();
+let activeEmployeePicker=null;
+function employeeOptionSerial(select,option){
+ if(!option.value||option.value==='__m'||option.value==='all')return '';
+ const p=select.id==='ap'||select.id==='psPerson'||select.id==='absPrintPerson'||select.id==='swapPersonA'||select.id==='swapPersonB'
+  ?S.people.find(p=>p.id===S.rows[Number(option.value)]?.pid)
+  :S.people.find(p=>p.id===option.value);
+ return String(p?.serial||'');
+}
+function closeEmployeePicker(state=activeEmployeePicker,restoreFocus=false){
+ if(!state)return;
+ state.panel.hidden=true;state.trigger.setAttribute('aria-expanded','false');
+ if(activeEmployeePicker===state)activeEmployeePicker=null;
+ if(restoreFocus&&state.trigger.isConnected)state.trigger.focus({preventScroll:true});
+}
+function syncEmployeePicker(select){
+ if(!select)return;
+ let state=employeePickerStates.get(select);
+ if(!state){state=installEmployeePicker(select);return;}
+ const option=select.selectedOptions[0];
+ state.caption.textContent=option?.textContent||'— اختر الاسم —';
+ state.trigger.setAttribute('aria-label','اختر الموظف: '+state.caption.textContent);
+ state.trigger.disabled=select.disabled||!select.options.length;
+ if(!state.panel.hidden)state.draw();
+}
+function installEmployeePicker(select){
+ if(employeePickerStates.has(select)){syncEmployeePicker(select);return employeePickerStates.get(select);}
+ const wrap=document.createElement('div');wrap.className='employee-picker';
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='btn employee-picker-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label','اختر الموظف');
+ const caption=document.createElement('span'),chevron=document.createElement('span');chevron.className='employee-chevron';chevron.textContent='▼';chevron.setAttribute('aria-hidden','true');trigger.append(caption,chevron);
+ const panel=document.createElement('div');panel.className='employee-picker-panel';panel.hidden=true;
+ const search=document.createElement('input');search.type='search';search.placeholder='بحث بالاسم أو رقم الموظف';search.autocomplete='off';search.setAttribute('aria-label','بحث بالاسم أو رقم الموظف');
+ const list=document.createElement('div');list.className='employee-picker-list';list.setAttribute('role','listbox');list.setAttribute('aria-label','أسماء الموظفين');
+ panel.append(search,list);wrap.append(trigger,panel);select.insertAdjacentElement('afterend',wrap);
+ const state={select,wrap,trigger,caption,panel,search,list,draw:null};employeePickerStates.set(select,state);
+ const choose=option=>{
+  if(option.disabled)return;
+  const prev=select.selectedIndex;select.selectedIndex=option.index;
+  closeEmployeePicker(state);
+  if(prev!==select.selectedIndex)select.dispatchEvent(new Event('change',{bubbles:true}));
+  if(select.isConnected){syncEmployeePicker(select);trigger.focus({preventScroll:true});}
+ };
+ state.draw=()=>{
+  list.replaceChildren();const q=absNorm(search.value);
+  for(const o of select.options){
+   if(o.hidden)continue;
+   const serial=employeeOptionSerial(select,o);if(q&&!absNorm(o.textContent+' '+serial).includes(q))continue;
+   const button=document.createElement('button');button.type='button';button.className='btn employee-picker-option';button.setAttribute('role','option');button.setAttribute('aria-selected',String(o.selected));button.disabled=o.disabled;
+   const name=document.createElement('span');name.textContent=o.textContent;button.append(name);
+   if(serial){const number=document.createElement('small');number.textContent=serial;button.append(number);}
+   button.onclick=e=>{e.preventDefault();choose(o);};list.append(button);
+  }
+  if(!list.children.length){const empty=document.createElement('div');empty.className='employee-picker-empty';empty.textContent='لا توجد أسماء مطابقة';list.append(empty);}
+ };
+ trigger.onclick=e=>{
+  e.preventDefault();
+  if(activeEmployeePicker===state&&!panel.hidden){closeEmployeePicker(state);return;}
+  closeEmployeePicker();activeEmployeePicker=state;panel.hidden=false;trigger.setAttribute('aria-expanded','true');search.value='';state.draw();search.focus({preventScroll:true});
+ };
+ search.addEventListener('input',state.draw);
+ search.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();const first=list.querySelector('button:not(:disabled)');if(e.key==='Enter')first?.click();else first?.focus();}
+ });
+ list.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
+  const options=[...list.querySelectorAll('button:not(:disabled)')],i=options.indexOf(document.activeElement);
+  if(e.key==='ArrowUp'&&i===0)search.focus();else options[Math.max(0,Math.min(options.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();
+ });
+ select.addEventListener('change',()=>{if(select.isConnected)syncEmployeePicker(select);});
+ select.classList.add('employee-native');select.hidden=true;select.setAttribute('aria-hidden','true');select.tabIndex=-1;
+ syncEmployeePicker(select);return state;
+}
+function enhanceEmployeePickers(root=document){
+ root.querySelectorAll('#ord select[onchange*="setName("],#ap,#psPerson,#absPrintPerson,#swapPersonA,#swapPersonB').forEach(syncEmployeePicker);
+}
+document.addEventListener('click',e=>{if(activeEmployeePicker&&!activeEmployeePicker.wrap.contains(e.target))closeEmployeePicker();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeEmployeePicker){e.preventDefault();e.stopPropagation();closeEmployeePicker(activeEmployeePicker,true);}},true);
+const pickerPersonsPrior=renderPersons;
+renderPersons=function(){if(activeEmployeePicker)closeEmployeePicker();pickerPersonsPrior();enhanceEmployeePickers();};
+/* Normalize each mbox view without regenerating the form or losing event handlers.
+   Original group dialogs already have a separate footer. Other dialogs are wrapped
+   automatically when their content changes, including calendar and conflict screens. */
+function modalDismissButton(){
+ const b=document.createElement('button');b.type='button';b.className='modal-close-x';b.textContent='×';b.title='إغلاق';b.setAttribute('aria-label','إغلاق النافذة');b.onclick=()=>closeMenu();return b;
+}
+function modalCancelButton(){
+ const b=document.createElement('button');b.type='button';b.className='btn opt';b.textContent='إلغاء';b.onclick=()=>closeMenu();return b;
+}
+function modalIsDismiss(el){
+ return el.tagName==='BUTTON'&&(/^(إلغاء|إغلاق)$/.test(el.textContent.trim())||el.id==='absNoteModalCancel');
+}
+function modalIsAction(el){
+ if(el.tagName!=='BUTTON')return false;
+ return modalIsDismiss(el)||el.textContent.trim()==='رجوع'||el.matches('.p.opt,.danger-confirm,#groupDeletePeriod,#cycleBack,#overlapSave,#absNoteModalSave,#cycleNewSave')||/^(personSchedulePrint\(|resetAll\()/.test(el.getAttribute('onclick')||'');
+}
+function arrangeModal(){
+ if(activeEmployeePicker&&!activeEmployeePicker.wrap.isConnected)closeEmployeePicker();
+ const box=$('mbox');if(!box.children.length)return;
+ if(box.querySelector(':scope > .group-modal-body')){
+  const heading=box.querySelector(':scope > .group-modal-head');
+  if(heading&&!heading.querySelector('.modal-close-x'))heading.append(modalDismissButton());
+  enhanceEmployeePickers(box);return;
+ }
+ if(box.querySelector(':scope > .modal-body')){enhanceEmployeePickers(box);return;}
+ const nodes=[...box.childNodes],title=nodes.find(n=>n.nodeType===1&&n.classList.contains('t'));
+ const header=document.createElement('div');header.className='modal-head t';
+ if(title){while(title.firstChild)header.append(title.firstChild);}else header.textContent='خيارات';
+ header.append(modalDismissButton());
+ const body=document.createElement('div');body.className='modal-body';
+ const footer=document.createElement('div');footer.className='modal-footer';
+ let hasDismiss=false;
+ for(const n of nodes){
+  if(n===title)continue;
+  if(n.nodeType===1&&modalIsAction(n)){hasDismiss||=modalIsDismiss(n);footer.append(n);}
+  else if(n.nodeType===1&&n.tagName==='DIV'&&n.children.length>0&&[...n.children].every(x=>x.tagName==='BUTTON')&&[...n.children].some(modalIsDismiss)){
+   n.classList.add('modal-action-group');footer.append(n);hasDismiss=true;
+  }else body.append(n);
+ }
+ if(!hasDismiss)footer.append(modalCancelButton());
+ box.replaceChildren(header,body,footer);enhanceEmployeePickers(box);
+}
+// Portal the modal out of the rotatable schedule so its footer stays in the physical viewport.
+document.body.append($('menu'));
+const universalModalObserver=new MutationObserver(()=>arrangeModal());
+universalModalObserver.observe($('mbox'),{childList:true});
+const universalMenuObserver=new MutationObserver(()=>{
+ if($('menu').classList.contains('on')){arrangeModal();}
+ else closeEmployeePicker();
+});
+universalMenuObserver.observe($('menu'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&$('menu').classList.contains('on')){e.preventDefault();closeMenu();}});
+$('mbox').setAttribute('role','dialog');$('mbox').setAttribute('aria-modal','true');
+enhanceEmployeePickers();if($('menu').classList.contains('on'))arrangeModal();
+const quickPanel=$('quickNavPanel');
+if(quickPanel){
+ const oldHeading=quickPanel.querySelector('b'),heading=document.createElement('div');heading.className='quick-nav-heading';
+ const x=document.createElement('button');x.type='button';x.className='btn quick-nav-close';x.textContent='إغلاق';x.onclick=()=>{$('quickNavBtn').click();};
+ if(oldHeading){quickPanel.prepend(heading);heading.append(oldHeading,x);}
+}
+
 </script>
 </body>
 </html>
