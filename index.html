@@ -216,6 +216,15 @@ td.sw{outline:3px solid #1faa59;outline-offset:-3px}
 #absNoteTooltip{position:fixed;z-index:1100;max-width:min(350px,calc(100vw - 24px));max-height:min(300px,70vh);overflow:hidden;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px #0004;padding:10px 12px;direction:rtl;pointer-events:none;font-size:12px;line-height:1.6}
 #absNoteTooltip[hidden]{display:none!important}.abs-note-detail{padding:8px 0;border-bottom:1px solid var(--bd)}.abs-note-detail:last-child{border-bottom:0}.abs-note-detail small{display:block;color:var(--mut);margin:3px 0}.abs-note-text{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.65}.abs-note-detail .abs-note-text{margin-top:4px}
 @media(pointer:coarse){#t .absence-note-icon{min-width:28px;min-height:28px}}
+/* Table note actions are confined to the screen dialog, never the printed table. */
+@media screen{
+ #mbox .table-note-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+ #mbox .table-note-head>div{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+ #mbox .table-note-edit{flex:0 1 auto;min-height:38px;border-color:var(--acc);color:var(--acc);font-weight:bold}
+ #mbox .table-note-empty{color:var(--mut)}
+ #mbox .table-note-detail{padding:10px 0}
+ @media(pointer:coarse){#mbox .table-note-edit{min-height:44px}}
+}
 @media print{.absence-note-icon,#absNoteTooltip{display:none!important}#reportPrint .absence-duration-report.notes-visible th:nth-child(8),#reportPrint .absence-duration-report.notes-visible td:nth-child(8){width:22%;min-width:0}#reportPrint .absence-duration-report.notes-visible td:nth-child(8){white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-align:right!important;color:#111!important}}
 </style>
 <style>
@@ -321,10 +330,28 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
 .swap-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .swap-tools .btn{white-space:normal}
 .swap-tools .hint{flex:1 1 160px;margin:0}
-#t .swap-marked{box-shadow:inset 0 0 0 2px #2178b6!important}
-#t .swap-day-mark{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;margin-inline-start:4px;padding:0;border:1px solid #2678b6;border-radius:5px;background:#edf7ff;color:#15578a;min-width:23px;min-height:23px;line-height:1;cursor:pointer;font-size:14px;font-weight:800}
-#t .swap-day-mark::before{content:"↔"}
-[data-theme="dark"] #t .swap-day-mark{background:#15364e;color:#bde8ff;border-color:#6fb9eb}
+/* Matched swap colors and reference numbers: screen only, independent of UI theme. */
+@media screen{
+ .swap-color-0{--swap-fill:#dbeafe;--swap-edge:#1d4ed8;--swap-ink:#1742a6}
+ .swap-color-1{--swap-fill:#d1fae5;--swap-edge:#047857;--swap-ink:#065f46}
+ .swap-color-2{--swap-fill:#f3e8ff;--swap-edge:#7e22ce;--swap-ink:#6b21a8}
+ .swap-color-3{--swap-fill:#fef3c7;--swap-edge:#a16207;--swap-ink:#854d0e}
+ .swap-color-4{--swap-fill:#ffe4e6;--swap-edge:#be185d;--swap-ink:#9d174d}
+ .swap-color-5{--swap-fill:#cffafe;--swap-edge:#0e7490;--swap-ink:#155e75}
+ .swap-color-6{--swap-fill:#ffedd5;--swap-edge:#c2410c;--swap-ink:#9a3412}
+ .swap-color-7{--swap-fill:#e0e7ff;--swap-edge:#4338ca;--swap-ink:#3730a3}
+ #t .swap-marked:not(.abs){background:var(--swap-fill,#e2e8f0)!important;box-shadow:inset 0 0 0 2px var(--swap-edge,#475569)!important;font-weight:700}
+ #t .swap-marked:not(.swap-picked){outline:none}
+ #t .swap-day-mark,.swap-visual-tag{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;gap:3px;min-width:30px;min-height:24px;padding:3px 5px;border:1px solid var(--swap-edge,#475569);border-radius:6px;background:var(--swap-edge,#475569);color:#fff;font:700 11px/1.1 Tahoma,Arial,sans-serif;white-space:nowrap;direction:ltr}
+ #t .swap-day-mark{margin-inline-start:4px;cursor:pointer}
+ #t .swap-day-mark::before,.swap-visual-tag::before{content:"↔ " attr(data-swap-label)}
+ #t .swap-day-mark:hover,#t .swap-day-mark:focus-visible{outline:2px solid var(--swap-edge,#475569);outline-offset:2px}
+ .swap-visual-tag{margin-inline:2px 6px}
+ .swap-record .swap-record-info>b{line-height:1.7}
+ @media(max-width:600px){
+  #t .swap-day-mark{display:flex;width:max-content;min-height:23px;margin:3px auto 0;padding:2px 5px;font-size:10px}
+ }
+}
 #t .swap-picked{outline:2px solid #e2a018;outline-offset:-2px}
 .swap-preview{border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin:8px 0}
 .swap-preview .swap-preview-scroll{max-height:295px;overflow:auto}
@@ -534,7 +561,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
 <div class="card paper" id="cap">
   <div class="ptitle" id="pt"></div><div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><label>عرض الجدول <select id="scheduleView" onchange="scheduleMode=this.value;renderTable()"><option value="both">المجموعات والمنفردون</option><option value="groups">المجموعات فقط</option><option value="single">جميع الموظفين (منفردون)</option></select></label></div>
   <div id="historyToolbar" class="noprint history-toolbar" aria-label="التراجع وإعادة العمليات"><button type="button" class="btn" id="histUndo" disabled title="تراجع (Ctrl/⌘ + Z)">↶ تراجع <span id="histUndoCount">0</span></button><button type="button" class="btn" id="histRedo" disabled title="إعادة (Ctrl/⌘ + Shift + Z)">↷ إعادة <span id="histRedoCount">0</span></button><button type="button" class="btn" id="histOpen">◷ سجل العمليات</button><small id="histHint" aria-live="polite">آخر 100 عملية خلال الجلسة الحالية</small></div>
-  <div class="swap-tools noprint"><button type="button" class="btn p" onclick="toggleSwap()" id="swapTableBtn">↔ تبديل المناوبات</button><button type="button" class="btn" onclick="swapLogAsk()">📋 سجل التبديلات <span id="swapLogCount">0</span></button><small class="hint" id="swapTableHint">↔ اضغط العلامة في الخانة لمعرفة تفاصيل التبديل.</small></div>
+  <div class="swap-tools noprint"><button type="button" class="btn p" onclick="toggleSwap()" id="swapTableBtn">↔ تبديل المناوبات</button><button type="button" class="btn" onclick="swapLogAsk()">📋 سجل التبديلات <span id="swapLogCount">0</span></button><small class="hint" id="swapTableHint">اللون والرقم نفسهما يربطان طرفي التبديل. اضغط العلامة للتفاصيل.</small></div>
   <div class="ref" id="ref" hidden style="display:none!important"></div>
   <div id="scheduleNoteHint" class="hint noprint" hidden>عند عرض عدة أشهر، تظهر علامة الملاحظة في يوم الغياب فقط. الخانات الفارغة خارج فترة الدورة أو المجموعة لا تُحتسب إجازة.</div><div class="mobile-scroll-hint noprint" style="display:none">↔ اسحب الجدول أفقياً لعرض بقية الأيام</div><div class="wrap"><table id="t"></table><div class="empty" id="em">لا يوجد أشخاص بعد. افتح "الأشخاص والدورات" بالأسفل واضغط "+ إضافة شخص".</div></div>
   <div class="foot">تم إنشاء الموقع بواسطة <bdi dir="ltr">muharraqi</bdi> — جميع الحقوق محفوظة © <bdi dir="ltr">muharraqi</bdi></div>
@@ -577,7 +604,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
       <label class="f" id="absFromField">من تاريخ<input type="date" id="af"></label>
       <label class="f" id="absToField">إلى تاريخ<input type="date" id="at2"></label>
       <div id="annualBox" hidden class="pc full"><b class="annual-heading">📅 رزنامة السنوية</b><p class="hint annual-instruction">اختر يوم البداية من الرزنامة وأدخل عدد أيام الإجازة؛ تُحسب النهاية تلقائياً.</p><label class="f" style="margin-bottom:10px"><span><input type="checkbox" id="annualOld" onchange="hideAbsSaved();annualToggle()"> <b id="annualMode">📌 يعتمد تاريخ اليوم الحالي</b></span><span id="annualModeDesc">التواريخ الماضية معطلة</span></label><div class="cn"><button type="button" class="btn" onclick="annualNav(-1)">‹</button><b id="annualTitle"></b><button type="button" class="btn" onclick="annualNav(1)">›</button></div><label class="f">عدد أيام السنوية<input id="annualDays" type="number" min="1" max="3660" value="33" oninput="hideAbsSaved();annualDraw()"></label><div class="cg" id="annualGrid"></div><div id="annualResult" class="hint" role="status" aria-live="polite"></div></div>
-      <label class="f full">📝 سبب الغياب / الملاحظات (اختياري)<textarea id="absNote" class="abs-note-input" rows="3" placeholder="اكتب سبب الغياب أو أي ملاحظة..."></textarea><small class="abs-note-hint">يُحفظ النص في سجل الغياب فقط؛ ويمكن الاطلاع عليه من علامة الملاحظة في الجدول.</small></label>
+      <label class="f full">📝 سبب الغياب / الملاحظات (اختياري)<textarea id="absNote" class="abs-note-input" rows="3" placeholder="اكتب سبب الغياب أو أي ملاحظة..."></textarea><small class="abs-note-hint">يُحفظ النص في سجل الغياب؛ ويمكن عرضه وتعديله مباشرةً من علامة الملاحظة أو قائمة خلية الغياب في الجدول.</small></label>
       <label class="f full" style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" id="apz" checked> تكمل الدورة بعد العودة من حيث توقفت</label>
       <label class="f full" id="remToggle"><span><input type="checkbox" id="remOn" onchange="remFields()"> 🔔 تنبيه قبل العودة للدوام</span></label><div id="remFields" class="full" hidden><label class="f">موعد التنبيه<select id="remLead" onchange="remFields()"><option value="7">قبل أسبوع</option><option value="3">قبل 3 أيام</option><option value="1">قبل يوم</option><option value="0">يوم العودة</option><option value="custom">موعد مخصص</option></select></label><label class="f">الساعة<input id="remTime" type="time" value="09:00"></label><label class="f" id="remCustomLabel" hidden>التاريخ المخصص<input id="remCustom" type="date"></label></div><button id="absSaveBtn" class="btn p full" onclick="addAbs()">حفظ</button><button id="absCancelBtn" class="btn full" hidden onclick="cancelAbsEdit()">إلغاء التعديل</button><div id="absSavedInfo" class="full hint" hidden role="status" aria-live="polite"><div id="absSavedText"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn s" id="absNextPeriod">＋ إضافة فترة أخرى لنفس الموظف</button><button type="button" class="btn s" id="absShowPeriod">عرض شهر الحالة في الجدول</button></div></div>
     </div>
@@ -876,6 +903,23 @@ function renderStats(ds){
 /* تبديل مناوبة */
 /* التبديل بين الموظفين: عملية واحدة موثقة، مستقلة عن الدورة الأصلية. */
 function swapLogRecords(){return Array.isArray(S.swapLog)?S.swapLog:[];}
+// Existing backups get permanent display numbers, oldest first, without changing any shifts.
+function ensureSwapVisualNumbers(){
+ const logs=swapLogRecords().filter(rec=>rec&&typeof rec==='object'&&rec.id);
+ if(!logs.length)return;
+ const valid=n=>Number.isSafeInteger(n)&&n>0&&n<Number.MAX_SAFE_INTEGER;
+ const used=new Set();
+ let next=valid(S.swapNextNumber)?S.swapNextNumber:1;
+ for(const rec of logs)if(valid(rec.visualNumber))next=Math.max(next,rec.visualNumber+1);
+ for(const rec of logs.slice().reverse()){
+  if(valid(rec.visualNumber)&&!used.has(rec.visualNumber)){used.add(rec.visualNumber);continue;}
+  rec.visualNumber=next++;used.add(rec.visualNumber);
+ }
+ S.swapNextNumber=next;
+}
+function swapVisualNumber(rec){return Number.isSafeInteger(rec?.visualNumber)&&rec.visualNumber>0?rec.visualNumber:Math.max(1,swapLogRecords().length-swapLogRecords().indexOf(rec));}
+function swapVisualClass(rec){return 'swap-color-'+((swapVisualNumber(rec)-1)%8);}
+function swapVisualTag(rec){const n=swapVisualNumber(rec);return '<span class="swap-visual-tag '+swapVisualClass(rec)+'" data-swap-label="'+n+'" aria-label="التبديل رقم '+n+'" title="التبديل رقم '+n+'"></span>';}
 function swapIdentity(r){if(!r.swapIdentity)r.swapIdentity='swp-person-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid());return r.swapIdentity;}
 function swapByIdentity(id){return id?S.rows.find(r=>r.swapIdentity===id):null;}
 function swapName(id,fallback){const r=swapByIdentity(id);return r?nameOf(r)||fallback:fallback;}
@@ -904,6 +948,7 @@ function swapPairMatches(rec,pair){
  return pair.status==='active'&&swapSideMatches(swapByIdentity(rec.a.id),pair.a)&&swapSideMatches(swapByIdentity(rec.b.id),pair.b);
 }
 function syncSwapLog(){
+ ensureSwapVisualNumbers();
  for(const rec of swapLogRecords()){
   if(!Array.isArray(rec?.pairs)||!rec.a||!rec.b)continue;
   for(const pair of rec.pairs)if(pair.status==='active'&&!swapPairMatches(rec,pair)){pair.status='changed';pair.changedAt=new Date().toISOString();}
@@ -965,7 +1010,9 @@ function swapPlan(a,b,from,to,bfrom){
 function swapCommit(a,b,from,to,bfrom,note='',existing=null){
  const plan=swapPlan(a,b,from,to,bfrom);
  if(plan.errors.length)return {ok:false,...plan};
- const rec={id:existing?.id||'swap-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid()),created:existing?.created||new Date().toISOString(),...(existing?{editedAt:new Date().toISOString()}:{}),a:{id:swapIdentity(a),name:nameOf(a)},b:{id:swapIdentity(b),name:nameOf(b)},note:String(note||'').trim(),from,to,bfrom,bto:iso(ms(bfrom)+(ms(to)-ms(from))),same:plan.same,empty:plan.empty,temporary:plan.temporary,pairs:plan.pairs};
+ ensureSwapVisualNumbers();
+ const visualNumber=existing?.visualNumber||((Number.isSafeInteger(S.swapNextNumber)&&S.swapNextNumber>0?S.swapNextNumber:1));
+ const rec={visualNumber,id:existing?.id||'swap-'+(globalThis.crypto?.randomUUID?.()||uid()+'-'+uid()),created:existing?.created||new Date().toISOString(),...(existing?{editedAt:new Date().toISOString()}:{}),a:{id:swapIdentity(a),name:nameOf(a)},b:{id:swapIdentity(b),name:nameOf(b)},note:String(note||'').trim(),from,to,bfrom,bto:iso(ms(bfrom)+(ms(to)-ms(from))),same:plan.same,empty:plan.empty,temporary:plan.temporary,pairs:plan.pairs};
  for(const pair of rec.pairs){for(const [r,side] of [[a,pair.a],[b,pair.b]]){if(side.before!==side.after){
    if(pair.temporary)setSwapTemp(r,side.date,side.after,rec.id);
    else setDayShiftOverride(r,side.date,side.after);
@@ -973,6 +1020,7 @@ function swapCommit(a,b,from,to,bfrom,note='',existing=null){
   side.applied=swapOverrideSnapshot(r,side.date);}}
  if(!Array.isArray(S.swapLog))S.swapLog=[];
  S.swapLog.unshift(rec);
+ if(!existing?.visualNumber)S.swapNextNumber=visualNumber+1;
  return {ok:true,rec};
 }
 // Preview and commit edits against the schedules that existed before the original swap.
@@ -1021,7 +1069,7 @@ function updSwap(){
  const b=$('swb'),btn=$('swapTableBtn'),hint=$('swapTableHint');
  if(b){b.querySelector('span').textContent=swap.on?'إلغاء التبديل':'تبديل';b.classList.toggle('p',swap.on);}
  if(btn)btn.textContent=swap.on?'× إلغاء اختيار الخانات':'↔ تبديل المناوبات';
- if(hint)hint.textContent=swap.on?(swap.first?'اختر خانة الموظف الثاني لإكمال التبديل.':'اختر خانة الموظف الأول من الجدول.'):'↔ اضغط العلامة في الخانة لمعرفة تفاصيل التبديل.';
+ if(hint)hint.textContent=swap.on?(swap.first?'اختر خانة الموظف الثاني لإكمال التبديل.':'اختر خانة الموظف الأول من الجدول.'):'اللون والرقم نفسهما يربطان طرفي التبديل. اضغط العلامة للتفاصيل.';
  const count=$('swapLogCount');if(count)count.textContent=swapLogRecords().length;
 }
 function toggleSwap(){
@@ -1086,7 +1134,7 @@ function swapStateText(rec){const c=swapRecordCounts(rec);return c.active===c.to
 function swapRecordPeriod(rec){return rec.from+(rec.to!==rec.from?' — '+rec.to:'')+(rec.bfrom!==rec.from?' / '+rec.bfrom+(rec.bto!==rec.bfrom?' — '+rec.bto:''):'');}
 function swapRecordHTML(rec){
  const c=swapRecordCounts(rec),state=swapStateText(rec),cls=c.active?'active':c.changed?'changed':'cancelled';
- return `<div class="swap-record"><div class="swap-record-info"><b>${esc(swapName(rec.a.id,rec.a.name))} ↔ ${esc(swapName(rec.b.id,rec.b.name))}</b><small>${esc(swapRecordPeriod(rec))} • ${c.total} يوم</small><small><span class="swap-state ${cls}">${esc(state)}</span> ${c.active?'نشط: '+c.active:''} ${c.changed?'تغيّر: '+c.changed:''} ${c.cancelled?'ملغى: '+c.cancelled:''}</small></div><div class="swap-record-actions"><button class="btn s swap-detail-link" type="button" data-swap-id="${esc(rec.id)}">التفاصيل</button><button class="btn s swap-record-edit" type="button" data-swap-id="${esc(rec.id)}">✏ ${swapCanEditFull(rec)?'تعديل':'تعديل الملاحظة'}</button><button class="btn s swap-record-delete" type="button" data-swap-id="${esc(rec.id)}">🗑 حذف</button></div></div>`;
+ return `<div class="swap-record"><div class="swap-record-info">${swapVisualTag(rec)}<b>${esc(swapName(rec.a.id,rec.a.name))} ↔ ${esc(swapName(rec.b.id,rec.b.name))}</b><small>${esc(swapRecordPeriod(rec))} • ${c.total} يوم</small><small><span class="swap-state ${cls}">${esc(state)}</span> ${c.active?'نشط: '+c.active:''} ${c.changed?'تغيّر: '+c.changed:''} ${c.cancelled?'ملغى: '+c.cancelled:''}</small></div><div class="swap-record-actions"><button class="btn s swap-detail-link" type="button" data-swap-id="${esc(rec.id)}">التفاصيل</button><button class="btn s swap-record-edit" type="button" data-swap-id="${esc(rec.id)}">✏ ${swapCanEditFull(rec)?'تعديل':'تعديل الملاحظة'}</button><button class="btn s swap-record-delete" type="button" data-swap-id="${esc(rec.id)}">🗑 حذف</button></div></div>`;
 }
 function swapLogAsk(ids=null,view={}){
  const records=swapLogRecords().filter(r=>r?.a&&r?.b&&Array.isArray(r.pairs)&&(!ids||ids.includes(r.id)));
@@ -1109,7 +1157,7 @@ function swapLogAsk(ids=null,view={}){
 function swapDetails(id,back=swapLogAsk){
  const r=swapLogRecords().find(x=>x.id===id);if(!r)return;
  const c=swapRecordCounts(r);
- $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">↔ تفاصيل التبديل</div><b>${esc(swapName(r.a.id,r.a.name))} ↔ ${esc(swapName(r.b.id,r.b.name))}</b><p class="hint">${esc(swapRecordPeriod(r))} • ${esc(swapStateText(r))} • ${c.total} يوم${r.same?' (منها '+r.same+' أيام موثقة بمناوبات متطابقة)':''}${r.empty?' • تم تجاوز '+r.empty+' يوم بدون مناوبة للطرفين':''}</p>${r.note?'<p>📝 '+esc(r.note)+'</p>':''}<div class="swap-preview"><div class="swap-preview-scroll"><table class="swap-detail-table"><thead><tr><th>${esc(r.a.name)}</th><th>${esc(r.b.name)}</th><th>الحالة</th></tr></thead><tbody>${r.pairs.map(p=>`<tr><td>${esc(p.a.date)}<div>${esc(p.a.before)} ← <b>${esc(p.a.after)}</b></div></td><td>${esc(p.b.date)}<div>${esc(p.b.before)} ← <b>${esc(p.b.after)}</b></div></td><td>${swapPairMatches(r,p)?'نشط':p.status==='cancelled'?'ملغى':'تغيّر لاحقاً'}</td></tr>`).join('')}</tbody></table></div></div>${c.changed?'<p class="hint">الخانات التي عُدلت لاحقاً لا تُستعاد تلقائياً؛ حمايةً للتعديلات الجديدة.</p>':''}${c.active?'<button class="btn opt danger-confirm" id="swapCancelRecord">إلغاء التبديل واستعادة المناوبات السابقة</button>':''}<button class="btn opt" id="swapEditOne">✏ ${swapCanEditFull(r)?'تعديل التبديل':'تعديل الملاحظة'}</button><button class="btn opt" id="swapPrintOne">🖨 طباعة هذه العملية</button><button class="btn opt swap-record-delete" id="swapDeleteOne">🗑 حذف سجل التبديل</button><button class="btn opt" id="swapDetailsBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
+ $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">↔ تفاصيل التبديل — رقم ${swapVisualNumber(r)}</div>${swapVisualTag(r)}<b>${esc(swapName(r.a.id,r.a.name))} ↔ ${esc(swapName(r.b.id,r.b.name))}</b><p class="hint">${esc(swapRecordPeriod(r))} • ${esc(swapStateText(r))} • ${c.total} يوم${r.same?' (منها '+r.same+' أيام موثقة بمناوبات متطابقة)':''}${r.empty?' • تم تجاوز '+r.empty+' يوم بدون مناوبة للطرفين':''}</p>${r.note?'<p>📝 '+esc(r.note)+'</p>':''}<div class="swap-preview"><div class="swap-preview-scroll"><table class="swap-detail-table"><thead><tr><th>${esc(r.a.name)}</th><th>${esc(r.b.name)}</th><th>الحالة</th></tr></thead><tbody>${r.pairs.map(p=>`<tr><td>${esc(p.a.date)}<div>${esc(p.a.before)} ← <b>${esc(p.a.after)}</b></div></td><td>${esc(p.b.date)}<div>${esc(p.b.before)} ← <b>${esc(p.b.after)}</b></div></td><td>${swapPairMatches(r,p)?'نشط':p.status==='cancelled'?'ملغى':'تغيّر لاحقاً'}</td></tr>`).join('')}</tbody></table></div></div>${c.changed?'<p class="hint">الخانات التي عُدلت لاحقاً لا تُستعاد تلقائياً؛ حمايةً للتعديلات الجديدة.</p>':''}${c.active?'<button class="btn opt danger-confirm" id="swapCancelRecord">إلغاء التبديل واستعادة المناوبات السابقة</button>':''}<button class="btn opt" id="swapEditOne">✏ ${swapCanEditFull(r)?'تعديل التبديل':'تعديل الملاحظة'}</button><button class="btn opt" id="swapPrintOne">🖨 طباعة هذه العملية</button><button class="btn opt swap-record-delete" id="swapDeleteOne">🗑 حذف سجل التبديل</button><button class="btn opt" id="swapDetailsBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
  if($('swapCancelRecord'))$('swapCancelRecord').onclick=()=>swapCancelAsk(r.id);
  $('swapEditOne').onclick=()=>swapEditAsk(r.id,back);$('swapPrintOne').onclick=()=>printSwapLog([r.id]);$('swapDeleteOne').onclick=()=>swapDeleteAsk(r.id,back);$('swapDetailsBack').onclick=()=>back();$('menu').classList.add('on');
 }
@@ -1157,9 +1205,7 @@ function swapReportRows(){
  const records=swapLogRecords().filter(r=>r?.a&&r?.b&&Array.isArray(r.pairs)&&(!swapPrintIds||swapPrintIds.includes(r.id)));
  return records.flatMap(r=>r.pairs.map(p=>[r.a.name,p.a.date,p.a.before+' ← '+p.a.after,r.b.name,p.b.date,p.b.before+' ← '+p.b.after,swapPairMatches(r,p)?'نشط':p.status==='cancelled'?'ملغى':'تغيّر لاحقاً',r.note||'']));
 }
-function decorateSwapCells(){
- // Decorations do not change the textContent used by merged printing, PDF and statistics.
- updSwap();if(rawGroupRender)return;
+function swapVisibleIndex(){
  const activeIndex=new Map();
  for(const r of S.rows){
   if(!r.swapIdentity)continue;
@@ -1170,14 +1216,30 @@ function decorateSwapCells(){
   }
   const i=S.rows.indexOf(r);for(const k of dates){const hits=swapActiveAt(r,k);if(hits.length)activeIndex.set(i+'|'+k,hits);}
  }
+ return activeIndex;
+}
+function swapGroupSignature(index,member,date,visible){
+ if(!visible)return '';
+ return JSON.stringify([...new Set((index.get(member+'|'+date)||[]).map(hit=>hit.rec.id))].sort());
+}
+function decorateSwapCells(){
+ // A CSS-generated badge keeps the underlying shift text unchanged for reports.
+ updSwap();if(rawGroupRender)return;
+ const activeIndex=swapVisibleIndex();
  for(const cell of $('t').querySelectorAll('td[data-note-date][data-note-members]')){
   const ids=(cell.dataset.noteMembers||'').split(',').filter(Boolean).map(Number),k=cell.dataset.noteDate;
   if(swap.on&&swap.first?.k===k&&ids.includes(swap.first.i))cell.classList.add('swap-picked');
   const hits=ids.flatMap(i=>activeIndex.get(i+'|'+k)||[]);
   if(!hits.length)continue;
-  cell.classList.add('swap-marked');const b=document.createElement('button');b.type='button';b.className='swap-day-mark noprint';b.setAttribute('aria-label','عرض تفاصيل التبديل');
-  b.title=hits.map(({rec,pair,own,other})=>swapName(rec[own].id,rec[own].name)+' ↔ '+swapName(rec[other].id,rec[other].name)+' ('+pair[own].before+' ← '+pair[own].after+')').join(' | ');
-  b.onclick=e=>{e.stopPropagation();if(swap.on){cell.click();return;}const distinct=[...new Set(hits.map(x=>x.rec.id))];if(distinct.length===1)swapDetails(distinct[0]);else swapLogAsk(distinct);};cell.append(b);
+  const records=[...new Map(hits.map(h=>[h.rec.id,h.rec])).values()];
+  const distinct=records.map(r=>r.id),label=records.map(swapVisualNumber).join(' / ');
+  cell.classList.add('swap-marked',swapVisualClass(records[0]));
+  cell.dataset.swapRef=label;
+  const b=document.createElement('button');b.type='button';b.className='swap-day-mark noprint '+swapVisualClass(records[0]);
+  b.dataset.swapLabel=label;
+  b.setAttribute('aria-label','عرض تفاصيل التبديل رقم '+label);
+  b.title=hits.map(({rec,pair,own,other})=>'تبديل '+swapVisualNumber(rec)+': '+swapName(rec[own].id,rec[own].name)+' ('+pair[own].date+') ↔ '+swapName(rec[other].id,rec[other].name)+' ('+pair[other].date+') • '+pair[own].before+' ← '+pair[own].after).join(' | ');
+  b.onclick=e=>{e.stopPropagation();if(swap.on){cell.click();return;}if(distinct.length===1)swapDetails(distinct[0]);else swapLogAsk(distinct);};cell.append(b);
  }
 }
 /* الأشهر والأرشيف */
@@ -1209,16 +1271,18 @@ function moveMonth(d){
 function openMenu(i,k){
   const r=S.rows[i];if(!r)return;
   if(swap.on){closeMenu();swapClick(i,k);return}
-  const g=sharedGroup(r,k),currentSwaps=swapActiveAt(r,k),canSwap=!!nameOf(r).trim()&&!findAbs(r,k)&&!T[eff(r,k)];
+  const g=sharedGroup(r,k),currentSwaps=swapActiveAt(r,k),currentAbs=findAbs(r,k),canSwap=!!nameOf(r).trim()&&!currentAbs&&!T[eff(r,k)];
   $('mbox').className='';
   $('mbox').innerHTML='<div class="t">'+esc(nm(r,i).split('/')[0])+' — '+fmt(k)+'</div>'+
    (g?'<p class="hint">تعديل هذا الموظف فقط في هذا اليوم دون تغيير دورة المجموعة.</p>':'')+
    (currentSwaps.length?'<button class="btn opt" id="cellSwapDetails">↔ عرض تفاصيل التبديل</button>':canSwap?'<button class="btn opt" id="cellSwapStart">↔ تبديل مع موظف آخر</button>':'')+
+   (currentAbs?'<button type="button" class="btn opt" id="cellAbsNote">📝 '+(absenceNote(currentAbs)?'تعديل ملاحظة الغياب':'إضافة ملاحظة الغياب')+'</button>':'')+
    OPT.map(o=>'<button class="btn opt" '+(T[o]?'style="border-right:8px solid '+T[o]+'"':'')+' onclick="pick('+i+',\''+k+'\',\''+o+'\')">'+o+'</button>').join('')+
    ((effectiveOverride(r,k)||findAbs(r,k))?'<button class="btn opt" onclick="pick('+i+',\''+k+'\',\'\')">↩ إرجاع للدورة</button>':'')+
    (g?'<button class="btn opt" id="backToGroupDay">↩ خيارات المجموعة</button>':'')+
    '<button class="btn opt" onclick="closeMenu()">إلغاء</button>';
   if(g)$('backToGroupDay').onclick=()=>groupCell(g.groupId,k);
+  if($('cellAbsNote'))$('cellAbsNote').onclick=()=>editAbsNoteOnly(r,currentAbs,()=>openMenu(S.rows.indexOf(r),k));
   if($('cellSwapStart'))$('cellSwapStart').onclick=()=>swapAsk({a:i,from:k,to:k});
   if($('cellSwapDetails'))$('cellSwapDetails').onclick=()=>swapDetails(currentSwaps[0].rec.id,()=>openMenu(i,k));
   $('menu').classList.add('on');
@@ -1765,6 +1829,7 @@ let rawGroupRender=false;
 const compactGroupRender=renderTable;
 renderTable=function(){
  compactGroupRender();if(rawGroupRender||scheduleMode==='single')return;
+ const visibleSwaps=swapVisibleIndex();
  for(const row of [...$('t').tBodies[0].rows]){
   const names=[...row.cells[0].querySelectorAll('.group-person')].map(n=>n.textContent);
   if(!names.length)continue;
@@ -1773,8 +1838,10 @@ renderTable=function(){
   const tracks=names.map((_,i)=>days.map(c=>{const a=c.querySelectorAll('.group-status');return a.length?(a[i]?.textContent||'').replace(/^\d+\.\s*/,''):c.textContent.trim();}));
   const rows=names.map((name,i)=>{const tr=document.createElement('tr');tr.className='screen-group-member';tr.dataset.noteRow=memberIndices[i];tr.dataset.noteScope='group';tr.dataset.noteGroupId=row.dataset.noteGroupId;const th=document.createElement('th');th.className='name screen-group-name'+(i===0?' screen-group-first':'')+(i===names.length-1?' screen-group-last':'');th.textContent=name;tr.append(th);body.insertBefore(tr,row);return tr;});
   if(heading){const tr=document.createElement('tr');tr.className='screen-group-title';const th=document.createElement('th');th.className='name';th.textContent=heading;tr.append(th);const rest=document.createElement('td');rest.colSpan=days.length;tr.append(rest);body.insertBefore(tr,rows[0]);}
+  // Do not color non-participating group members just because their shift text is identical.
+  const signatures=memberIndices.map(member=>days.map((day,j)=>swapGroupSignature(visibleSwaps,member,iso(ms(S.start)+j*DAY),(day.dataset.noteMembers||'').split(',').includes(String(member)))));
   const used=tracks.map(()=>Array(days.length).fill(false));
-  tracks.forEach((track,i)=>track.forEach((value,j)=>{if(used[i][j])return;let end=i+1;while(end<names.length&&tracks[end][j]===value)end++;for(let k=i;k<end;k++)used[k][j]=true;const td=mergedDayCell({value,count:1});td.rowSpan=end-i;td.dataset.noteDate=iso(ms(S.start)+j*DAY);td.dataset.noteMembers=memberIndices.slice(i,end).filter(v=>(days[j].dataset.noteMembers||'').split(',').includes(String(v))).join(',');td.className='screen-group-day'+(T[value]?' abs':value===L?' off':'');if(T[value])td.textContent=Array.from({length:end-i},(_,k)=>i+k+1).join('، ')+'. '+value;const click=days[j].getAttribute('onclick');if(click&&td.dataset.noteMembers)td.setAttribute('onclick',click);rows[i].append(td);}));row.remove();
+  tracks.forEach((track,i)=>track.forEach((value,j)=>{if(used[i][j])return;let end=i+1;while(end<names.length&&tracks[end][j]===value&&signatures[end][j]===signatures[i][j])end++;for(let k=i;k<end;k++)used[k][j]=true;const td=mergedDayCell({value,count:1});td.rowSpan=end-i;td.dataset.noteDate=iso(ms(S.start)+j*DAY);td.dataset.noteMembers=memberIndices.slice(i,end).filter(v=>(days[j].dataset.noteMembers||'').split(',').includes(String(v))).join(',');td.className='screen-group-day'+(T[value]?' abs':value===L?' off':'');if(T[value])td.textContent=Array.from({length:end-i},(_,k)=>i+k+1).join('، ')+'. '+value;const click=days[j].getAttribute('onclick');if(click&&td.dataset.noteMembers)td.setAttribute('onclick',click);rows[i].append(td);}));row.remove();
  }
 };
 /* ملاحظات الغياب: النص يبقى في سجل الغياب، والجدول يعرض علامة فقط. */
@@ -1784,9 +1851,20 @@ function openAbsNoteEditor(r,a,onSave,onCancel=closeMenu,title='تعديل مل�
  $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">📝 ${esc(title)}</div><b>${esc(nm(r,S.rows.indexOf(r)))}</b><p>${esc(a.type)} — ${esc(a.from)}${a.to!==a.from?' ← '+esc(a.to):''}</p><label class="f">سبب الغياب / الملاحظات (اختياري)<textarea id="absNoteModalInput" class="abs-note-input" rows="4" placeholder="اكتب سبب الغياب هنا..."></textarea></label><small class="abs-note-hint">لن يظهر نص الملاحظة في جدول المناوبات أو طباعته. يمكن تركها فارغة.</small><button class="btn p opt" id="absNoteModalSave">✓ ${title==='إضافة حالة غياب'?'حفظ الحالة':'حفظ الملاحظة'}</button><button class="btn opt" id="absNoteModalCancel">إلغاء</button>`;
  $('absNoteModalInput').value=absenceNote(a);$('absNoteModalSave').onclick=()=>onSave($('absNoteModalInput').value.trim());$('absNoteModalCancel').onclick=onCancel;$('menu').classList.add('on');
 }
-function editAbsNoteOnly(r,a,onCancel=closeMenu){
- if(!r.abs.includes(a)){alert('السجل لم يعد موجوداً');return;}
- openAbsNoteEditor(r,a,note=>{if(!S.rows.includes(r)||!r.abs.includes(a)){closeMenu();return alert('السجل لم يعد موجوداً');}a.note=note;if(absEditing?.a===a)$('absNote').value=note;closeMenu();render();say('تم حفظ الملاحظة');},onCancel);
+function editAbsNoteOnly(r,a,onCancel=closeMenu,onSaved=null){
+ if(!S.rows.includes(r)||!r.abs.includes(a)){alert('السجل لم يعد موجوداً');return;}
+ openAbsNoteEditor(r,a,note=>{
+  if(!S.rows.includes(r)||!r.abs.includes(a)){closeMenu();return alert('السجل لم يعد موجوداً');}
+  // Preserve the exact absence record, its dates, type, reminder and every other employee.
+  const changed=absenceNote(a)!==note;
+  if(changed){
+   a.note=note;
+   if(absEditing?.a===a)$('absNote').value=note;
+  }
+  closeMenu();
+  if(changed){render();say('تم حفظ الملاحظة');}
+  if(onSaved)onSaved();
+ },onCancel);
 }
 function noteEntries(indices,date,scope=null){
  const out=[];
@@ -1809,18 +1887,38 @@ function noteEntries(indices,date,scope=null){
  }
  return out.sort((x,y)=>x.i-y.i||x.a.from.localeCompare(y.a.from));
 }
-function noteDetailsHTML(entries){return entries.map(({r,a,i})=>`<div class="abs-note-detail"><b>${esc(nm(r,i))}</b><small>${esc(a.type)} | ${esc(a.from)}${a.to!==a.from?' ← '+esc(a.to):''}</small><div class="abs-note-text">${esc(absenceNote(a))}</div></div>`).join('');}
+function noteDetailsHTML(entries,editable=false){
+ return entries.map(({r,a,i},index)=>{
+  const note=absenceNote(a),info=`<b>${esc(nm(r,i))}</b><small>${esc(a.type)} | ${esc(a.from)}${a.to!==a.from?' ← '+esc(a.to):''}</small>`;
+  const head=editable?`<div class="table-note-head"><div>${info}</div><button type="button" class="btn s table-note-edit" data-note-edit="${index}">✏️ ${note?'تعديل الملاحظة':'إضافة ملاحظة'}</button></div>`:info;
+  return `<div class="abs-note-detail${editable?' table-note-detail':''}">${head}<div class="abs-note-text${!note?' table-note-empty':''}">${esc(note||'لا توجد ملاحظة')}</div></div>`;
+ }).join('');
+}
 const absNoteTooltip=document.createElement('div');absNoteTooltip.id='absNoteTooltip';absNoteTooltip.className='noprint';absNoteTooltip.setAttribute('role','tooltip');absNoteTooltip.hidden=true;document.body.append(absNoteTooltip);
 let absNoteHoverTarget=null;
 function hideAbsNoteTooltip(){absNoteHoverTarget=null;absNoteTooltip.hidden=true;absNoteTooltip.replaceChildren();}
 function showAbsNoteTooltip(entries,event){if(!entries.length||$('menu').classList.contains('on'))return;absNoteHoverTarget=event.currentTarget;absNoteTooltip.innerHTML='<b>📝 ملاحظات الغياب</b>'+noteDetailsHTML(entries);absNoteTooltip.hidden=false;moveAbsNoteTooltip(event);}
 function moveAbsNoteTooltip(e){if(absNoteTooltip.hidden)return;const w=absNoteTooltip.offsetWidth,h=absNoteTooltip.offsetHeight;absNoteTooltip.style.left=Math.max(6,Math.min(e.clientX+14,innerWidth-w-8))+'px';absNoteTooltip.style.top=Math.max(6,Math.min(e.clientY+14,innerHeight-h-8))+'px';}
-function showAbsNoteDetails(entries){hideAbsNoteTooltip();if(!entries.length)return;$('mbox').className='wide';$('mbox').innerHTML='<div class="t">📝 ملاحظات الغياب</div>'+noteDetailsHTML(entries)+'<button class="btn opt" onclick="closeMenu()">إغلاق</button>';$('menu').classList.add('on');}
+function showAbsNoteDetails(entries){
+ hideAbsNoteTooltip();
+ // Only live records from the selected employee/day are editable; never use a matched name.
+ const live=entries.filter(({r,a})=>S.rows.includes(r)&&r.abs.includes(a)).map(({r,a})=>({r,a,i:S.rows.indexOf(r)}));
+ if(!live.length){closeMenu();return;}
+ const box=$('mbox');
+ box.className='wide';
+ box.innerHTML='<div class="t">📝 ملاحظات الغياب</div>'+noteDetailsHTML(live,true)+'<button class="btn opt" onclick="closeMenu()">إغلاق</button>';
+ const back=()=>showAbsNoteDetails(live);
+ box.querySelectorAll('[data-note-edit]').forEach(b=>{
+  const {r,a}=live[Number(b.dataset.noteEdit)];
+  b.onclick=()=>editAbsNoteOnly(r,a,back,back);
+ });
+ $('menu').classList.add('on');
+}
 let absNoteIgnoreReleaseClick=false;
 document.addEventListener('pointerdown',()=>{absNoteIgnoreReleaseClick=false;},true);
 document.addEventListener('click',e=>{if(absNoteIgnoreReleaseClick){absNoteIgnoreReleaseClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
 function decorateAbsNote(target,entries){if(!entries.length)return;
- const b=document.createElement('button');b.type='button';b.className='absence-note-icon noprint';b.setAttribute('aria-label','عرض ملاحظات الغياب');b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3zM10 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>';b.onclick=e=>{e.stopPropagation();showAbsNoteDetails(entries);};target.append(b);
+ const b=document.createElement('button');b.type='button';b.className='absence-note-icon noprint';b.setAttribute('aria-label','عرض وتعديل ملاحظات الغياب');b.title='عرض وتعديل ملاحظات الغياب';b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3zM10 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>';b.onclick=e=>{e.stopPropagation();showAbsNoteDetails(entries);};target.append(b);
  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showAbsNoteTooltip(entries,e);});target.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(absNoteTooltip.hidden)showAbsNoteTooltip(entries,e);else moveAbsNoteTooltip(e);}});target.addEventListener('pointerleave',hideAbsNoteTooltip);
  // Touch hold: cancel on scrolling/movement, and keep normal cell tap for shift changes.
  let timer=null,x=0,y=0,held=false;const clear=()=>{clearTimeout(timer);timer=null;};
@@ -1881,7 +1979,7 @@ function printMergedSchedule(restore){const section=buildMergedScheduleSection()
 
 const originalBuildReportForExport=buildReport;
 buildReport=function(kind,wr=true){
- if(kind!=='schedule')return originalBuildReportForExport(kind,wr);if(scheduleMode==='single'){const root=originalBuildReportForExport(kind,wr);root.querySelectorAll('.absence-note-icon,.swap-day-mark').forEach(b=>b.remove());root.querySelectorAll('.swap-marked,.swap-picked').forEach(b=>b.classList.remove('swap-marked','swap-picked'));return root;}
+ if(kind!=='schedule')return originalBuildReportForExport(kind,wr);if(scheduleMode==='single'){const root=originalBuildReportForExport(kind,wr);root.querySelectorAll('.absence-note-icon,.swap-day-mark').forEach(b=>b.remove());root.querySelectorAll('.swap-marked,.swap-picked').forEach(b=>{b.classList.remove('swap-marked','swap-picked',...Array.from(b.classList).filter(c=>/^swap-color-\d+$/.test(c)));delete b.dataset.swapRef;});return root;}
  const previousRaw=rawGroupRender;
  try{
   rawGroupRender=true;renderTable();
