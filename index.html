@@ -316,6 +316,21 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
 .group-order-controls .btn{min-width:38px;min-height:34px}
 #ord .mini .btn:disabled{opacity:.34;cursor:not-allowed}
 @media(max-width:600px){.group-order-controls .btn{min-width:38px;min-height:38px}}
+/* Quick row ordering in the sticky employee-name column (screen only). */
+@media screen{
+ #cap #t tbody th.table-order-cell{padding-inline-end:65px!important;height:32px}
+ #t .table-order-controls{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:3px;direction:rtl;line-height:1;z-index:1}
+ #t .table-order-arrow{display:inline-grid;place-items:center;min-width:27px;min-height:26px;padding:0;border:1px solid #93a5c0;border-radius:6px;background:#f0f5fc;color:#24518c;cursor:pointer;font:700 13px/1 Arial,sans-serif;touch-action:manipulation}
+ #t .table-order-arrow::before{content:attr(data-order-symbol)}
+ #t .table-order-arrow:not(:disabled):hover{background:#dbeafe;border-color:#24518c}
+ #t .table-order-arrow:focus-visible{outline:2px solid #24518c;outline-offset:1px}
+ #t .table-order-arrow:disabled{opacity:.38;cursor:default}
+ @media(max-width:600px){
+  #cap #t tbody th.table-order-cell{padding-inline-end:66px!important;height:35px}
+  #t .table-order-arrow{min-width:28px;min-height:29px}
+ }
+}
+@media print{.table-order-controls{display:none!important}}
 #annualBox[hidden],#absFromField[hidden],#absToField[hidden]{display:none!important}
 #annualBox{min-width:0;margin:0;background:var(--inp);padding:12px}
 #annualBox .annual-heading{display:block;font-size:15px;color:var(--fg)}
@@ -1245,7 +1260,7 @@ function decorateSwapCells(){
 /* الأشهر والأرشيف */
 function monthLabel(a,b){const d=new Date(ms(a));return(a.slice(0,7)===b.slice(0,7))?MN[d.getUTCMonth()]+' '+d.getUTCFullYear():a+' ← '+b}
 function archiveCurrent(auto){
-  const a={id:uid(),start:S.start,end:S.end,label:monthLabel(S.start,S.end),saved:iso(Date.now()),rows:JSON.parse(JSON.stringify(S.rows)),swapLog:JSON.parse(JSON.stringify(swapLogRecords())),scheduleOrder:Array.isArray(S.scheduleOrder)?S.scheduleOrder.slice():null};
+  const a={id:uid(),start:S.start,end:S.end,label:monthLabel(S.start,S.end),saved:iso(Date.now()),rows:JSON.parse(JSON.stringify(S.rows)),swapLog:JSON.parse(JSON.stringify(swapLogRecords())),scheduleOrder:Array.isArray(S.scheduleOrder)?S.scheduleOrder.slice():null,singleScheduleOrder:Array.isArray(S.singleScheduleOrder)?S.singleScheduleOrder.slice():null};
   S.archive=S.archive.filter(x=>!(x.start===a.start&&x.end===a.end));S.archive.unshift(a);
   if(!auto){say('تم حفظ '+a.label+' في الأرشيف');save();}renderArchive();
 }
@@ -1254,7 +1269,7 @@ function renderArchive(){
 }
 function openArchive(id){const a=S.archive.find(x=>x.id===id);if(!a)return;
   if(!confirm('سيتم استبدال الجدول الحالي بنسخة '+a.label+'. متابعة؟'))return;
-  const standalone=S.rows.filter(r=>r.absenceOnly);S.rows=JSON.parse(JSON.stringify(a.rows));if(Array.isArray(a.scheduleOrder))S.scheduleOrder=a.scheduleOrder.slice();else delete S.scheduleOrder;S.swapLog=JSON.parse(JSON.stringify(Array.isArray(a.swapLog)?a.swapLog:[]));for(const r of standalone){const match=S.rows.find(x=>x.pid===r.pid);if(!match){const copy={...r};delete copy.swapTemp;delete copy.swapIdentity;S.rows.push(copy);}else if(match.absenceOnly){match.abs=r.abs;match.ov=r.ov;}}S.start=a.start;S.end=a.end;swap.on=false;swap.first=null;norm();say('تم فتح '+a.label);render()}
+  const standalone=S.rows.filter(r=>r.absenceOnly);S.rows=JSON.parse(JSON.stringify(a.rows));if(Array.isArray(a.scheduleOrder))S.scheduleOrder=a.scheduleOrder.slice();else delete S.scheduleOrder;if(Array.isArray(a.singleScheduleOrder))S.singleScheduleOrder=a.singleScheduleOrder.slice();else delete S.singleScheduleOrder;S.swapLog=JSON.parse(JSON.stringify(Array.isArray(a.swapLog)?a.swapLog:[]));for(const r of standalone){const match=S.rows.find(x=>x.pid===r.pid);if(!match){const copy={...r};delete copy.swapTemp;delete copy.swapIdentity;S.rows.push(copy);}else if(match.absenceOnly){match.abs=r.abs;match.ov=r.ov;}}S.start=a.start;S.end=a.end;swap.on=false;swap.first=null;norm();say('تم فتح '+a.label);render()}
 function delArchive(id){if(confirm('حذف هذه النسخة من الأرشيف؟')){S.archive=S.archive.filter(x=>x.id!==id);save();renderArchive()}}
 function moveMonth(d){
   const s=ms(S.start),e=ms(S.end),full=new Date(s).getUTCDate()===1&&new Date(e+DAY).getUTCDate()===1;
@@ -1328,10 +1343,17 @@ function rowOrderKey(r){
  return 'p:'+r.scheduleOrderId;
 }
 function groupOrderKey(id){return 'g:'+id;}
+function scheduleOrderEligible(r){return !r.absenceOnly||Object.keys(r.swapTemp||{}).length>0;}
 function scheduleOrderKeys(){
- const keys=[...new Set(groupPeriods().map(p=>groupOrderKey(p.groupId))),...S.rows.filter(r=>!r.absenceOnly&&!r.groupId).map(rowOrderKey)];
+ // Stable IDs for all scheduled employees, including group members and temporary duty.
+ const eligible=S.rows.filter(scheduleOrderEligible);
+ eligible.forEach(rowOrderKey);
+ const keys=[...new Set(groupPeriods().map(p=>groupOrderKey(p.groupId))),...eligible.filter(r=>!r.groupId||cyclePeriods(r).some(p=>!p.groupId)||Object.keys(r.swapTemp||{}).length>0).map(rowOrderKey)];
+ return normalizeOrderKeys(keys,S.scheduleOrder);
+}
+function normalizeOrderKeys(keys,stored){
  const allowed=new Set(keys),out=[];
- for(const key of Array.isArray(S.scheduleOrder)?S.scheduleOrder:[])if(allowed.has(key)&&!out.includes(key))out.push(key);
+ for(const key of Array.isArray(stored)?stored:[])if(allowed.has(key)&&!out.includes(key))out.push(key);
  for(const key of keys)if(!out.includes(key))out.push(key);
  return out;
 }
@@ -1345,15 +1367,45 @@ function orderedScheduleEmployees(rows,from=S.start,to=S.end){
  if(!Array.isArray(S.scheduleOrder))return rows;
  const ranks=scheduleOrderRanks();return rows.slice().sort((a,b)=>orderRankForRow(a,ranks,from,to)-orderRankForRow(b,ranks,from,to));
 }
-function moveScheduleBlock(key,d){
- const keys=scheduleOrderKeys(),from=keys.indexOf(key),to=from+d;
- if(from<0||![-1,1].includes(d)||to<0||to>=keys.length)return false;
- [keys[from],keys[to]]=[keys[to],keys[from]];S.scheduleOrder=keys;
+// Full individual view may have its own order, without breaking the order of groups.
+function singleScheduleOrderKeys(){
+ const base=orderedScheduleEmployees(S.rows.filter(scheduleOrderEligible));
+ return normalizeOrderKeys(base.map(rowOrderKey),S.singleScheduleOrder);
+}
+function orderedSingleScheduleEmployees(rows){
+ if(!Array.isArray(S.singleScheduleOrder))return orderedScheduleEmployees(rows);
+ const ranks=new Map(singleScheduleOrderKeys().map((key,i)=>[key,i]));
+ return rows.slice().sort((a,b)=>(ranks.get(rowOrderKey(a))??Infinity)-(ranks.get(rowOrderKey(b))??Infinity));
+}
+function moveOrderNeighbor(keys,key,d,visibleKeys=null){
+ // Exchange with the immediate visible neighbor, leaving hidden periods in their slots.
+ if(![-1,1].includes(d))return false;
+ const visible=Array.isArray(visibleKeys)?visibleKeys:keys,at=visible.indexOf(key),other=visible[at+d];
+ const from=keys.indexOf(key),to=keys.indexOf(other);
+ if(at<0||from<0||to<0||from===to)return false;
+ [keys[from],keys[to]]=[keys[to],keys[from]];return true;
+}
+function moveScheduleBlock(key,d,visibleKeys=null){
+ const keys=scheduleOrderKeys();
+ if(!moveOrderNeighbor(keys,key,d,visibleKeys))return false;
+ S.scheduleOrder=keys;
  render();say('تم حفظ ترتيب المناوبات');return true;
+}
+function moveSingleScheduleRow(key,d,visibleKeys){
+ const keys=singleScheduleOrderKeys();
+ if(!moveOrderNeighbor(keys,key,d,visibleKeys))return false;
+ S.singleScheduleOrder=keys;
+ render();say('تم حفظ ترتيب العرض الفردي');return true;
 }
 function mv(i,d){const r=S.rows[i];if(r&&!r.absenceOnly&&!r.groupId)moveScheduleBlock(rowOrderKey(r),d);}
 function orderScheduleTable(body,mode){
  const ranks=scheduleOrderRanks();
+ if(mode==='single'&&Array.isArray(S.singleScheduleOrder)){
+  const singleRanks=new Map(singleScheduleOrderKeys().map((key,i)=>[key,i]));
+  const rank=tr=>{const r=S.rows[Number(tr.dataset.noteRow)];return r?singleRanks.get(rowOrderKey(r))??Infinity:Infinity;};
+  for(const tr of [...body.rows].sort((a,b)=>rank(a)-rank(b)))body.append(tr);
+  return;
+ }
  if(mode==='single'&&!Array.isArray(S.scheduleOrder))return;
  const rank=tr=>{
   if(tr.dataset.noteGroupId)return ranks.get(groupOrderKey(tr.dataset.noteGroupId))??Infinity;
@@ -1564,7 +1616,7 @@ exportExcel=async function(){
  return ws;
  };
  const dates=[];for(let m=ms(S.start);m<=ms(S.end);m+=DAY)dates.push(iso(m));
- const schedule=add('المناوبات',[[monthLabel(S.start,S.end),...dates.map(k=>DN[new Date(ms(k)).getUTCDay()])],['الاسم',...dates.map(k=>fmt(k))],...orderedScheduleEmployees(S.rows.filter(r=>scheduleRowVisible(r))).map((r,i)=>[nm(r,i).replace(/\s*\/\s*/g,'\n')+(scheduleTemporaryOnly(r)?' (تكليف مؤقت)':''),...dates.map(k=>scheduleDayValue(r,k))])],[30,...dates.map(()=>11)],2,true);
+ const schedule=add('المناوبات',[[monthLabel(S.start,S.end),...dates.map(k=>DN[new Date(ms(k)).getUTCDay()])],['الاسم',...dates.map(k=>fmt(k))],...orderedSingleScheduleEmployees(S.rows.filter(r=>scheduleRowVisible(r))).map((r,i)=>[nm(r,i).replace(/\s*\/\s*/g,'\n')+(scheduleTemporaryOnly(r)?' (تكليف مؤقت)':''),...dates.map(k=>scheduleDayValue(r,k))])],[30,...dates.map(()=>11)],2,true);
  add('الموظفون',[dirHeaders,...dirRows()],[6,22,15,30,18,30]);
  add('الإحصائية',Array.from($('stTbl').rows,(r,i)=>Array.from(r.cells,(c,j)=>i&&j&&/^\d+$/.test(c.textContent.trim())?Number(c.textContent):c.textContent)),[30,...Array(10).fill(14)]);
  add('الأرشيف',[['الفترة','البداية','النهاية','الحفظ'],...S.archive.map(a=>[a.label,a.start,a.end,a.saved])],[25,15,15,15]);
@@ -1837,7 +1889,7 @@ renderTable=function(){
   const days=[...row.cells].slice(1), body=row.parentNode, memberIndices=(row.dataset.noteGroup||'').split(',').map(Number);
   const tracks=names.map((_,i)=>days.map(c=>{const a=c.querySelectorAll('.group-status');return a.length?(a[i]?.textContent||'').replace(/^\d+\.\s*/,''):c.textContent.trim();}));
   const rows=names.map((name,i)=>{const tr=document.createElement('tr');tr.className='screen-group-member';tr.dataset.noteRow=memberIndices[i];tr.dataset.noteScope='group';tr.dataset.noteGroupId=row.dataset.noteGroupId;const th=document.createElement('th');th.className='name screen-group-name'+(i===0?' screen-group-first':'')+(i===names.length-1?' screen-group-last':'');th.textContent=name;tr.append(th);body.insertBefore(tr,row);return tr;});
-  if(heading){const tr=document.createElement('tr');tr.className='screen-group-title';const th=document.createElement('th');th.className='name';th.textContent=heading;tr.append(th);const rest=document.createElement('td');rest.colSpan=days.length;tr.append(rest);body.insertBefore(tr,rows[0]);}
+  if(heading){const tr=document.createElement('tr');tr.className='screen-group-title';tr.dataset.noteGroupId=row.dataset.noteGroupId;const th=document.createElement('th');th.className='name';th.textContent=heading;tr.append(th);const rest=document.createElement('td');rest.colSpan=days.length;tr.append(rest);body.insertBefore(tr,rows[0]);}
   // Do not color non-participating group members just because their shift text is identical.
   const signatures=memberIndices.map(member=>days.map((day,j)=>swapGroupSignature(visibleSwaps,member,iso(ms(S.start)+j*DAY),(day.dataset.noteMembers||'').split(',').includes(String(member)))));
   const used=tracks.map(()=>Array(days.length).fill(false));
@@ -1922,11 +1974,58 @@ function decorateAbsNote(target,entries){if(!entries.length)return;
  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showAbsNoteTooltip(entries,e);});target.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(absNoteTooltip.hidden)showAbsNoteTooltip(entries,e);else moveAbsNoteTooltip(e);}});target.addEventListener('pointerleave',hideAbsNoteTooltip);
  // Touch hold: cancel on scrolling/movement, and keep normal cell tap for shift changes.
  let timer=null,x=0,y=0,held=false;const clear=()=>{clearTimeout(timer);timer=null;};
- target.addEventListener('pointerdown',e=>{held=false;if(e.pointerType!=='touch'||e.target.closest('.absence-note-icon'))return;x=e.clientX;y=e.clientY;clear();timer=setTimeout(()=>{timer=null;held=true;absNoteIgnoreReleaseClick=true;showAbsNoteDetails(entries);},550);});
+ target.addEventListener('pointerdown',e=>{held=false;if(e.pointerType!=='touch'||e.target.closest('.absence-note-icon,.table-order-controls'))return;x=e.clientX;y=e.clientY;clear();timer=setTimeout(()=>{timer=null;held=true;absNoteIgnoreReleaseClick=true;showAbsNoteDetails(entries);},550);});
  target.addEventListener('pointermove',e=>{if(timer!==null&&Math.hypot(e.clientX-x,e.clientY-y)>10)clear();});
  for(const event of ['pointerup','pointercancel','pointerleave'])target.addEventListener(event,clear);
  target.addEventListener('contextmenu',e=>{if(held||timer!==null)e.preventDefault();});
  target.addEventListener('click',e=>{hideAbsNoteTooltip();if(held){held=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+}
+/* Build a list of displayed blocks after groups have been expanded into member rows.
+   A named group's heading hosts the buttons; an unnamed group uses its first member.
+   No buttons are added to raw/print renders. */
+function tableOrderBlocks(body,mode){
+ const out=[],seen=new Set();
+ for(const row of body.rows){
+  const nameCell=row.cells[0];if(!nameCell)continue;
+  const group=mode!=='single'&&row.dataset.noteGroupId;
+  const r=row.dataset.noteRow!==undefined?S.rows[Number(row.dataset.noteRow)]:null;
+  if(!group&&!r)continue;
+  const key=group?groupOrderKey(group):rowOrderKey(r);
+  if(seen.has(key))continue;seen.add(key);
+  out.push({key,group:!!group,cell:nameCell});
+ }
+ return out;
+}
+function decorateTableOrderControls(){
+ if(rawGroupRender)return;
+ const table=$('t'),body=table.tBodies[0];if(!body)return;
+ const mode=scheduleMode,blocks=tableOrderBlocks(body,mode),keys=blocks.map(x=>x.key);
+ const move=mode==='single'?moveSingleScheduleRow:moveScheduleBlock;
+ for(const [index,block] of blocks.entries()){
+  const {key,group,cell}=block;
+  const controls=document.createElement('span');controls.className='table-order-controls noprint';controls.setAttribute('role','group');controls.setAttribute('aria-label',group?'ترتيب المجموعة':'ترتيب الموظف');
+  cell.classList.add('table-order-cell');
+  for(const [d,symbol,direction] of [[-1,'▲','لأعلى'],[1,'▼','لأسفل']]){
+   const b=document.createElement('button');
+   b.type='button';b.className='table-order-arrow';b.dataset.orderSymbol=symbol;b.dataset.orderKey=key;b.dataset.orderDirection=String(d);
+   b.title='نقل '+(group?'المجموعة بالكامل ':'الموظف ')+direction;
+   b.setAttribute('aria-label',b.title);
+   b.disabled=index+d<0||index+d>=blocks.length;
+   b.onclick=e=>{
+    e.preventDefault();e.stopPropagation();if(b.disabled)return;
+    hideAbsNoteTooltip();
+    const keyboardFocus=document.activeElement===b,wrap=table.closest('.wrap'),left=wrap?.scrollLeft,top=wrap?.scrollTop;
+    if(!move(key,d,keys))return;
+    if(wrap){wrap.scrollLeft=left;wrap.scrollTop=top;}
+    if(keyboardFocus){
+     const matches=[...$('t').querySelectorAll('.table-order-arrow')].filter(x=>x.dataset.orderKey===key&&!x.disabled);
+     (matches.find(x=>x.dataset.orderDirection===String(d))||matches[0])?.focus({preventScroll:true});
+    }
+   };
+   controls.append(b);
+  }
+  cell.append(controls);
+ }
 }
 const notesPriorRenderTable=renderTable;
 renderTable=function(){
@@ -1947,6 +2046,7 @@ renderTable=function(){
   }
  }
  decorateSwapCells();
+ decorateTableOrderControls();
 };
 window.addEventListener('scroll',()=>{if(absNoteHoverTarget&&!absNoteHoverTarget.matches(':hover'))hideAbsNoteTooltip();},true);window.addEventListener('resize',hideAbsNoteTooltip);window.addEventListener('beforeprint',hideAbsNoteTooltip);
 
@@ -1979,7 +2079,7 @@ function printMergedSchedule(restore){const section=buildMergedScheduleSection()
 
 const originalBuildReportForExport=buildReport;
 buildReport=function(kind,wr=true){
- if(kind!=='schedule')return originalBuildReportForExport(kind,wr);if(scheduleMode==='single'){const root=originalBuildReportForExport(kind,wr);root.querySelectorAll('.absence-note-icon,.swap-day-mark').forEach(b=>b.remove());root.querySelectorAll('.swap-marked,.swap-picked').forEach(b=>{b.classList.remove('swap-marked','swap-picked',...Array.from(b.classList).filter(c=>/^swap-color-\d+$/.test(c)));delete b.dataset.swapRef;});return root;}
+ if(kind!=='schedule')return originalBuildReportForExport(kind,wr);if(scheduleMode==='single'){const root=originalBuildReportForExport(kind,wr);root.querySelectorAll('.absence-note-icon,.swap-day-mark,.table-order-controls').forEach(b=>b.remove());root.querySelectorAll('.table-order-cell').forEach(c=>c.classList.remove('table-order-cell'));root.querySelectorAll('.swap-marked,.swap-picked').forEach(b=>{b.classList.remove('swap-marked','swap-picked',...Array.from(b.classList).filter(c=>/^swap-color-\d+$/.test(c)));delete b.dataset.swapRef;});return root;}
  const previousRaw=rawGroupRender;
  try{
   rawGroupRender=true;renderTable();
@@ -2032,7 +2132,7 @@ const previousRender=render;render=function(){const result=previousRender.apply(
    if(!equal(a.rows.map(r=>[r.groupId,r.groupName]),b.rows.map(r=>[r.groupId,r.groupName])))return 'تعديل مجموعات المناوبات';
    return 'تعديل الأشخاص أو الدورات';
   }
-  if(!equal(a.scheduleOrder,b.scheduleOrder))return 'تغيير ترتيب المجموعات والأفراد';if(!equal(a.min,b.min))return 'تعديل الحد الأدنى للمناوبات';return 'تعديل بيانات النظام';
+  if(!equal(a.scheduleOrder,b.scheduleOrder)||!equal(a.singleScheduleOrder,b.singleScheduleOrder))return 'تغيير ترتيب المجموعات والأفراد';if(!equal(a.min,b.min))return 'تعديل الحد الأدنى للمناوبات';return 'تعديل بيانات النظام';
  };
  function update(){ $('histUndo').disabled=!past.length;$('histRedo').disabled=!future.length;$('histUndoCount').textContent=past.length;$('histRedoCount').textContent=future.length;$('histUndo').title=past.length?'تراجع: '+past.at(-1).label:'لا توجد عمليات للتراجع';$('histRedo').title=future.length?'إعادة: '+future.at(-1).label:'لا توجد عمليات للإعادة'; }
  onStateSaved=()=>{
