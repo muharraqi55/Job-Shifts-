@@ -570,17 +570,76 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
  #quickNavBtn svg,#quickTopBtn svg{width:19px;height:19px}#quickNavPanel{left:50px;bottom:56px;width:min(240px,calc(100vw - 62px))}#remPopup{left:7px;bottom:56px}
 }
 </style>
+<style id="todayAnnualAndPrint">#annualSystemBox[hidden]{display:none!important}
+#annualSystemBox{min-width:0;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:3px 0 0}
+#annualSystemBox legend{font-weight:bold;color:var(--fg);padding:0 5px;font-size:13px}
+.annual-system-options{display:flex;gap:8px;flex-wrap:wrap}
+.annual-system-options label{display:flex;flex:1;align-items:center;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--inp);font-size:14px;cursor:pointer;min-width:115px}
+.annual-system-options label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.annual-system-options input{width:17px;height:17px;accent-color:var(--acc);margin:0}
+#annualSystemHint{display:block}
+@media screen{
+ .today-toolbar{display:flex;justify-content:center;padding:8px 4px 1px}
+ #todayJump{min-width:120px;font-weight:bold}
+ #cap #t thead .schedule-today:not(.warn){background:#09735b!important;color:#fff!important;border-color:#075c49!important}
+ #cap #t thead .schedule-today.warn{outline:2px solid #09735b;outline-offset:-2px}
+ #cap #t td.schedule-today{box-shadow:inset 1px 0 #139879,inset -1px 0 #139879}
+ body.stable-print-preview{overflow:hidden!important}
+ body.stable-print-preview #reportPrint{display:block!important;position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:10001;background:#dee5ef;color:#111;padding:0 10px 20px;direction:rtl}
+ body.stable-print-preview #app{visibility:hidden!important}
+ .stable-print-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;margin:0 -10px 12px;background:var(--card);color:var(--fg);padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));box-shadow:0 2px 12px #0003}
+ .stable-print-actions{display:flex;flex-wrap:wrap;gap:6px}
+ .stable-print-toolbar small:not(:empty){flex-basis:100%;color:var(--mut)}
+ .stable-print-document{width:100%;max-width:1100px;margin:auto;background:white;color:#111;box-shadow:0 3px 18px #1232}
+ .stable-print-document.portrait{max-width:760px}
+ .stable-print-document .report-page{padding:12px 8px}
+ .print-ready-layout .merged-print-table th,.print-ready-layout .merged-print-table td{font-size:clamp(7px,1vw,11px)!important;padding:4px 2px!important;line-height:1.25;white-space:normal!important;overflow-wrap:anywhere!important}
+ .print-ready-layout .merged-print-table th.name{width:auto!important;min-width:0!important;white-space:normal!important}
+ .print-ready-layout .merged-print-table .temporary-duty-label{white-space:normal!important}
+ .print-ready-layout .merged-print-table tr.d th{background:#b8c4e6;color:#181818}
+ .print-ready-layout .merged-print-table th.wk{background:#c4c4c4;color:#181818}
+ .print-ready-layout .merged-print-table tr.merged-member-row th,.print-ready-layout .merged-print-table tr.merged-member-row td{vertical-align:middle}
+ .pdf-snapshot .merged-print-table th,.pdf-snapshot .merged-print-table td{font-size:11px!important}
+ .pdf-progress-cover{position:fixed;inset:0;z-index:100000;background:#000d;color:#fff;display:grid;place-items:center}
+ .filtered-cases-report{overflow:auto}
+ .filtered-cases-report table{min-width:650px}
+ @media(max-width:600px){.stable-print-toolbar{align-items:flex-start}.stable-print-toolbar b{flex-basis:100%}.stable-print-actions .btn{font-size:12px;padding:8px;min-height:37px}}
+}
+.report-filter-label{text-align:center;font-size:12px;color:#333}
+.filtered-cases-table th:nth-child(1){width:4%}
+.filtered-cases-table th:nth-child(2){width:15%}
+.filtered-cases-table th:nth-child(6){width:9%}
+.filtered-cases-table th:last-child{width:22%}
+.filtered-cases-table td:last-child{white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-align:right}
+@media print{
+ .today-toolbar,.stable-print-toolbar{display:none!important}
+ body.stable-print-preview{overflow:visible!important}
+ body.stable-print-preview #app{display:none!important}
+ body.stable-print-preview #reportPrint{position:static!important;inset:auto!important;display:block!important;overflow:visible!important;width:100%!important;height:auto!important;max-width:none!important;padding:0!important;margin:0!important}
+ .stable-print-document,.stable-print-document .report-page,.print-ready-layout .merged-print-block{width:100%!important;max-width:none!important;margin-inline:0!important;box-shadow:none!important;overflow:visible!important}
+ .stable-print-document .merged-print-table{width:100%!important;table-layout:fixed!important}
+ .stable-print-document .merged-print-table th,.stable-print-document .merged-print-table td,.stable-print-document .temporary-duty-label{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;min-width:0!important;position:static!important}
+ #reportPrint .stable-print-document .merged-print-table th.name{width:auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #reportPrint .stable-print-document .merged-print-table thead th:not(.name),#reportPrint .stable-print-document .merged-print-table td.merged-day{white-space:normal!important;overflow-wrap:anywhere!important}
+ .stable-print-document .merged-print-block{break-inside:avoid;page-break-inside:avoid}
+ .stable-print-document .report-page h2{font-size:14px!important}
+ .stable-print-document .filtered-cases-table{width:100%!important;min-width:0!important}
+ .stable-print-document .filtered-cases-table thead{display:table-header-group}
+ .stable-print-document .filtered-cases-table tr{break-inside:avoid;page-break-inside:avoid}
+ #reportPrint .stable-print-document .filtered-cases-report{overflow:visible!important}
+}
+</style>
 </head>
 <body>
 <div id="app"><div id="inner">
 
 <div class="card noprint">
-  <div class="top"><div class="logo">📅</div><div><h1>نظام إدارة المناوبات</h1><small>إدارة دورات الموظفين والغياب</small></div></div>
+  <div class="top"><div class="logo">📅</div><div><h1>نظام إدارة المناوبات</h1><small>إدارة دورات الموظفين والإجازات</small></div></div>
   <div class="tools" id="tools"></div>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" onclick="exportExcel()">📗 تصدير XLSX</button><button class="btn" style="color:#d81b4a" onclick="resetAsk()">🗑 حذف جميع البيانات</button></div><div id="st" role="status"></div>
 </div>
 
-<div class="premium-kpis noprint"><div class="premium-kpi"><span>إجمالي الموظفين</span><b id="pkPeople">—</b></div><div class="premium-kpi"><span>المكلفون بدورات</span><b id="pkRows">—</b></div><div class="premium-kpi"><span>حالات الغياب اليوم</span><b id="pkAbs">—</b></div><div class="premium-kpi"><span>الأشهر المؤرشفة</span><b id="pkArchive">—</b></div></div>
+<div class="premium-kpis noprint"><div class="premium-kpi"><span>إجمالي الموظفين</span><b id="pkPeople">—</b></div><div class="premium-kpi"><span>المكلفون بدورات</span><b id="pkRows">—</b></div><div class="premium-kpi"><span>الإجازات اليوم</span><b id="pkAbs">—</b></div><div class="premium-kpi"><span>الأشهر المؤرشفة</span><b id="pkArchive">—</b></div></div>
 <div class="card noprint">
   <div class="dates">
     <label class="f">تاريخ بداية الجدول<input type="date" id="start"></label>
@@ -595,7 +654,8 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   <div id="historyToolbar" class="noprint history-toolbar" aria-label="التراجع وإعادة العمليات"><button type="button" class="btn" id="histUndo" disabled title="تراجع (Ctrl/⌘ + Z)">↶ تراجع <span id="histUndoCount">0</span></button><button type="button" class="btn" id="histRedo" disabled title="إعادة (Ctrl/⌘ + Shift + Z)">↷ إعادة <span id="histRedoCount">0</span></button><button type="button" class="btn" id="histOpen">◷ سجل العمليات</button><small id="histHint" aria-live="polite">آخر 100 عملية خلال الجلسة الحالية</small></div>
   <div class="swap-tools noprint"><button type="button" class="btn p" onclick="toggleSwap()" id="swapTableBtn">↔ تبديل المناوبات</button><button type="button" class="btn" onclick="swapLogAsk()">📋 سجل التبديلات <span id="swapLogCount">0</span></button><small class="hint" id="swapTableHint">اللون والرقم نفسهما يربطان طرفي التبديل. اضغط العلامة للتفاصيل.</small></div>
   <div class="ref" id="ref" hidden style="display:none!important"></div>
-  <div id="scheduleNoteHint" class="hint noprint" hidden>عند عرض عدة أشهر، تظهر علامة الملاحظة في يوم الغياب فقط. الخانات الفارغة خارج فترة الدورة أو المجموعة لا تُحتسب إجازة.</div><div class="mobile-scroll-hint noprint" style="display:none">↔ اسحب الجدول أفقياً لعرض بقية الأيام</div><div class="wrap"><table id="t"></table><div class="empty" id="em">لا يوجد أشخاص بعد. افتح "الأشخاص والدورات" بالأسفل واضغط "+ إضافة شخص".</div></div>
+  <div id="scheduleNoteHint" class="hint noprint" hidden>عند عرض عدة أشهر، تظهر علامة الملاحظة في يومها فقط. الخانات الفارغة خارج فترة الدورة أو المجموعة لا تُحتسب إجازة.</div><div class="mobile-scroll-hint noprint" style="display:none">↔ اسحب الجدول أفقياً لعرض بقية الأيام</div><div class="wrap"><table id="t"></table><div class="empty" id="em">لا يوجد أشخاص بعد. افتح "الأشخاص والدورات" بالأسفل واضغط "+ إضافة شخص".</div></div>
+  <div class="today-toolbar noprint"><button type="button" class="btn p" id="todayJump" onclick="jumpToToday(true)">📅 اليوم</button></div>
   <div class="foot">تم إنشاء الموقع بواسطة <bdi dir="ltr">muharraqi</bdi> — جميع الحقوق محفوظة © <bdi dir="ltr">muharraqi</bdi></div>
 </div>
 
@@ -629,14 +689,15 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
 </div>
 
 <div class="card noprint">
-  <details><summary>🩺 غياب لعدة أيام (مرضية / وفاة / تعويضية / دورة تدريبية / سنوية)</summary>
+  <details><summary>🩺 إجازات لعدة أيام (مرضية / وفاة / تعويضية / دورة تدريبية / سنوية)</summary>
     <div class="fg">
       <label class="f">الشخص<select id="ap"></select></label>
-      <label class="f">نوع الغياب<select id="at"></select></label>
+      <label class="f">نوع الإجازة<select id="at"></select></label>
       <label class="f" id="absFromField">من تاريخ<input type="date" id="af"></label>
       <label class="f" id="absToField">إلى تاريخ<input type="date" id="at2"></label>
+      <fieldset id="annualSystemBox" class="full" hidden><legend>نوع نظام الدورة</legend><div class="annual-system-options"><label><input type="radio" name="annualWorkSystem" value="fixed"> نهار ثابت</label><label><input type="radio" name="annualWorkSystem" value="shifts"> شفتات</label></div><small class="hint" id="annualSystemHint">اختر نوع نظام الدورة لتظهر الرزنامة.</small></fieldset>
       <div id="annualBox" hidden class="pc full"><b class="annual-heading">📅 رزنامة السنوية</b><p class="hint annual-instruction">اختر يوم البداية من الرزنامة وأدخل عدد أيام الإجازة؛ تُحسب النهاية تلقائياً.</p><label class="f" style="margin-bottom:10px"><span><input type="checkbox" id="annualOld" onchange="hideAbsSaved();annualToggle()"> <b id="annualMode">📌 يعتمد تاريخ اليوم الحالي</b></span><span id="annualModeDesc">التواريخ الماضية معطلة</span></label><div class="cn"><button type="button" class="btn" onclick="annualNav(-1)">‹</button><b id="annualTitle"></b><button type="button" class="btn" onclick="annualNav(1)">›</button></div><label class="f">عدد أيام السنوية<input id="annualDays" type="number" min="1" max="3660" value="33" oninput="hideAbsSaved();annualDraw()"></label><div class="cg" id="annualGrid"></div><div id="annualResult" class="hint" role="status" aria-live="polite"></div></div>
-      <label class="f full">📝 سبب الغياب / الملاحظات (اختياري)<textarea id="absNote" class="abs-note-input" rows="3" placeholder="اكتب سبب الغياب أو أي ملاحظة..."></textarea><small class="abs-note-hint">يُحفظ النص في سجل الغياب؛ ويمكن عرضه وتعديله مباشرةً من علامة الملاحظة أو قائمة خلية الغياب في الجدول.</small></label>
+      <label class="f full">📝 سبب الإجازة / الملاحظات (اختياري)<textarea id="absNote" class="abs-note-input" rows="3" placeholder="اكتب سبب الإجازة أو أي ملاحظة..."></textarea><small class="abs-note-hint">يُحفظ النص في سجل الإجازات؛ ويمكن عرضه وتعديله مباشرةً من علامة الملاحظة أو قائمة خلية الإجازة في الجدول.</small></label>
       <label class="f full" style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" id="apz" checked> تكمل الدورة بعد العودة من حيث توقفت</label>
       <label class="f full" id="remToggle"><span><input type="checkbox" id="remOn" onchange="remFields()"> 🔔 تنبيه قبل العودة للدوام</span></label><div id="remFields" class="full" hidden><label class="f">موعد التنبيه<select id="remLead" onchange="remFields()"><option value="7">قبل أسبوع</option><option value="3">قبل 3 أيام</option><option value="1">قبل يوم</option><option value="0">يوم العودة</option><option value="custom">موعد مخصص</option></select></label><label class="f">الساعة<input id="remTime" type="time" value="09:00"></label><label class="f" id="remCustomLabel" hidden>التاريخ المخصص<input id="remCustom" type="date"></label></div><button id="absSaveBtn" class="btn p full" onclick="addAbs()">حفظ</button><button id="absCancelBtn" class="btn full" hidden onclick="cancelAbsEdit()">إلغاء التعديل</button><div id="absSavedInfo" class="full hint" hidden role="status" aria-live="polite"><div id="absSavedText"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn s" id="absNextPeriod">＋ إضافة فترة أخرى لنفس الموظف</button><button type="button" class="btn s" id="absShowPeriod">عرض شهر الحالة في الجدول</button></div></div>
     </div>
@@ -1027,7 +1088,7 @@ function swapPlan(a,b,from,to,bfrom){
  if(!swapDateValid(iso(ms(bfrom)+(days-1)*DAY))){result.errors.push('تاريخ نهاية الموظف الثاني غير صالح.');return result;}
  for(let n=0;n<days;n++){
   const ka=iso(ms(from)+n*DAY),kb=iso(ms(bfrom)+n*DAY),va=swapValue(a,ka),vb=swapValue(b,kb);
-  const reason=(r,k,v)=>findAbs(r,k)||T[v]?'لديه حالة غياب ('+v+')':swapActiveAt(r,k).length?'توجد عملية تبديل نشطة في هذه الخانة':!DAY_SHIFTS.includes(v)&&v!==SWAP_NO_DUTY?'مناوبة غير قابلة للتبديل':'';
+  const reason=(r,k,v)=>findAbs(r,k)||T[v]?'لديه حالة إجازة ('+v+')':swapActiveAt(r,k).length?'توجد عملية تبديل نشطة في هذه الخانة':!DAY_SHIFTS.includes(v)&&v!==SWAP_NO_DUTY?'مناوبة غير قابلة للتبديل':'';
   const erra=reason(a,ka,va),errb=reason(b,kb,vb);
   if(erra||errb){if(erra)result.errors.push(nameOf(a)+' — '+ka+': '+erra);if(errb)result.errors.push(nameOf(b)+' — '+kb+': '+errb);continue;}
   if(va===SWAP_NO_DUTY&&vb===SWAP_NO_DUTY){result.empty++;continue;}
@@ -1111,7 +1172,7 @@ function toggleSwap(){
 function swapQuickStart(){closeMenu();swap.on=true;swap.first=null;updSwap();say('اختر خانة الموظف الأول في الجدول');renderTable();}
 function swapClick(i,k){
  const r=S.rows[i];if(!r||!nameOf(r).trim())return;
- if(findAbs(r,k)||T[eff(r,k)]){say('لا يمكن تبديل خانة غياب مسجلة');return;}
+ if(findAbs(r,k)||T[eff(r,k)]){say('لا يمكن تبديل خانة إجازة مسجلة');return;}
  if(swapActiveAt(r,k).length){say('هذه الخانة مرتبطة بتبديل نشط. افتح سجل التبديلات أولاً.');return;}
  if(!swap.first){swap.first={i,k};updSwap();say('اختر خانة موظف آخر');renderTable();return;}
  if(sameSwapEmployee(S.rows[swap.first.i],r)){if(swap.first.i===i&&swap.first.k===k){swap.first=null;updSwap();renderTable();}else say('اختر موظفاً آخر للتبديل');return;}
@@ -1308,23 +1369,25 @@ function openMenu(i,k){
   $('mbox').innerHTML='<div class="t">'+esc(nm(r,i).split('/')[0])+' — '+fmt(k)+'</div>'+
    (g?'<p class="hint">تعديل هذا الموظف فقط في هذا اليوم دون تغيير دورة المجموعة.</p>':'')+
    (currentSwaps.length?'<button class="btn opt" id="cellSwapDetails">↔ عرض تفاصيل التبديل</button>':canSwap?'<button class="btn opt" id="cellSwapStart">↔ تبديل مع موظف آخر</button>':'')+
-   (currentAbs?'<button type="button" class="btn opt" id="cellAbsNote">📝 '+(absenceNote(currentAbs)?'تعديل ملاحظة الغياب':'إضافة ملاحظة الغياب')+'</button>':'')+
+   (currentAbs?'<button type="button" class="btn opt" id="cellAbsNote">📝 '+(absenceNote(currentAbs)?'تعديل ملاحظة الإجازة':'إضافة ملاحظة الإجازة')+'</button>':DAY_SHIFTS.includes(scheduleDayValue(r,k))?'<button type="button" class="btn opt" id="cellDayNote">📝 '+(absenceNote(activeDayNote(r,k))?'تعديل الملاحظة':'إضافة ملاحظة')+'</button>':'')+
    OPT.map(o=>'<button class="btn opt" '+(T[o]?'style="border-right:8px solid '+T[o]+'"':'')+' onclick="pick('+i+',\''+k+'\',\''+o+'\')">'+o+'</button>').join('')+
-   ((effectiveOverride(r,k)||findAbs(r,k))?'<button class="btn opt" onclick="pick('+i+',\''+k+'\',\'\')">↩ إرجاع للدورة</button>':'')+
+   ((effectiveOverride(r,k)||findAbs(r,k)||activeDayNote(r,k))?'<button class="btn opt" onclick="pick('+i+',\''+k+'\',\'\')">↩ إرجاع للدورة</button>':'')+
    (g?'<button class="btn opt" id="backToGroupDay">↩ خيارات المجموعة</button>':'')+
    '<button class="btn opt" onclick="closeMenu()">إلغاء</button>';
   if(g)$('backToGroupDay').onclick=()=>groupCell(g.groupId,k);
+  if($('cellDayNote'))$('cellDayNote').onclick=()=>editDayNote(r,k,()=>openMenu(S.rows.indexOf(r),k));
   if($('cellAbsNote'))$('cellAbsNote').onclick=()=>editAbsNoteOnly(r,currentAbs,()=>openMenu(S.rows.indexOf(r),k));
   if($('cellSwapStart'))$('cellSwapStart').onclick=()=>swapAsk({a:i,from:k,to:k});
   if($('cellSwapDetails'))$('cellSwapDetails').onclick=()=>swapDetails(currentSwaps[0].rec.id,()=>openMenu(i,k));
   $('menu').classList.add('on');
 }
 function closeMenu(){$('menu').classList.remove('on')}
-function absenceSlice(a,from,to){const x={...a,from,to};if(a.type==='سنوية'){x.days=(ms(to)-ms(from))/DAY+1;let ret=ms(to)+DAY;while([5,6].includes(new Date(ret).getUTCDay()))ret+=DAY;x.returnDate=iso(ret);}if(to!==a.to){delete x.reminder;}return x;}
+function absenceSlice(a,from,to){const x={...a,from,to};if(a.type==='سنوية'){x.days=(ms(to)-ms(from))/DAY+1;x.returnDate=annualReturnDate(to,a.annualWorkSystem||'fixed');}if(to!==a.to){delete x.reminder;}return x;}
 function cutAbsDay(r,k){r.abs=r.abs.flatMap(a=>{if(k<a.from||k>a.to)return [a];const parts=[];if(a.from<k)parts.push(absenceSlice(a,a.from,iso(ms(k)-DAY)));if(k<a.to)parts.push(absenceSlice(a,iso(ms(k)+DAY),a.to));return parts;});}
 function normalizeAbsOverrides(r){for(const k of Object.keys(r.ov||{})){const v=r.ov[k];if(T[v]){if(findAbs(r,k)?.type!==v){cutAbsDay(r,k);r.abs.push(absenceSlice({type:v,pause:false},k,k));}delete r.ov[k];clearGroupDayOverride(r,k);clearSwapTemp(r,k);}}}
 function pick(i,k,v){const r=S.rows[i];if(!r)return;
   const old=findAbs(r,k);if(T[v]&&old?.type===v){closeMenu();return;}
+  if(!v)clearDayNote(r,k);
   cutAbsDay(r,k);
   if(!sharedGroup(r,k)||T[r.ov[k]])delete r.ov[k];
   if(T[v]){clearGroupDayOverride(r,k);clearSwapTemp(r,k);r.abs.push(absenceSlice({type:v,pause:false},k,k));}
@@ -1443,8 +1506,8 @@ function addRow(){S.rows.push(mk());render()}
 function delRow(i){if(confirm('حذف هذا الشخص من المناوبات؟')){const r=S.rows[i];if(r.pid&&S.people.some(p=>p.id===r.pid)){r.absenceOnly=true;r.cs='';r.ce='';delete r.cycleHistory;delete r.cycleNote;delete r.cyclePhaseStart;delete r.groupId;delete r.groupName;delete r.groupDayOv;delete r.swapTemp;}else S.rows.splice(i,1);render()}}
 function addAbs(){const f=$('af').value,t=$('at2').value||f;
   if(!S.rows.length){say('أضف شخصاً أولاً');return}
-  if(!f){say('اختر تاريخ بداية الغياب');return}
-  if(t<f){say('تاريخ نهاية الغياب قبل البداية');return}
+  if(!f){say('اختر تاريخ بداية الإجازة');return}
+  if(t<f){say('تاريخ نهاية الإجازة قبل البداية');return}
   S.rows[+$('ap').value].abs.push({type:$('at').value,from:f,to:t,pause:$('apz').checked});say('');render()}
 function delAbs(i,j){const r=S.rows[i],a=r.abs[j];if(!a)return;for(const k of Object.keys(r.ov))if(k>=a.from&&k<=a.to&&T[r.ov[k]])delete r.ov[k];r.abs.splice(j,1);render()}
 function removeCellAbs(i,k){delete S.rows[i].ov[k];render()}
@@ -1460,8 +1523,8 @@ function clearOv(){
  const count=S.rows.reduce((n,r)=>n+Object.values(r.ov||{}).filter(v=>!T[v]).length+Object.keys(r.groupDayOv||{}).length+Object.keys(r.swapTemp||{}).length,0);
  if(!count){say('لا توجد تعديلات مناوبة يدوية لمسحها');return;}
  $('mbox').className='wide';
- $('mbox').innerHTML='<div class="t">⚠️ مسح تعديلات الخانات</div><p>سيتم مسح '+count+' تعديل يدوي على المناوبات في جميع التواريخ، بما في ذلك التبديلات، وإعادة الخانات إلى الدورات الأصلية.</p><p>لن تُحذف بيانات الموظفين أو دوراتهم أو سجلات الإجازات والغياب والملاحظات والتنبيهات. تُحفظ سجلات التبديل أيضاً، لكن العمليات التي لم تعد سارية تظهر بوصفها متغيرة لاحقاً. ويمكن التراجع عن العملية خلال الجلسة الحالية.</p><button type="button" class="btn danger-confirm opt" id="clearOvConfirm">مسح التعديلات</button><button type="button" class="btn opt" onclick="closeMenu()">إلغاء</button>';
- $('clearOvConfirm').onclick=()=>{const n=clearManualShiftOverrides();closeMenu();render();say('تم مسح '+n+' تعديل يدوي وإبقاء سجلات الغياب');};
+ $('mbox').innerHTML='<div class="t">⚠️ مسح تعديلات الخانات</div><p>سيتم مسح '+count+' تعديل يدوي على المناوبات في جميع التواريخ، بما في ذلك التبديلات، وإعادة الخانات إلى الدورات الأصلية.</p><p>لن تُحذف بيانات الموظفين أو دوراتهم أو سجلات الإجازات والملاحظات والتنبيهات. تُحفظ سجلات التبديل أيضاً، لكن العمليات التي لم تعد سارية تظهر بوصفها متغيرة لاحقاً. ويمكن التراجع عن العملية خلال الجلسة الحالية.</p><button type="button" class="btn danger-confirm opt" id="clearOvConfirm">مسح التعديلات</button><button type="button" class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ $('clearOvConfirm').onclick=()=>{const n=clearManualShiftOverrides();closeMenu();render();say('تم مسح '+n+' تعديل يدوي وإبقاء سجلات الإجازات');};
  $('menu').classList.add('on');
 }
 function say(t){$('st').textContent=t}
@@ -1549,7 +1612,7 @@ async function pdf(share,wr){
 /* تحديث التنزيل والطباعة والتصدير */
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('تم طلب تنزيل '+name+' — تحقق من مجلد التنزيلات');}
 saveJson=async function(){downloadBlob(new Blob([JSON.stringify(Object.assign({app:'shift-schedule',v:3},S),null,2)],{type:'application/json'}),'schedule-backup-'+iso(Date.now())+'.json');};
-function resetAsk(){ $('mbox').className='';$('mbox').innerHTML='<div class="t">⚠ حذف جميع البيانات</div><p>سيتم حذف الموظفين والمناوبات والغياب والأرشيف والإعدادات. يمكن التراجع خلال الجلسة الحالية، ولكن بعد إغلاق الصفحة ستحتاج إلى نسخة احتياطية.</p><button class="btn opt" onclick="saveJson()">⬇ تنزيل نسخة احتياطية أولاً</button><button class="btn opt" style="color:#d81b4a" onclick="resetAll()">حذف جميع البيانات</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';$('menu').classList.add('on');}
+function resetAsk(){ $('mbox').className='';$('mbox').innerHTML='<div class="t">⚠ حذف جميع البيانات</div><p>سيتم حذف الموظفين والمناوبات والإجازات والأرشيف والإعدادات. يمكن التراجع خلال الجلسة الحالية، ولكن بعد إغلاق الصفحة ستحتاج إلى نسخة احتياطية.</p><button class="btn opt" onclick="saveJson()">⬇ تنزيل نسخة احتياطية أولاً</button><button class="btn opt" style="color:#d81b4a" onclick="resetAll()">حذف جميع البيانات</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';$('menu').classList.add('on');}
 function resetAll(){if(!confirm('هل أنت متأكد من حذف جميع البيانات؟ تأكد من تنزيل النسخة الاحتياطية إن كنت تحتاجها.'))return;const d=new Date();S={start:iso(Date.UTC(d.getFullYear(),d.getMonth(),1)),end:iso(Date.UTC(d.getFullYear(),d.getMonth()+1,0)),theme:'light',rows:[],people:[],archive:[],min:{},initialized:true};swap.on=false;swap.first=null;updSwap();closeMenu();applyTheme();render();say('تم حذف جميع البيانات');}
 function reportTable(headers,rows,cls=''){return '<table class="'+cls+'"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
 const dirHeaders=['م','رقم التسلسل الموظف','الدرجات الوظيفية','الاسم','رقم الهاتف','الملاحظات'];
@@ -1643,16 +1706,20 @@ exportExcel=async function(){
 };
 
 
-/* حاسبة السنوية وتقارير الغياب */
+/* حاسبة السنوية وتقارير الإجازات */
 let annualView=null;
 function annualToday(){const d=new Date();return iso(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));}
 function annualToggle(){const old=$('annualOld').checked;$('annualMode').textContent=old?'📜 السماح بالتواريخ القديمة':'📌 يعتمد تاريخ اليوم الحالي';$('annualModeDesc').textContent=old?'يمكنك اختيار أي تاريخ في الماضي':'التواريخ الماضية معطلة';annualDraw();}
 
-function annualCalc(){const f=$('af').value,n=Number($('annualDays').value);if(!f||(!$('annualOld').checked&&f<annualToday())||!Number.isInteger(n)||n<1||n>3660)return null;const end=ms(f)+(n-1)*DAY;let ret=end+DAY;while([5,6].includes(new Date(ret).getUTCDay()))ret+=DAY;return {from:f,to:iso(end),returnDate:iso(ret),days:n};}
+function annualWorkSystem(){return document.querySelector('input[name="annualWorkSystem"]:checked')?.value||'';}
+function setAnnualWorkSystem(value){document.querySelectorAll('input[name="annualWorkSystem"]').forEach(x=>x.checked=x.value===value);}
+function annualReturnDate(to,system='fixed'){let ret=ms(to)+DAY;if(system!=='shifts')while([5,6].includes(new Date(ret).getUTCDay()))ret+=DAY;return iso(ret);}
+function annualCalc(){const system=annualWorkSystem(),f=$('af').value,n=Number($('annualDays').value);if(!system||!f||(!$('annualOld').checked&&f<annualToday())||!Number.isInteger(n)||n<1||n>3660)return null;const to=iso(ms(f)+(n-1)*DAY);return {from:f,to,returnDate:annualReturnDate(to,system),days:n,annualWorkSystem:system};}
 function annualNav(d){annualView=new Date(Date.UTC(annualView.getUTCFullYear(),annualView.getUTCMonth()+d,1));annualDraw();}
 function annualPick(k){if(!$('annualOld').checked&&k<annualToday())return;hideAbsSaved();$('af').value=k;annualDraw();}
-function annualDraw(){const active=$('at').value==='سنوية';$('annualBox').hidden=!active;$('absFromField').hidden=active;$('absToField').hidden=active;$('af').readOnly=active;$('at2').readOnly=active;$('af').min=active&&!$('annualOld').checked?annualToday():'';if(!active)return;if(!$('af').value||(!$('annualOld').checked&&$('af').value<annualToday())){$('af').value=annualToday();annualView=new Date(ms(annualToday()));}if(!annualView)annualView=new Date(ms($('af').value||S.start));const a=annualCalc();$('at2').value=a?a.to:'';const y=annualView.getUTCFullYear(),m=annualView.getUTCMonth();$('annualTitle').textContent=MN[m]+' '+y;let h=SD.map(x=>'<div>'+x+'</div>').join('')+'<span></span>'.repeat(new Date(Date.UTC(y,m,1)).getUTCDay());for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(Date.UTC(y,m,d)),wd=new Date(ms(k)).getUTCDay();let style=[5,6].includes(wd)?'color:#d81b4a;':'';if(a&&k>=a.from&&k<=a.to)style+='background:#b8c4e6;color:#182440;';if(a&&k===a.returnDate)style+='background:#16804a;color:white;';h+=`<button type="button" aria-label="${k}" class="cd ${a&&(k===a.from||k===a.to)?'sel':''}" style="${style}" ${!$('annualOld').checked&&k<annualToday()?'disabled':''} onclick="annualPick('${k}')">${d}</button>`;}$('annualGrid').innerHTML=h;$('annualResult').textContent=a?`البداية: ${a.from} | المدة: ${a.days} يوم | آخر يوم: ${a.to} | أول دوام حسب الحاسبة: ${a.returnDate}`:'اختر بداية الإجازة وأدخل عدد الأيام';}
-$('at').addEventListener('change',()=>{hideAbsSaved();if($('at').value==='سنوية')annualView=null;annualDraw();});
+function annualDraw(){const active=$('at').value==='سنوية',system=annualWorkSystem();$('annualSystemBox').hidden=!active;$('annualBox').hidden=!active||!system;$('absFromField').hidden=active;$('absToField').hidden=active;$('af').readOnly=active;$('at2').readOnly=active;$('af').min=active&&!$('annualOld').checked?annualToday():'';if(!active)return;$('annualSystemHint').textContent=system==='fixed'?'تُستبعد الجمعة والسبت من موعد العودة.':system==='shifts'?'العودة في اليوم التالي مباشرة (حتى الجمعة أو السبت) وفق الدورة.':'اختر نوع نظام الدورة لتظهر الرزنامة.';if(!system){return;}if(!$('af').value||(!$('annualOld').checked&&$('af').value<annualToday())){$('af').value=annualToday();annualView=new Date(ms(annualToday()));}if(!annualView)annualView=new Date(ms($('af').value||S.start));const a=annualCalc();$('at2').value=a?a.to:'';const y=annualView.getUTCFullYear(),m=annualView.getUTCMonth();$('annualTitle').textContent=MN[m]+' '+y;let h=SD.map(x=>'<div>'+x+'</div>').join('')+'<span></span>'.repeat(new Date(Date.UTC(y,m,1)).getUTCDay());for(let d=1;d<=new Date(Date.UTC(y,m+1,0)).getUTCDate();d++){const k=iso(Date.UTC(y,m,d)),wd=new Date(ms(k)).getUTCDay();let style=[5,6].includes(wd)?'color:#d81b4a;':'';if(a&&k>=a.from&&k<=a.to)style+='background:#b8c4e6;color:#182440;';if(a&&k===a.returnDate)style+='background:#16804a;color:white;';h+=`<button type="button" aria-label="${k}" class="cd ${a&&(k===a.from||k===a.to)?'sel':''}" style="${style}" ${!$('annualOld').checked&&k<annualToday()?'disabled':''} onclick="annualPick('${k}')">${d}</button>`;}$('annualGrid').innerHTML=h;$('annualResult').textContent=a?`البداية: ${a.from} | المدة: ${a.days} يوم | آخر يوم: ${a.to} | أول دوام حسب الحاسبة: ${a.returnDate}`:'اختر بداية الإجازة وأدخل عدد الأيام';}
+$('at').addEventListener('change',()=>{hideAbsSaved();if($('at').value==='سنوية'){annualView=null;setAnnualWorkSystem('');}else setAnnualWorkSystem('');annualDraw();});
+document.querySelectorAll('input[name="annualWorkSystem"]').forEach(x=>x.addEventListener('change',()=>{hideAbsSaved();annualDraw();}));
 $('af').addEventListener('change',()=>{hideAbsSaved();const f=$('af').value;if(f){annualView=new Date(ms(f));if($('at').value!=='سنوية'&&$('at2').value&&$('at2').value<f)$('at2').value=f;}annualDraw();});
 $('at2').addEventListener('change',()=>{hideAbsSaved();if($('at').value==='سنوية')annualDraw();});
 $('ap').addEventListener('change',hideAbsSaved);
@@ -1661,7 +1728,7 @@ function showAbsSaved(r,added){
  const first=added[0],last=added[added.length-1];
  $('absSavedText').textContent='✓ تم حفظ '+nm(r,S.rows.indexOf(r))+' — '+added.map(x=>x.from+' ← '+x.to).join('، ')+' | يمكنك تسجيل فترة أخرى دون حذف السابقة.';
  $('absSavedInfo').hidden=false;
- $('absNextPeriod').onclick=()=>{const i=S.rows.indexOf(r);if(i<0){hideAbsSaved();return;}cancelAbsEdit();$('ap').value=String(i);syncEmployeePicker($('ap'));$('at').value=last.type;const next=iso(ms(last.to)+DAY);if(last.type==='سنوية'&&next<annualToday())$('annualOld').checked=true;$('af').value=next;$('at2').value=next;$('annualDays').value=1;annualView=new Date(ms(next));annualToggle();hideAbsSaved();$(last.type==='سنوية'?'annualDays':'af').focus();};
+ $('absNextPeriod').onclick=()=>{const i=S.rows.indexOf(r);if(i<0){hideAbsSaved();return;}cancelAbsEdit();$('ap').value=String(i);syncEmployeePicker($('ap'));$('at').value=last.type;const next=iso(ms(last.to)+DAY);if(last.type==='سنوية'&&next<annualToday())$('annualOld').checked=true;$('af').value=next;$('at2').value=next;$('annualDays').value=1;annualView=new Date(ms(next));annualToggle();hideAbsSaved();if(last.type==='سنوية')document.querySelector('input[name=annualWorkSystem]').focus();else $('af').focus();};
  $('absShowPeriod').onclick=()=>{const d=new Date(ms(first.from));S.start=iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1));S.end=iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));render();say('تم عرض شهر الحالة');$('cap').scrollIntoView({behavior:'smooth',block:'start'});};
 }
 const originalAddAbs=addAbs;addAbs=function(){if($('at').value!=='سنوية')return originalAddAbs();const a=annualCalc(),r=S.rows[+$('ap').value];if(!a||!r){alert('اختر الموظف وتاريخ البداية وعدد الأيام الصحيح');return;}r.abs.push({type:'سنوية',from:a.from,to:a.to,pause:$('apz').checked,returnDate:a.returnDate,days:a.days});render();annualDraw();};
@@ -1677,7 +1744,7 @@ function absMonthChoices(){
 }
 function absMonthAll(v,year){document.querySelectorAll('.absPrintMonth').forEach(x=>{if(year===undefined||+x.dataset.year===year)x.checked=v;});}
 function absencePrintAsk(){
- $('mbox').className='wide';$('mbox').innerHTML='<div class="t">طباعة سجلات الغياب</div><label class="f">الموظف<select id="absPrintPerson"><option value="all">جميع الموظفين</option>'+S.rows.map((r,i)=>`<option value="${i}">${esc(nm(r,i))}</option>`).join('')+'</select></label><label class="f">السنة<select id="absPrintYear" onchange="absMonthChoices()">'+absYearOptions()+'</select></label><div class="hint">يمكنك اختيار عدة أشهر من سنوات مختلفة. تظهر كل حالة تتداخل مع الأشهر المحددة حتى لو بدأت في سنة سابقة أو انتهت في سنة لاحقة.</div><div style="margin:8px 0"><b>اختر الأشهر المطلوبة</b> <button class="btn s" onclick="absMonthAll(true)">تحديد الكل</button> <button class="btn s" onclick="absMonthAll(false)">إلغاء التحديد</button></div><div id="absMonthGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px"></div><label class="f" style="margin-top:10px">طريقة عرض فترة الغياب<select id="absPrintRange"><option value="full" selected>الفترة الكاملة — من البداية إلى النهاية</option><option value="selected">الأيام الواقعة داخل الأشهر المحددة فقط</option></select></label>'+Object.keys(T).map((t,i)=>`<label style="display:block;padding:8px"><input type="checkbox" class="absPrintType" value="${i}" checked> ${esc(t)}</label>`).join('')+'<label style="display:flex;align-items:center;gap:8px;padding:8px"><input type="checkbox" id="absPrintNotes" style="width:auto" checked> إظهار سبب الغياب والملاحظات في الطباعة</label><button class="btn p opt" onclick="absencePrintRun()">طباعة الجداول المحددة</button><label class="f">تصنيف الطباعة حسب جدول المناوبات<select id="absPrintGroup"><option value="both">الجميع — فصل الموجودين عن خارج الجدول</option><option value="inside">الموجودون في الجدول فقط</option><option value="outside">خارج الجدول فقط</option></select></label><button class="btn p opt" onclick="absencePrintRun(true)">🖨 طباعة حسب الانضمام لجدول المناوبات</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';absMonthChoices();$('menu').classList.add('on');
+ $('mbox').className='wide';$('mbox').innerHTML='<div class="t">طباعة سجلات الإجازات</div><label class="f">الموظف<select id="absPrintPerson"><option value="all">جميع الموظفين</option>'+S.rows.map((r,i)=>`<option value="${i}">${esc(nm(r,i))}</option>`).join('')+'</select></label><label class="f">السنة<select id="absPrintYear" onchange="absMonthChoices()">'+absYearOptions()+'</select></label><div class="hint">يمكنك اختيار عدة أشهر من سنوات مختلفة. تظهر كل حالة تتداخل مع الأشهر المحددة حتى لو بدأت في سنة سابقة أو انتهت في سنة لاحقة.</div><div style="margin:8px 0"><b>اختر الأشهر المطلوبة</b> <button class="btn s" onclick="absMonthAll(true)">تحديد الكل</button> <button class="btn s" onclick="absMonthAll(false)">إلغاء التحديد</button></div><div id="absMonthGrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px"></div><label class="f" style="margin-top:10px">طريقة عرض فترة الإجازة<select id="absPrintRange"><option value="full" selected>الفترة الكاملة — من البداية إلى النهاية</option><option value="selected">الأيام الواقعة داخل الأشهر المحددة فقط</option></select></label>'+Object.keys(T).map((t,i)=>`<label style="display:block;padding:8px"><input type="checkbox" class="absPrintType" value="${i}" checked> ${esc(t)}</label>`).join('')+'<label style="display:flex;align-items:center;gap:8px;padding:8px"><input type="checkbox" id="absPrintNotes" style="width:auto" checked> إظهار سبب الإجازة والملاحظات في الطباعة</label><button class="btn p opt" onclick="absencePrintRun()">طباعة الجداول المحددة</button><label class="f">تصنيف الطباعة حسب جدول المناوبات<select id="absPrintGroup"><option value="both">الجميع — فصل الموجودين عن خارج الجدول</option><option value="inside">الموجودون في الجدول فقط</option><option value="outside">خارج الجدول فقط</option></select></label><button class="btn p opt" onclick="absencePrintRun(true)">🖨 طباعة حسب الانضمام لجدول المناوبات</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';absMonthChoices();$('menu').classList.add('on');
 }
 function absencePrintRanges(r,t,monthMatch,full,includeNotes=true){
  // Build effective ranges before filtering, retaining each original record's identity.
@@ -1717,9 +1784,9 @@ let absEditing=null;
 function remFields(){ $('remFields').hidden=!$('remOn').checked;$('remCustomLabel').hidden=$('remLead').value!=='custom'; }
 function returnFor(a){if(a.returnDate)return a.returnDate;return iso(ms(a.to)+DAY);}
 function reminderFor(a){if(!$('remOn').checked)return null;const lead=$('remLead').value,time=$('remTime').value;if(!time)throw Error('حدد ساعة التنبيه');const date=lead==='custom'?$('remCustom').value:iso(ms(returnFor(a))-Number(lead)*DAY);if(!date)throw Error('حدد تاريخ التنبيه');if(date>returnFor(a))throw Error('موعد التنبيه بعد العودة');return {lead,time,date,seen:false};}
-function cancelAbsEdit(){absEditing=null;$('absNote').value='';$('absSaveBtn').textContent='حفظ';$('absCancelBtn').hidden=true;$('remOn').checked=false;remFields();}
-function editAbs(i,j,k){hideAbsSaved();const r=S.rows[i],a=k?{type:r.ov[k],from:k,to:k,pause:false}:r.abs[j];if(!a)return;absEditing={r,a,k};$('absNote').value=absenceNote(a);$('ap').closest('details').open=true;$('ap').value=i;syncEmployeePicker($('ap'));$('at').value=a.type;$('af').value=a.from;$('at2').value=a.to;$('apz').checked=!!a.pause;$('annualOld').checked=a.from<annualToday();$('annualDays').value=(ms(a.to)-ms(a.from))/DAY+1;annualView=new Date(ms(a.from));annualToggle();$('remOn').checked=!!a.reminder;$('remLead').value=a.reminder?.lead||'7';$('remTime').value=a.reminder?.time||'09:00';$('remCustom').value=a.reminder?.date||'';remFields();$('absSaveBtn').textContent='حفظ التعديل';$('absCancelBtn').hidden=false;$('ap').scrollIntoView({behavior:'smooth',block:'center'});}
-addAbs=function(){const r=$('ap').value===''?null:S.rows[+$('ap').value],type=$('at').value;if(!r||!T[type])return alert('تحقق من الموظف ونوع الغياب');let a={type,pause:$('apz').checked,note:$('absNote').value.trim()};if(type==='سنوية'){const c=annualCalc();if(!c)return alert('اختر تاريخ البداية من الرزنامة وعدد أيام السنوية الصحيح (1 إلى 3660)، وفعّل السماح بالتواريخ القديمة عند الحاجة');Object.assign(a,c);$('at2').value=c.to;}else{const from=$('af').value,to=$('at2').value||from;if(!from)return alert('اختر تاريخ بداية الغياب');if(to<from)return alert('تاريخ نهاية الغياب قبل البداية؛ اختر تاريخ نهاية الفترة الجديدة');Object.assign(a,{from,to});}try{a.reminder=reminderFor(a)}catch(e){return alert(e.message)}if(absEditing){const old=absEditing;if(!S.rows.includes(old.r)||(!old.k&&!old.r.abs.includes(old.a))||(old.k&&!T[old.r.ov[old.k]])){cancelAbsEdit();return alert('السجل لم يعد موجوداً');}}resolveAbsOverlap(r,a,absEditing);};
+function cancelAbsEdit(){absEditing=null;setAnnualWorkSystem('');$('absNote').value='';$('absSaveBtn').textContent='حفظ';$('absCancelBtn').hidden=true;$('remOn').checked=false;remFields();annualDraw();}
+function editAbs(i,j,k){hideAbsSaved();const r=S.rows[i],a=k?{type:r.ov[k],from:k,to:k,pause:false}:r.abs[j];if(!a)return;absEditing={r,a,k};$('absNote').value=absenceNote(a);$('ap').closest('details').open=true;$('ap').value=i;syncEmployeePicker($('ap'));$('at').value=a.type;$('af').value=a.from;$('at2').value=a.to;$('apz').checked=!!a.pause;$('annualOld').checked=a.from<annualToday();$('annualDays').value=(ms(a.to)-ms(a.from))/DAY+1;setAnnualWorkSystem(a.type==='سنوية'?(a.annualWorkSystem||'fixed'):'');annualView=new Date(ms(a.from));annualToggle();$('remOn').checked=!!a.reminder;$('remLead').value=a.reminder?.lead||'7';$('remTime').value=a.reminder?.time||'09:00';$('remCustom').value=a.reminder?.date||'';remFields();$('absSaveBtn').textContent='حفظ التعديل';$('absCancelBtn').hidden=false;$('ap').scrollIntoView({behavior:'smooth',block:'center'});}
+addAbs=function(){const r=$('ap').value===''?null:S.rows[+$('ap').value],type=$('at').value;if(!r||!T[type])return alert('تحقق من الموظف ونوع الإجازة');let a={type,pause:$('apz').checked,note:$('absNote').value.trim()};if(type==='سنوية'){if(!annualWorkSystem())return alert('اختر نوع نظام الدورة: نهار ثابت أو شفتات');const c=annualCalc();if(!c)return alert('اختر تاريخ البداية من الرزنامة وعدد أيام السنوية الصحيح (1 إلى 3660)، وفعّل السماح بالتواريخ القديمة عند الحاجة');Object.assign(a,c);$('at2').value=c.to;}else{const from=$('af').value,to=$('at2').value||from;if(!from)return alert('اختر تاريخ بداية الإجازة');if(to<from)return alert('تاريخ نهاية الإجازة قبل البداية؛ اختر تاريخ نهاية الفترة الجديدة');Object.assign(a,{from,to});}try{a.reminder=reminderFor(a)}catch(e){return alert(e.message)}if(absEditing){const old=absEditing;if(!S.rows.includes(old.r)||(!old.k&&!old.r.abs.includes(old.a))||(old.k&&!T[old.r.ov[old.k]])){cancelAbsEdit();return alert('السجل لم يعد موجوداً');}}resolveAbsOverlap(r,a,absEditing);};
 function overlapPlan(records,a,mode){
  const hit=x=>x.from<=a.to&&x.to>=a.from;
  const slice=(x,f,t)=>{const z=absenceSlice(x,f,t);if(z.reminder)z.reminder={...z.reminder};return z;};
@@ -1732,14 +1799,20 @@ function overlapPlan(records,a,mode){
 }
 function resolveAbsOverlap(r,a,editing,cell=false){
  const records=r.abs.filter(x=>!(editing?.r===r&&editing.a===x));const hits=records.filter(x=>x.from<=a.to&&x.to>=a.from);
- const commit=mode=>{const plan=overlapPlan(records,a,mode);if(!plan.added.length){closeMenu();say('لم تتم إضافة أيام جديدة؛ بقيت الحالة السابقة');return;}if(editing){if(editing.k)delete editing.r.ov[editing.k];else if(editing.r!==r)editing.r.abs=editing.r.abs.filter(x=>x!==editing.a);}r.abs=plan.records;for(const k of Object.keys(r.ov))if(plan.added.some(x=>k>=x.from&&k<=x.to))delete r.ov[k];for(const k of Object.keys(r.groupDayOv||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearGroupDayOverride(r,k);for(const k of Object.keys(r.swapTemp||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearSwapTemp(r,k);closeMenu();if(!cell)cancelAbsEdit();render();annualDraw();if(!cell)showAbsSaved(r,plan.added);say('تم حفظ الحالة وتحديث الجدول');};
+ const commit=mode=>{const plan=overlapPlan(records,a,mode);if(!plan.added.length){closeMenu();say('لم تتم إضافة أيام جديدة؛ بقيت الحالة السابقة');return;}if(editing){if(editing.k)delete editing.r.ov[editing.k];else if(editing.r!==r)editing.r.abs=editing.r.abs.filter(x=>x!==editing.a);}r.abs=plan.records;for(const k of Object.keys(r.dayNotes||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearDayNote(r,k);for(const k of Object.keys(r.ov))if(plan.added.some(x=>k>=x.from&&k<=x.to))delete r.ov[k];for(const k of Object.keys(r.groupDayOv||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearGroupDayOverride(r,k);for(const k of Object.keys(r.swapTemp||{}))if(plan.added.some(x=>k>=x.from&&k<=x.to))clearSwapTemp(r,k);closeMenu();if(!cell)cancelAbsEdit();render();annualDraw();if(!cell)showAbsSaved(r,plan.added);say('تم حفظ الحالة وتحديث الجدول');};
  if(!hits.length){commit('replace');return;}
  const line=x=>`<div style="padding:6px;border-bottom:1px solid #9995"><b>${esc(x.type)}</b> — ${esc(x.from)} ← ${esc(x.to)}<div class="abs-note-text">📝 الملاحظات: ${esc(absenceNote(x)||'لا توجد ملاحظات')}</div></div>`;
  const days=new Set();for(const x of hits)for(let m=Math.max(ms(x.from),ms(a.from));m<=Math.min(ms(x.to),ms(a.to));m+=DAY)days.add(m);
  $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">⚠️ يوجد تعارض — توجد حالة متداخلة في هذه الفترة</div><b>${esc(nm(r,S.rows.indexOf(r)))}</b><p>الحالات السابقة:</p>${hits.map(line).join('')}<p>الحالة الجديدة:</p>${line(a)}<p>الأيام المتداخلة: ${days.size}</p><label class="f">طريقة معالجة التداخل<select id="overlapMode"><option value="replace">استبدال الأيام المتداخلة فقط</option><option value="keep">المحافظة على السابقة وإضافة الأيام غير المتداخلة</option><option value="full">حذف الحالات المتداخلة بالكامل واعتماد الجديدة</option></select></label><b>معاينة النتيجة قبل الحفظ</b><div id="overlapPreview" style="max-height:220px;overflow:auto"></div><button class="btn p opt" id="overlapSave">✓ تأكيد وحفظ</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
  const preview=()=>{const plan=overlapPlan(records,a,$('overlapMode').value);$('overlapPreview').innerHTML=plan.records.filter(x=>x.from<=a.to&&x.to>=a.from||hits.some(h=>x.from<=h.to&&x.to>=h.from)).map(line).join('')+(!plan.added.length?'<p>لا توجد أيام جديدة لإضافتها.</p>':'');};$('overlapMode').onchange=preview;$('overlapSave').onclick=()=>commit($('overlapMode').value);preview();$('menu').classList.add('on');
 }
-const overlapPriorPick=pick;pick=function(i,k,v){const r=S.rows[i];if(!r||!T[v])return overlapPriorPick(i,k,v);const old=findAbs(r,k);if(old?.type===v)return editAbsNoteOnly(r,old,()=>openMenu(i,k));openAbsNoteEditor(r,{type:v,from:k,to:k,note:''},note=>{if(!S.rows.includes(r))return closeMenu();resolveAbsOverlap(r,absenceSlice({type:v,pause:false,note},k,k),null,true);},()=>openMenu(i,k),'إضافة حالة غياب');};
+const overlapPriorPick=pick;pick=function(i,k,v){const r=S.rows[i];if(!r)return;if(DAY_SHIFTS.includes(v)){
+ const draft={type:v,from:k,to:k,note:r.dayNotes?.[k]?.note||''};
+ return openDayNoteEditor(nm(r,i),draft,note=>{
+  if(!S.rows.includes(r))return closeMenu();
+  storeDayNote(r,k,v,note);overlapPriorPick(S.rows.indexOf(r),k,v);
+ },()=>openMenu(i,k),'إضافة ملاحظة المناوبة');
+ }if(!T[v])return overlapPriorPick(i,k,v);const old=findAbs(r,k);if(old?.type===v)return editAbsNoteOnly(r,old,()=>openMenu(i,k));openAbsNoteEditor(r,{type:v,from:k,to:k,note:''},note=>{if(!S.rows.includes(r))return closeMenu();const annualWorkSystem=v==='سنوية'?(['w','f'].includes(cycleAt(r,k)?.preset)?'fixed':'shifts'):undefined;resolveAbsOverlap(r,absenceSlice({type:v,pause:false,note,...(annualWorkSystem?{annualWorkSystem}:{})},k,k),null,true);},()=>openMenu(i,k),'إضافة حالة إجازة');};
 
 const priorPersons=renderPersons;renderPersons=function(){priorPersons();let idx=0;const items=$('abl').querySelectorAll('.ab');S.rows.forEach((r,i)=>r.abs.forEach((a,j)=>{const el=items[idx++];if(!el)return;const b=document.createElement('button');b.className='btn s';b.textContent='✏ تعديل';b.onclick=()=>editAbs(i,j);el.append(b);if(a.reminder){const t=document.createElement('small');t.textContent=' 🔔 '+a.reminder.date+' '+a.reminder.time;el.append(t);}}));S.rows.forEach((r,i)=>Object.keys(r.ov).sort().forEach(k=>{if(!T[r.ov[k]]||findAbs(r,k)?.type===r.ov[k])return;const el=items[idx++];if(!el)return;const b=document.createElement('button');b.className='btn s';b.textContent='✏ تعديل';b.onclick=()=>editAbs(i,0,k);el.append(b);}));};
 function remEntries(){return S.rows.flatMap((r,i)=>r.abs.filter(a=>a.reminder).map(a=>({r,i,a,due:new Date(a.reminder.date+'T'+a.reminder.time).getTime()<=Date.now()})));}
@@ -1756,8 +1829,9 @@ function absNorm(v){return String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧
 function absMonthMatch(a){return absView.months.some(m=>{const from=iso(Date.UTC(absView.year,m-1,1)),to=iso(Date.UTC(absView.year,m,0));return a.from<=to&&a.to>=from;});}
 function visibleAbsEntries(){const today=annualToday(),out=[];S.rows.forEach((r,i)=>{r.abs.forEach((a,j)=>{out.push({r,i,j,a});});Object.keys(r.ov).forEach(k=>{if(T[r.ov[k]]&&findAbs(r,k)?.type!==r.ov[k])out.push({r,i,k,a:{type:r.ov[k],from:k,to:k}});});});return out.sort((x,y)=>Number(x.a.from>today)-Number(y.a.from>today)||x.a.from.localeCompare(y.a.from)||x.i-y.i);}
 function absViewSet(key,value){absView[key]=value;absView.page=0;drawCompactAbsRows();}
-function drawCompactAbsRows(){const today=annualToday(),all=visibleAbsEntries(),active=all.filter(x=>x.a.from<=today&&x.a.to>=today).length;const count=$('absCompactCount');if(!count)return;count.textContent=`جارية: ${active} | قادمة: ${all.filter(x=>x.a.from>today).length}`;const rows=all.filter(x=>(!absView.type||x.a.type===absView.type)&&(absView.status==='ended'?x.a.to<today&&absMonthMatch(x.a):x.a.to>=today&&(!absView.status||(absView.status==='active'?x.a.from<=today:x.a.from>today)))&&(!absView.person||String(x.r.pid||'row:'+x.i)===absView.person)&&(!absView.query||absNorm(nm(x.r,x.i)+' '+(absPerson(x.r).serial||'')).includes(absNorm(absView.query)))&&(!absView.noteQuery||absNorm(absenceNote(x.a)).includes(absNorm(absView.noteQuery))));const pages=Math.max(1,Math.ceil(rows.length/8));absView.page=Math.max(0,Math.min(absView.page,pages-1));const body=$('absCompactBody');body.replaceChildren();for(const x of rows.slice(absView.page*8,absView.page*8+8)){const tr=document.createElement('tr');const vals=[nm(x.r,x.i),x.a.type,x.a.from,x.a.to,x.a.to<today?'منتهية':x.a.from<=today?'جارية':'قادمة',x.a.reminder?x.a.reminder.date+' '+x.a.reminder.time:'—',absenceNote(x.a)||'—'];vals.forEach((v,i)=>{const td=document.createElement('td');if(i===1){const tag=document.createElement('span');tag.className='abs-tag';tag.style.background=tc(v);tag.textContent=v;td.append(tag);}else td.textContent=v;if(i===6)td.className='abs-note-col'+(absenceNote(x.a)?'':' abs-note-empty');tr.append(td);});const td=document.createElement('td');td.className='abs-actions';for(const [label,fn] of [['✏ تعديل',()=>editAbs(x.i,x.j,x.k)],['📝 ملاحظة',()=>editAbsNoteOnly(x.r,x.a)],['✕ حذف',()=>{if(confirm('حذف الحالة المحددة؟')){if(x.k)removeCellAbs(x.i,x.k);else delAbs(x.i,x.j);}}]]){const b=document.createElement('button');b.className='btn s';b.textContent=label;b.onclick=fn;td.append(b);}tr.append(td);body.append(tr);}if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=8;td.textContent='لا توجد حالات مطابقة';} $('absCompactPage').textContent=`${absView.page+1} / ${pages} — ${rows.length} سجل`; $('absCompactPrev').disabled=absView.page===0;$('absCompactNext').disabled=absView.page>=pages-1;}
-function drawCompactAbs(){const el=$('abl');el.innerHTML=`<details ${absView.open?'open':''} id="absCompactDetails"><summary>📋 الحالات الحالية والقادمة — <span id="absCompactCount"></span></summary><div class="abs-tools"><div class="abs-person-picker"><input id="absCompactSearch" autocomplete="off" placeholder="اختر موظفاً أو ابحث بالاسم أو الرقم" aria-label="بحث بالاسم أو رقم الموظف" role="combobox" aria-expanded="false" aria-controls="absPersonOptions"><div id="absPersonOptions" role="listbox" hidden></div></div><select id="absCompactType" aria-label="نوع الحالة"><option value="">جميع الحالات</option>${Object.keys(T).map(t=>'<option>'+esc(t)+'</option>').join('')}</select><select id="absCompactStatus" aria-label="حالة الغياب"><option value="">الجارية والقادمة</option><option value="active">الجارية فقط</option><option value="future">القادمة فقط</option><option value="ended">منتهية</option></select><input id="absNoteSearch" type="search" placeholder="بحث في سبب الغياب / الملاحظات" aria-label="بحث في الملاحظات"></div><div id="absMonthFilters" hidden><label>السنة <input id="absFilterYear" type="number" min="1900" max="9999"></label><div class="abs-months">${["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"].map((n,i)=>`<label><input type="checkbox" data-month="${i+1}" ${absView.months.includes(i+1)?"checked":""}> ${i+1} - ${n}</label>`).join("")}</div><button class="btn s" id="absMonthsAll">تحديد الكل</button> <button class="btn s" id="absMonthsNone">إلغاء الكل</button></div><div class="abs-scroll"><table><thead><tr><th>الموظف</th><th>النوع</th><th>من</th><th>إلى</th><th>الحالة</th><th>التنبيه</th><th>سبب الغياب / الملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="absCompactBody"></tbody></table></div><div class="abs-page"><button class="btn s" id="absCompactPrev">السابق</button><span id="absCompactPage"></span><button class="btn s" id="absCompactNext">التالي</button></div><p class="abs-meta">الحالات المنتهية مخفية افتراضياً؛ اختر منتهية وحدد السنة والأشهر لعرضها. تظهر الحالة إذا تداخلت مع أي شهر محدد.</p></details>`;const d=$('absCompactDetails');d.ontoggle=()=>{absView.open=d.open;};for(const [id,key,event] of [['absCompactType','type','change'],['absCompactStatus','status','change']]){const x=$(id);x.value=absView[key];x.addEventListener(event,()=>absViewSet(key,x.value));}const ns=$('absNoteSearch');ns.value=absView.noteQuery;ns.oninput=()=>absViewSet('noteQuery',ns.value);const inp=$('absCompactSearch'),opts=$('absPersonOptions');inp.value=absView.query;function showPeople(){opts.replaceChildren();const entries=[{id:'',label:'جميع الموظفين',search:''},...S.rows.map((r,i)=>({id:String(r.pid||'row:'+i),label:nm(r,i)+(absPerson(r).serial?' — '+absPerson(r).serial:''),search:absNorm(nm(r,i)+' '+(absPerson(r).serial||''))}))];const seen=new Set();for(const e of entries){if(seen.has(e.id)||e.id&&!e.search.includes(absNorm(inp.value)))continue;seen.add(e.id);const b=document.createElement('button');b.type='button';b.className='btn s';b.setAttribute('role','option');b.textContent=e.label;b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{absView.person=e.id;absView.query='';inp.value=e.id?e.label:'';opts.hidden=true;inp.setAttribute('aria-expanded','false');absView.page=0;drawCompactAbsRows();};opts.append(b);}opts.hidden=false;inp.setAttribute('aria-expanded','true');}if(absView.person){const i=S.rows.findIndex((r,i)=>String(r.pid||'row:'+i)===absView.person);if(i>=0)inp.value=nm(S.rows[i],i)+(absPerson(S.rows[i]).serial?' — '+absPerson(S.rows[i]).serial:'');}inp.onfocus=()=>{inp.select();showPeople();};inp.onclick=showPeople;inp.oninput=()=>{absView.person='';absViewSet('query',inp.value);showPeople();};inp.onblur=()=>{opts.hidden=true;inp.setAttribute('aria-expanded','false');};inp.onkeydown=e=>{if(e.key==='Escape'){opts.hidden=true;inp.setAttribute('aria-expanded','false');}if(e.key==='Enter'&&!opts.hidden){e.preventDefault();const b=opts.querySelectorAll('button');(b[1]||b[0])?.click();}};const mf=$('absMonthFilters');mf.hidden=absView.status!=='ended';$('absCompactStatus').addEventListener('change',()=>{mf.hidden=absView.status!=='ended';});const yr=$('absFilterYear');yr.value=absView.year;yr.onchange=()=>{if(yr.valueAsNumber>=1900&&yr.valueAsNumber<=9999)absViewSet('year',yr.valueAsNumber);else yr.value=absView.year;};const checks=Array.from(mf.querySelectorAll('[data-month]'));checks.forEach(c=>c.onchange=()=>absViewSet('months',checks.filter(x=>x.checked).map(x=>+x.dataset.month)));for(const [id,val] of [['absMonthsAll',true],['absMonthsNone',false]])$(id).onclick=()=>{checks.forEach(c=>c.checked=val);absViewSet('months',checks.filter(x=>x.checked).map(x=>+x.dataset.month));};$('absCompactPrev').onclick=()=>{absView.page--;drawCompactAbsRows();};$('absCompactNext').onclick=()=>{absView.page++;drawCompactAbsRows();};drawCompactAbsRows();}
+function filteredAbsEntries(today=annualToday(),all=visibleAbsEntries()){return all.filter(x=>(!absView.type||x.a.type===absView.type)&&(absView.status==='ended'?x.a.to<today&&absMonthMatch(x.a):x.a.to>=today&&(!absView.status||(absView.status==='active'?x.a.from<=today:x.a.from>today)))&&(!absView.person||String(x.r.pid||'row:'+x.i)===absView.person)&&(!absView.query||absNorm(nm(x.r,x.i)+' '+(absPerson(x.r).serial||'')).includes(absNorm(absView.query)))&&(!absView.noteQuery||absNorm(absenceNote(x.a)).includes(absNorm(absView.noteQuery))));}
+function drawCompactAbsRows(){const today=annualToday(),all=visibleAbsEntries(),active=all.filter(x=>x.a.from<=today&&x.a.to>=today).length;const count=$('absCompactCount');if(!count)return;count.textContent=`جارية: ${active} | قادمة: ${all.filter(x=>x.a.from>today).length}`;const rows=filteredAbsEntries(today,all);const pages=Math.max(1,Math.ceil(rows.length/8));absView.page=Math.max(0,Math.min(absView.page,pages-1));const body=$('absCompactBody');body.replaceChildren();for(const x of rows.slice(absView.page*8,absView.page*8+8)){const tr=document.createElement('tr');const vals=[nm(x.r,x.i),x.a.type,x.a.from,x.a.to,x.a.to<today?'منتهية':x.a.from<=today?'جارية':'قادمة',x.a.reminder?x.a.reminder.date+' '+x.a.reminder.time:'—',absenceNote(x.a)||'—'];vals.forEach((v,i)=>{const td=document.createElement('td');if(i===1){const tag=document.createElement('span');tag.className='abs-tag';tag.style.background=tc(v);tag.textContent=v;td.append(tag);}else td.textContent=v;if(i===6)td.className='abs-note-col'+(absenceNote(x.a)?'':' abs-note-empty');tr.append(td);});const td=document.createElement('td');td.className='abs-actions';for(const [label,fn] of [['✏ تعديل',()=>editAbs(x.i,x.j,x.k)],['📝 ملاحظة',()=>editAbsNoteOnly(x.r,x.a)],['✕ حذف',()=>{if(confirm('حذف الحالة المحددة؟')){if(x.k)removeCellAbs(x.i,x.k);else delAbs(x.i,x.j);}}]]){const b=document.createElement('button');b.className='btn s';b.textContent=label;b.onclick=fn;td.append(b);}tr.append(td);body.append(tr);}if(!rows.length){const tr=body.insertRow();const td=tr.insertCell();td.colSpan=8;td.textContent='لا توجد حالات مطابقة';} $('absCompactPage').textContent=`${absView.page+1} / ${pages} — ${rows.length} سجل`; $('absCompactPrev').disabled=absView.page===0;$('absCompactNext').disabled=absView.page>=pages-1;$('printVisibleAbs').disabled=!rows.length;}
+function drawCompactAbs(){const el=$('abl');el.innerHTML=`<details ${absView.open?'open':''} id="absCompactDetails"><summary>📋 الحالات الحالية والقادمة — <span id="absCompactCount"></span></summary><div class="abs-tools"><div class="abs-person-picker"><input id="absCompactSearch" autocomplete="off" placeholder="اختر موظفاً أو ابحث بالاسم أو الرقم" aria-label="بحث بالاسم أو رقم الموظف" role="combobox" aria-expanded="false" aria-controls="absPersonOptions"><div id="absPersonOptions" role="listbox" hidden></div></div><select id="absCompactType" aria-label="نوع الحالة"><option value="">جميع الحالات</option>${Object.keys(T).map(t=>'<option>'+esc(t)+'</option>').join('')}</select><select id="absCompactStatus" aria-label="حالة الإجازة"><option value="">الجارية والقادمة</option><option value="active">الجارية فقط</option><option value="future">القادمة فقط</option><option value="ended">منتهية</option></select><input id="absNoteSearch" type="search" placeholder="بحث في سبب الإجازة / الملاحظات" aria-label="بحث في الملاحظات"></div><div id="absMonthFilters" hidden><label>السنة <input id="absFilterYear" type="number" min="1900" max="9999"></label><div class="abs-months">${["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"].map((n,i)=>`<label><input type="checkbox" data-month="${i+1}" ${absView.months.includes(i+1)?"checked":""}> ${i+1} - ${n}</label>`).join("")}</div><button class="btn s" id="absMonthsAll">تحديد الكل</button> <button class="btn s" id="absMonthsNone">إلغاء الكل</button></div><div class="abs-scroll"><table><thead><tr><th>الموظف</th><th>النوع</th><th>من</th><th>إلى</th><th>الحالة</th><th>التنبيه</th><th>سبب الإجازة / الملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="absCompactBody"></tbody></table></div><div class="abs-page"><button class="btn p s" type="button" id="printVisibleAbs" onclick="printFilteredAbsCases()">🖨 طباعة الحالات</button><button class="btn s" id="absCompactPrev">السابق</button><span id="absCompactPage"></span><button class="btn s" id="absCompactNext">التالي</button></div><p class="abs-meta">الحالات المنتهية مخفية افتراضياً؛ اختر منتهية وحدد السنة والأشهر لعرضها. تظهر الحالة إذا تداخلت مع أي شهر محدد.</p></details>`;const d=$('absCompactDetails');d.ontoggle=()=>{absView.open=d.open;};for(const [id,key,event] of [['absCompactType','type','change'],['absCompactStatus','status','change']]){const x=$(id);x.value=absView[key];x.addEventListener(event,()=>absViewSet(key,x.value));}const ns=$('absNoteSearch');ns.value=absView.noteQuery;ns.oninput=()=>absViewSet('noteQuery',ns.value);const inp=$('absCompactSearch'),opts=$('absPersonOptions');inp.value=absView.query;function showPeople(){opts.replaceChildren();const entries=[{id:'',label:'جميع الموظفين',search:''},...S.rows.map((r,i)=>({id:String(r.pid||'row:'+i),label:nm(r,i)+(absPerson(r).serial?' — '+absPerson(r).serial:''),search:absNorm(nm(r,i)+' '+(absPerson(r).serial||''))}))];const seen=new Set();for(const e of entries){if(seen.has(e.id)||e.id&&!e.search.includes(absNorm(inp.value)))continue;seen.add(e.id);const b=document.createElement('button');b.type='button';b.className='btn s';b.setAttribute('role','option');b.textContent=e.label;b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{absView.person=e.id;absView.query='';inp.value=e.id?e.label:'';opts.hidden=true;inp.setAttribute('aria-expanded','false');absView.page=0;drawCompactAbsRows();};opts.append(b);}opts.hidden=false;inp.setAttribute('aria-expanded','true');}if(absView.person){const i=S.rows.findIndex((r,i)=>String(r.pid||'row:'+i)===absView.person);if(i>=0)inp.value=nm(S.rows[i],i)+(absPerson(S.rows[i]).serial?' — '+absPerson(S.rows[i]).serial:'');}inp.onfocus=()=>{inp.select();showPeople();};inp.onclick=showPeople;inp.oninput=()=>{absView.person='';absViewSet('query',inp.value);showPeople();};inp.onblur=()=>{opts.hidden=true;inp.setAttribute('aria-expanded','false');};inp.onkeydown=e=>{if(e.key==='Escape'){opts.hidden=true;inp.setAttribute('aria-expanded','false');}if(e.key==='Enter'&&!opts.hidden){e.preventDefault();const b=opts.querySelectorAll('button');(b[1]||b[0])?.click();}};const mf=$('absMonthFilters');mf.hidden=absView.status!=='ended';$('absCompactStatus').addEventListener('change',()=>{mf.hidden=absView.status!=='ended';});const yr=$('absFilterYear');yr.value=absView.year;yr.onchange=()=>{if(yr.valueAsNumber>=1900&&yr.valueAsNumber<=9999)absViewSet('year',yr.valueAsNumber);else yr.value=absView.year;};const checks=Array.from(mf.querySelectorAll('[data-month]'));checks.forEach(c=>c.onchange=()=>absViewSet('months',checks.filter(x=>x.checked).map(x=>+x.dataset.month)));for(const [id,val] of [['absMonthsAll',true],['absMonthsNone',false]])$(id).onclick=()=>{checks.forEach(c=>c.checked=val);absViewSet('months',checks.filter(x=>x.checked).map(x=>+x.dataset.month));};$('absCompactPrev').onclick=()=>{absView.page--;drawCompactAbsRows();};$('absCompactNext').onclick=()=>{absView.page++;drawCompactAbsRows();};drawCompactAbsRows();}
 const compactPriorPersons=renderPersons;renderPersons=function(){compactPriorPersons();drawCompactAbs();};
 let compactDay=annualToday();setInterval(()=>{const now=annualToday();if(now!==compactDay){compactDay=now;drawCompactAbsRows();}},30000);
 
@@ -1811,7 +1885,7 @@ function groupAsk(id='',start='',draft=null){syncAbsPeople();const old=groupPeri
  for(const k of ['grpStart','grpEnd','grpNoEnd','grpSearch','grpChoices']){const el=$(k);el.addEventListener('change',update);if(['grpStart','grpEnd','grpSearch'].includes(k))el.addEventListener('input',update);}
  update();
  $('grpSave').onclick=()=>{const d=read(),rows=d.selected.map(i=>S.rows[i]);if(!d.cs||(!$('grpNoEnd').checked&&!d.ce)||d.ce&&d.ce<d.cs)return alert('اختر تواريخ صحيحة');const hits=groupConflicts(id,start,rows,d);const commit=convert=>{try{applyGroupEdit(id,rows,d.name,d.k,d.cs,d.ce,start,d.note,convert);closeMenu();render();say('تم حفظ المجموعة مع الاحتفاظ بالدورات السابقة');}catch(e){alert(e.message);}};if(!hits.length){commit(false);return;}
- $('mbox').innerHTML=`<div class="t group-modal-head">⚠️ يوجد تعارض في فترة المجموعة</div><div class="group-modal-body"><p>الفترة الجديدة: ${esc(d.cs)} ← ${esc(d.ce||'بدون نهاية')}</p><p>📝 الملاحظات الجديدة: ${esc(d.note||'لا توجد ملاحظات')}</p>${hits.map(({r,x})=>`<div class="ab" style="display:block"><b>${esc(nameOf(r))} — ${esc(x.groupName||P[x.preset]?.n||'دورة')}</b><div>${esc(x.cs)} ← ${esc(x.ce||'بدون نهاية')}</div><div>📝 ملاحظات الدورة: ${esc(x.note||'لا توجد ملاحظات')}</div>${r.abs.filter(a=>a.from<=(d.ce||groupMaxDate)&&a.to>=d.cs&&a.from<=(x.ce||groupMaxDate)&&a.to>=x.cs).map(a=>`<div>${esc(a.type)} — ${esc(a.from)} ← ${esc(a.to)}<br>📝 ملاحظات الغياب: ${esc(absenceNote(a)||'لا توجد ملاحظات')}</div>`).join('')}</div>`).join('')}<p class="hint">${hits.some(({x})=>x.groupId)?'لا يمكن الانضمام إلى مجموعتين في اليوم نفسه. عدّل تواريخ المجموعة.':'يمكن تحويل الجزء المتداخل من الدورات الفردية إلى المجموعة مع حفظ الأيام الأخرى.'}</p></div><div class="group-modal-footer">${hits.every(({x})=>!x.groupId)?'<button class="btn p opt" id="grpConvert">تأكيد تحويل الأيام المتداخلة إلى المجموعة</button>':''}<div class="group-modal-actions"><button class="btn" id="grpBack">تعديل التواريخ أو الموظفين</button><button class="btn" onclick="closeMenu()">إلغاء</button></div></div>`;$('grpBack').onclick=()=>groupAsk(id,start,d);if($('grpConvert'))$('grpConvert').onclick=()=>commit(true);
+ $('mbox').innerHTML=`<div class="t group-modal-head">⚠️ يوجد تعارض في فترة المجموعة</div><div class="group-modal-body"><p>الفترة الجديدة: ${esc(d.cs)} ← ${esc(d.ce||'بدون نهاية')}</p><p>📝 الملاحظات الجديدة: ${esc(d.note||'لا توجد ملاحظات')}</p>${hits.map(({r,x})=>`<div class="ab" style="display:block"><b>${esc(nameOf(r))} — ${esc(x.groupName||P[x.preset]?.n||'دورة')}</b><div>${esc(x.cs)} ← ${esc(x.ce||'بدون نهاية')}</div><div>📝 ملاحظات الدورة: ${esc(x.note||'لا توجد ملاحظات')}</div>${r.abs.filter(a=>a.from<=(d.ce||groupMaxDate)&&a.to>=d.cs&&a.from<=(x.ce||groupMaxDate)&&a.to>=x.cs).map(a=>`<div>${esc(a.type)} — ${esc(a.from)} ← ${esc(a.to)}<br>📝 ملاحظات الإجازات: ${esc(absenceNote(a)||'لا توجد ملاحظات')}</div>`).join('')}</div>`).join('')}<p class="hint">${hits.some(({x})=>x.groupId)?'لا يمكن الانضمام إلى مجموعتين في اليوم نفسه. عدّل تواريخ المجموعة.':'يمكن تحويل الجزء المتداخل من الدورات الفردية إلى المجموعة مع حفظ الأيام الأخرى.'}</p></div><div class="group-modal-footer">${hits.every(({x})=>!x.groupId)?'<button class="btn p opt" id="grpConvert">تأكيد تحويل الأيام المتداخلة إلى المجموعة</button>':''}<div class="group-modal-actions"><button class="btn" id="grpBack">تعديل التواريخ أو الموظفين</button><button class="btn" onclick="closeMenu()">إلغاء</button></div></div>`;$('grpBack').onclick=()=>groupAsk(id,start,d);if($('grpConvert'))$('grpConvert').onclick=()=>commit(true);
  };$('menu').classList.add('on');}
 function groupDissolve(id,start=''){if(!confirm('فك المجموعة في هذه الفترة مع إبقاء دورات وسجلات الأعضاء؟'))return;for(const r of groupPeriodMembers(id,start))storeCyclePeriods(r,cyclePeriods(r).map(p=>p.groupId===id&&(!start||p.cs===start)?{...p,groupId:'',groupName:'',synchronized:false}:p));render();}
 function deleteGroupPeriods(id,start=''){
@@ -1842,15 +1916,15 @@ function groupDeleteAsk(id,start=''){
  if(!picked)return alert('المجموعة غير موجودة');
  const members=[...new Set(periods.flatMap(p=>p.rows))];
  $('mbox').className='wide';
- $('mbox').innerHTML='<div class="t">⚠️ حذف المجموعة</div><p><b>'+esc(picked.groupName||'مجموعة مناوبات')+'</b></p><p>عدد الأعضاء: '+members.length+' | عدد الفترات: '+periods.length+'</p><p>سيتم حذف تكليفات المجموعة والفترات المحددة من جدول المناوبات، وليس حذف الموظفين من قائمة الموظفين. تبقى سجلات الغياب والملاحظات والتنبيهات والدورات الأخرى والأرشيف محفوظة.</p><div class="pc">'+periods.map(p=>'<div style="padding:5px 0">'+esc(p.cs)+' ← '+esc(p.ce||'بدون نهاية')+' — '+p.rows.length+' موظف</div>').join('')+'</div><p class="hint">تُحذف تعديلات المناوبة الخاصة بالفترات المحذوفة فقط. يمكنك التراجع عن العملية في الجلسة الحالية.</p>'+(periods.length>1?'<button type="button" class="btn opt" id="groupDeletePeriod">حذف هذه الفترة فقط</button>':'')+'<button type="button" class="btn danger-confirm opt" id="groupDeleteAll">حذف المجموعة بالكامل</button><button type="button" class="btn opt" onclick="closeMenu()">إلغاء</button>';
- const commit=only=>{const n=deleteGroupPeriods(id,only?picked.cs:'');closeMenu();render();say(n?(only?'تم حذف فترة المجموعة':'تم حذف المجموعة بالكامل')+' مع الاحتفاظ ببيانات الموظفين وسجلات الغياب':'المجموعة غير موجودة');};
+ $('mbox').innerHTML='<div class="t">⚠️ حذف المجموعة</div><p><b>'+esc(picked.groupName||'مجموعة مناوبات')+'</b></p><p>عدد الأعضاء: '+members.length+' | عدد الفترات: '+periods.length+'</p><p>سيتم حذف تكليفات المجموعة والفترات المحددة من جدول المناوبات، وليس حذف الموظفين من قائمة الموظفين. تبقى سجلات الإجازات والملاحظات والتنبيهات والدورات الأخرى والأرشيف محفوظة.</p><div class="pc">'+periods.map(p=>'<div style="padding:5px 0">'+esc(p.cs)+' ← '+esc(p.ce||'بدون نهاية')+' — '+p.rows.length+' موظف</div>').join('')+'</div><p class="hint">تُحذف تعديلات المناوبة الخاصة بالفترات المحذوفة فقط. يمكنك التراجع عن العملية في الجلسة الحالية.</p>'+(periods.length>1?'<button type="button" class="btn opt" id="groupDeletePeriod">حذف هذه الفترة فقط</button>':'')+'<button type="button" class="btn danger-confirm opt" id="groupDeleteAll">حذف المجموعة بالكامل</button><button type="button" class="btn opt" onclick="closeMenu()">إلغاء</button>';
+ const commit=only=>{const n=deleteGroupPeriods(id,only?picked.cs:'');closeMenu();render();say(n?(only?'تم حذف فترة المجموعة':'تم حذف المجموعة بالكامل')+' مع الاحتفاظ ببيانات الموظفين وسجلات الإجازات':'المجموعة غير موجودة');};
  if($('groupDeletePeriod'))$('groupDeletePeriod').onclick=()=>commit(true);
  $('groupDeleteAll').onclick=()=>commit(false);
  $('menu').classList.add('on');
 }
 const groupPersonsPrior=renderPersons;renderPersons=function(){groupPersonsPrior();const cards=[...$('ord').children];S.rows.filter(r=>!r.absenceOnly).forEach((r,i)=>{if(r.groupId&&cards[i])cards[i].hidden=true;});$('groupPanel').innerHTML='<div class="person-group-actions"><button type="button" class="btn p" onclick="groupAsk()">+ إنشاء مجموعة مناوبات</button><button type="button" class="btn p" onclick="addRow()">+ إضافة شخص</button></div>'+groupPeriods().map(p=>`<div class="pc" data-group-id="${esc(p.groupId)}" data-group-start="${esc(p.cs)}"><b>${esc(p.groupName||'مجموعة مناوبات')} (${p.rows.length})</b><div>${esc(P[p.preset]?.n||'دورة مخصصة')} — ${esc(p.cs)} ← ${esc(p.ce||'بدون نهاية')}</div><div>${p.rows.map(r=>esc(nameOf(r))).join('، ')}</div>${p.note?'<div>📝 '+esc(p.note)+'</div>':''}<button class="btn s" onclick="groupAsk(this.closest('.pc').dataset.groupId,this.closest('.pc').dataset.groupStart)">تعديل المجموعة</button> <button class="btn s" onclick="groupDissolve(this.closest('.pc').dataset.groupId,this.closest('.pc').dataset.groupStart)">فك المجموعة</button> <button type="button" class="btn s group-delete-action" onclick="groupDeleteAsk(this.closest('.pc').dataset.groupId,this.closest('.pc').dataset.groupStart)">🗑 حذف المجموعة بالكامل</button></div>`).join('');};
 let scheduleMode='both';
-function printScheduleMode(mode){const merge=mode==='both'||mode==='groups';closeMenu();const old=scheduleMode;scheduleMode=mode;rawGroupRender=merge;try{renderTable()}finally{rawGroupRender=false;}if(!$('t').tBodies[0].rows.length){scheduleMode=old;renderTable();alert('لا توجد سجلات في هذا العرض');return;}const restore=()=>{scheduleMode=old;renderTable();};window.addEventListener('afterprint',restore,{once:true});try{if(merge)printMergedSchedule(restore);else doPrint(false)}catch(e){restore();}}
+function printScheduleMode(mode){showSchedulePrintOptions(mode);}
 const groupTablePrior=renderTable;renderTable=function(){groupTablePrior();const body=$('t').tBodies[0],active=S.rows.map((r,i)=>({r,i})).filter(x=>scheduleRowVisible(x.r)),trs=[...body.rows],days=Array.from({length:$('t').tHead.rows[0].cells.length-1},(_,j)=>iso(ms(S.start)+j*DAY));if(scheduleMode!=='single'){
  const groups=new Map();active.forEach((x,j)=>{x.tr=trs[j];x.periods=days.map(k=>x.r.absenceOnly?undefined:cycleAt(x.r,k));for(const p of x.periods){if(p?.groupId&&!groups.has(p.groupId))groups.set(p.groupId,{name:p.groupName,members:[]});}for(const id of new Set(x.periods.map(p=>p?.groupId).filter(Boolean)))groups.get(id).members.push(x);});body.replaceChildren();
  for(const [id,g] of groups){const a=g.members,tr=a[0].tr.cloneNode(true);tr.removeAttribute('data-note-row');tr.dataset.noteGroup=a.map(v=>v.i).join(',');tr.dataset.noteGroupId=id;tr.cells[0].innerHTML=(g.name?.trim()?'<b class="group-heading">'+esc(g.name)+'</b>':'')+a.map((v,z)=>'<div class="group-person">'+(z+1)+'. '+esc(nameOf(v.r))+'</div>').join('');days.forEach((k,j)=>{const td=tr.cells[j+1],values=a.map(v=>v.periods[j]?.groupId===id?v.tr.cells[j+1].textContent:'');td.className='';td.removeAttribute('style');td.removeAttribute('onclick');td.dataset.noteMembers=a.filter(v=>v.periods[j]?.groupId===id).map(v=>v.i).join(',');if(values.every(v=>v===values[0])){td.textContent=values[0];if(T[values[0]]){td.className='abs';td.style.background=tc(values[0]);}else if(values[0]===L)td.className='off';}else{td.className='group-mixed';td.innerHTML=values.map((v,z)=>'<div class="group-status '+(T[v]?'abs':v===L?'off':'')+'"'+(T[v]?' style="background:'+tc(v)+';color:white"':'')+'>'+(z+1)+'. '+esc(v)+'</div>').join('');}if(a.some(v=>v.periods[j]?.groupId===id))td.setAttribute('onclick',`groupCell('${id}','${k}')`);});body.append(tr);}
@@ -1862,7 +1936,7 @@ function groupCell(id,k){
  const rows=groupDayMembers(id,k);if(!rows.length)return;
  $('mbox').className='';
  $('mbox').innerHTML='<div class="t">تعديل مناوبات المجموعة — '+esc(k)+'</div>'+
- (swap.on?'<div class="hint">اختر الموظف للتبديل.</div>':'<button type="button" class="btn opt" id="groupDayAll">👥 تعديل مناوبة المجموعة بالكامل</button><div class="hint">أو اختر موظفاً لتعديل مناوبته أو غيابه فقط:</div>')+
+ (swap.on?'<div class="hint">اختر الموظف للتبديل.</div>':'<button type="button" class="btn opt" id="groupDayAll">👥 تعديل مناوبة المجموعة بالكامل</button><div class="hint">أو اختر موظفاً لتعديل مناوبته أو إجازته فقط:</div>')+
  rows.map(r=>`<button class="btn opt" onclick="openMenu(${S.rows.indexOf(r)},'${k}')">${esc(nameOf(r))} — ${esc(eff(r,k)||'بدون مناوبة')}${swapActiveAt(r,k).length?' ↔':''}</button>`).join('')+
  '<button class="btn opt" onclick="closeMenu()">إلغاء</button>';
  if(!swap.on)$('groupDayAll').onclick=()=>groupDayMenu(id,k);
@@ -1873,26 +1947,32 @@ function groupDayMenu(id,k){
  const absent=rows.filter(r=>findAbs(r,k)||T[eff(r,k)]).length;
  $('mbox').className='';
  $('mbox').innerHTML='<div class="t">👥 المجموعة بالكامل — '+esc(k)+'</div><p class="hint">التعديل لهذا اليوم فقط. لا تتغير الدورة الأصلية أو بقية الأيام.'+
- (absent?' سيتم استثناء '+absent+' من الأعضاء لديهم غياب مسجل في هذا اليوم.':'')+'</p>'+
+ (absent?' سيتم استثناء '+absent+' من الأعضاء لديهم إجازة مسجلة في هذا اليوم.':'')+'</p>'+
  DAY_SHIFTS.map((v,i)=>`<button type="button" class="btn opt" id="groupDayShift${i}">${esc(v)}</button>`).join('')+
- (rows.some(r=>groupDayOverride(r,k)||temporaryOnDate(r,k))?'<button type="button" class="btn opt" id="groupDayReset">↩ إرجاع المجموعة للدورة الأصلية</button>':'')+
+ (rows.some(r=>groupDayOverride(r,k)||temporaryOnDate(r,k)||activeDayNote(r,k))?'<button type="button" class="btn opt" id="groupDayReset">↩ إرجاع المجموعة للدورة الأصلية</button>':'')+
  '<button type="button" class="btn opt" id="groupDayBack">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';
  DAY_SHIFTS.forEach((v,i)=>{$('groupDayShift'+i).disabled=absent===rows.length;$('groupDayShift'+i).onclick=()=>groupDayPick(id,k,v);});
  if($('groupDayReset'))$('groupDayReset').onclick=()=>groupDayPick(id,k,'');
  $('groupDayBack').onclick=()=>groupCell(id,k);
  $('menu').classList.add('on');
 }
-function groupDayPick(id,k,v){
+function groupDayPick(id,k,v,confirmedNote){
  if(v&&!DAY_SHIFTS.includes(v))return;
  const rows=groupDayMembers(id,k);if(!rows.length)return closeMenu();
+ if(v&&confirmedNote===undefined){
+  const available=rows.filter(r=>!findAbs(r,k)&&!T[eff(r,k)]);
+  const notes=[...new Set(available.map(r=>r.dayNotes?.[k]?.note||''))];
+  return openDayNoteEditor('المجموعة بالكامل — '+available.length+' موظف',{type:v,from:k,to:k,note:notes.length===1?notes[0]:''},note=>groupDayPick(id,k,v,note),()=>groupDayMenu(id,k),'ملاحظة مناوبة المجموعة',notes.length>1);
+ }
  let skipped=0;
  for(const r of rows){
-  if(!v){clearGroupDayOverride(r,k);clearSwapTemp(r,k);continue;}
+  if(!v){clearDayNote(r,k);clearGroupDayOverride(r,k);clearSwapTemp(r,k);continue;}
   if(findAbs(r,k)||T[eff(r,k)]){skipped++;continue;}
+  if(confirmedNote!==null)storeDayNote(r,k,v,confirmedNote||'');else if(r.dayNotes?.[k])r.dayNotes[k].type=v;
   setDayShiftOverride(r,k,v);
  }
  closeMenu();render();
- say(v?'تم تعديل مناوبة '+(rows.length-skipped)+' من أعضاء المجموعة في '+fmt(k)+(skipped?' — مع إبقاء غياب '+skipped+' من الأعضاء':''):'تم إرجاع مناوبات المجموعة في '+fmt(k)+' إلى الدورة الأصلية مع إبقاء الغياب');
+ say(v?'تم تعديل مناوبة '+(rows.length-skipped)+' من أعضاء المجموعة في '+fmt(k)+(skipped?' — مع إبقاء إجازات '+skipped+' من الأعضاء':''):'تم إرجاع مناوبات المجموعة في '+fmt(k)+' إلى الدورة الأصلية مع إبقاء الإجازات');
 }
 let rawGroupRender=false;
 const compactGroupRender=renderTable;
@@ -1913,11 +1993,159 @@ renderTable=function(){
   tracks.forEach((track,i)=>track.forEach((value,j)=>{if(used[i][j])return;let end=i+1;while(end<names.length&&tracks[end][j]===value&&signatures[end][j]===signatures[i][j])end++;for(let k=i;k<end;k++)used[k][j]=true;const td=mergedDayCell({value,count:1});td.rowSpan=end-i;td.dataset.noteDate=iso(ms(S.start)+j*DAY);td.dataset.noteMembers=memberIndices.slice(i,end).filter(v=>(days[j].dataset.noteMembers||'').split(',').includes(String(v))).join(',');td.className='screen-group-day'+(T[value]?' abs':value===L?' off':'');if(T[value])td.textContent=Array.from({length:end-i},(_,k)=>i+k+1).join('، ')+'. '+value;const click=days[j].getAttribute('onclick');if(click&&td.dataset.noteMembers)td.setAttribute('onclick',click);rows[i].append(td);}));row.remove();
  }
 };
-/* ملاحظات الغياب: النص يبقى في سجل الغياب، والجدول يعرض علامة فقط. */
+/* ملاحظات الإجازات والمناوبات */
+// Today's date is local to the browser. No assignments or archive entries are changed.
+function ensureTodayPeriod(){
+ const k=annualToday();if(k>=S.start&&k<=S.end)return false;
+ const d=new Date(ms(k));S.start=iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1));S.end=iso(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));return true;
+}
+function markTodayColumn(){
+ const k=annualToday(),table=$('t'),header=table.querySelector('th[data-calendar-date="'+k+'"]');
+ table.querySelectorAll('.schedule-today').forEach(x=>{x.classList.remove('schedule-today');if(x.getAttribute('aria-current')==='date')x.removeAttribute('aria-current');});
+ if(!header)return;
+ header.classList.add('schedule-today');header.setAttribute('aria-current','date');header.title=k+' — اليوم';
+ const weekday=table.tHead.rows[0].cells[header.cellIndex];if(weekday)weekday.classList.add('schedule-today');
+ table.querySelectorAll('td[data-note-date="'+k+'"]').forEach(x=>x.classList.add('schedule-today'));
+}
+function jumpToToday(explicit=false){
+ if(explicit&&ensureTodayPeriod())render();
+ markTodayColumn();
+ const table=$('t'),wrap=table.closest('.wrap'),h=table.querySelector('th[data-calendar-date="'+annualToday()+'"]');
+ if(!wrap||!h)return;
+ // Use logical RTL distance from the first date, independent of sticky-name scroll position.
+ const first=table.tHead.rows[1].cells[1],delta=first.offsetLeft+first.offsetWidth-h.offsetLeft-h.offsetWidth;
+ if(Number.isFinite(delta)){wrap.scrollLeft=-Math.max(0,delta);}
+ if(explicit&&typeof wrap.scrollIntoView==='function')wrap.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+}
+// Layout after all UI enhancers have run. The initial render has already selected today's month if needed.
+// Initial navigation runs after the final UI enhancer at the bottom of the page.
+
+// Ordinary shifts have their own per-person/date note. They never become an actual leave.
+function clearDayNote(r,k){if(r.dayNotes){delete r.dayNotes[k];if(!Object.keys(r.dayNotes).length)delete r.dayNotes;}}
+function storeDayNote(r,k,type,note){
+ note=String(note||'').trim();if(!note){clearDayNote(r,k);return;}
+ (r.dayNotes||={})[k]={type,from:k,to:k,note};
+}
+function activeDayNote(r,k){
+ const a=r.dayNotes?.[k];return a&&absenceNote(a)&&DAY_SHIFTS.includes(a.type)&&scheduleDayValue(r,k)===a.type&&!findAbs(r,k)?a:null;
+}
+function openDayNoteEditor(name,a,onSave,onCancel=closeMenu,title='ملاحظة المناوبة',multiple=false){
+ hideAbsNoteTooltip();$('mbox').className='wide';
+ $('mbox').innerHTML=`<div class="t">📝 ${esc(title)}</div><b>${esc(name)}</b><p>${esc(a.type)} — ${esc(a.from)}</p><label class="f">الملاحظة (اختياري)<textarea id="dayNoteInput" class="abs-note-input" rows="4" placeholder="اكتب ملاحظة المناوبة..."></textarea></label><small class="abs-note-hint">تظهر العلامة في هذا اليوم فقط، ولا يظهر النص في طباعة الجدول.</small>${multiple?'<p class="hint">للأعضاء ملاحظات مختلفة. اكتب ملاحظة موحدة أو احتفظ بملاحظاتهم الحالية.</p><button id="keepGroupNotes" class="btn opt">حفظ المناوبة مع إبقاء الملاحظات الحالية</button>':''}<button type="button" class="btn p opt" id="dayNoteSave">✓ حفظ</button><button type="button" class="btn opt" id="dayNoteCancel">إلغاء</button>`;
+ $('dayNoteInput').value=absenceNote(a);
+ $('dayNoteSave').onclick=()=>onSave($('dayNoteInput').value.trim());
+ $('dayNoteCancel').onclick=onCancel;
+ if($('keepGroupNotes'))$('keepGroupNotes').onclick=()=>onSave(null);
+ $('menu').classList.add('on');
+}
+function editDayNote(r,k,onCancel=closeMenu,onSaved=null){
+ if(!S.rows.includes(r))return closeMenu();
+ const v=scheduleDayValue(r,k);if(!DAY_SHIFTS.includes(v)||findAbs(r,k))return alert('لم تعد المناوبة موجودة في هذا اليوم');
+ const draft={type:v,from:k,to:k,note:activeDayNote(r,k)?.note||''};
+ openDayNoteEditor(nm(r,S.rows.indexOf(r)),draft,note=>{
+  if(!S.rows.includes(r)||scheduleDayValue(r,k)!==v||findAbs(r,k))return closeMenu();
+  const changed=note!==draft.note;if(changed){storeDayNote(r,k,v,note);render();say('تم حفظ الملاحظة');}closeMenu();if(onSaved)onSaved();
+ },onCancel,'تعديل ملاحظة المناوبة');
+}
+
+// All filtered records, even when the visible compact table is paginated.
+function printFilteredAbsCases(){
+ const today=annualToday(),items=filteredAbsEntries(today);
+ if(!items.length)return alert('لا توجد حالات مطابقة للطباعة');
+ const context=({active:'الجارية فقط',future:'القادمة فقط',ended:'المنتهية','':'الجارية والقادمة'})[absView.status]||'جميع الحالات';
+ const filters=[context,absView.person?'الموظف: '+nm(items[0].r,items[0].i):'',absView.type,absView.status==='ended'?absView.year+' — '+absView.months.map(m=>MN[m-1]).join('، '):'',absView.query?'بحث: '+absView.query:'',absView.noteQuery?'بحث الملاحظات: '+absView.noteQuery:''].filter(Boolean);
+ const root=document.createElement('div');root.dir='rtl';
+ const page=document.createElement('section');page.className='report-page filtered-cases-report';
+ const headers=['م','الموظف','النوع','من','إلى','عدد أيام الإجازة','الحالة','التنبيه','الملاحظات'];
+ const rows=items.map(({r,i,a},n)=>[n+1,nm(r,i),a.type,a.from,a.to,absencePrintDayLabel((ms(a.to)-ms(a.from))/DAY+1),a.to<today?'منتهية':a.from<=today?'جارية':'قادمة',a.reminder?a.reminder.date+' '+a.reminder.time:'—',absenceNote(a)||'—']);
+ page.innerHTML='<h2>طباعة حالات الإجازات</h2><p class="report-filter-label">'+esc(filters.join(' | '))+' — '+items.length+' سجل</p>'+reportTable(headers,rows,'filtered-cases-table');
+ root.append(page);showStablePrintPreview(root,'landscape',null);printStableReport();
+}
+
+// Build a print snapshot, restore the actual schedule immediately, and keep the snapshot
+// mounted until the user closes it. This avoids iOS Safari's premature afterprint cleanup.
+function schedulePrintSnapshot(mode,orientation){
+ const old=scheduleMode,oldRaw=rawGroupRender,wrap=$('t').closest('.wrap'),oldScroll=wrap?.scrollLeft||0;
+ try{
+  scheduleMode=mode;rawGroupRender=true;renderTable();
+  if(!$('t').tBodies[0].rows.length)return null;
+  const root=document.createElement('div');root.dir='rtl';root.className='print-ready-layout';
+  const section=buildMergedScheduleSection(orientation==='portrait'?11:16);
+  if(orientation==='portrait'){
+   for(const table of section.querySelectorAll('table')){
+    const cols=[...table.querySelectorAll('col')],count=cols.length-1;
+    if(count>0){cols[0].style.width='24%';cols.slice(1).forEach(c=>c.style.width=(76/count)+'%');}
+   }
+  }
+  root.append(section);
+  root.querySelectorAll('.noprint').forEach(x=>x.remove());
+  root.querySelectorAll('.schedule-today,.warn,.sw,.swap-picked,.swap-marked').forEach(x=>x.classList.remove('schedule-today','warn','sw','swap-picked','swap-marked'));
+  return root;
+ }finally{
+  scheduleMode=old;rawGroupRender=oldRaw;renderTable();if(wrap)wrap.scrollLeft=oldScroll;
+ }
+}
+function showSchedulePrintOptions(mode){
+ $('mbox').className='';$('mbox').innerHTML=`<div class="t">اتجاه ورقة الطباعة</div><p class="hint">يُجهّز الجدول ويُقسّم حسب الاتجاه قبل فتح الطباعة.</p><button class="btn opt" id="schedulePrintLandscape">▰ أفقي (Landscape)</button><button class="btn opt" id="schedulePrintPortrait">▯ عمودي (Portrait)</button><button class="btn opt" onclick="askOpt('print')">رجوع</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>`;
+ for(const [id,orientation] of [['schedulePrintLandscape','landscape'],['schedulePrintPortrait','portrait']])$(id).onclick=()=>openSchedulePrintPreview(mode,orientation);
+ $('menu').classList.add('on');
+}
+function openSchedulePrintPreview(mode,orientation){
+ const root=schedulePrintSnapshot(mode,orientation);if(!root){closeMenu();return alert('لا توجد سجلات في هذا العرض');}
+ closeMenu();showStablePrintPreview(root,orientation,mode);
+}
+let stablePrintJob=null;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stablePrintJob&&!$('menu').classList.contains('on')){e.preventDefault();closeStablePrintPreview();}});
+function showStablePrintPreview(root,orientation,mode){
+ closeStablePrintPreview();closeMenu();
+ let target=$('reportPrint');if(!target){target=document.createElement('div');target.id='reportPrint';document.body.append(target);}
+ const toolbar=document.createElement('div');toolbar.className='stable-print-toolbar noprint';
+ toolbar.innerHTML='<b>معاينة الطباعة — '+(orientation==='portrait'?'عمودي':'أفقي')+'</b><div class="stable-print-actions"><button class="btn p" type="button" id="stablePrintNow">🖨 طباعة</button>'+(mode?'<button class="btn" type="button" id="stablePrintRotate">تغيير الاتجاه</button><button class="btn" type="button" id="stablePrintPdf">PDF للطباعة</button>':'')+'<button class="btn" type="button" id="stablePrintClose">رجوع</button></div><small id="stablePrintMessage" role="status"></small>';
+ root.classList.add('stable-print-document',orientation);
+ const style=document.createElement('style');style.id='stablePrintPage';style.textContent='@page{size:A4 '+orientation+';margin:8mm}';document.head.append(style);
+ stablePrintJob={root,orientation,mode,style};
+ target.replaceChildren(toolbar,root);
+ document.body.classList.add('report-mode','stable-print-preview');
+ $('stablePrintNow').onclick=printStableReport;
+ $('stablePrintClose').onclick=closeStablePrintPreview;
+ if(mode){$('stablePrintRotate').onclick=()=>openSchedulePrintPreview(mode,orientation==='portrait'?'landscape':'portrait');$('stablePrintPdf').onclick=()=>saveStablePrintPdf();}
+ target.scrollTop=0;
+}
+function closeStablePrintPreview(){
+ if(!stablePrintJob)return;
+ stablePrintJob.style.remove();stablePrintJob=null;
+ document.body.classList.remove('report-mode','stable-print-preview');
+ $('reportPrint')?.replaceChildren();
+}
+function printStableReport(){if(!stablePrintJob)return;try{void $('reportPrint').offsetHeight;window.print();}catch(e){$('stablePrintMessage').textContent='تعذرت الطباعة. استخدم PDF للطباعة إذا كان متاحاً.';}}
+async function saveStablePrintPdf(){
+ const job=stablePrintJob;if(!job||!job.mode)return;
+ const btn=$('stablePrintPdf'),status=$('stablePrintMessage');btn.disabled=true;status.textContent='جاري إعداد ملف PDF…';
+ let box,cover;
+ try{
+  const name='schedule-'+S.start+'-'+job.orientation+'.pdf',handle=await chooseSave(name,'application/pdf');
+  await loadLib(()=>window.html2canvas,['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js']);
+  await loadLib(()=>window.jspdf,['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+  const portrait=job.orientation==='portrait',doc=new jspdf.jsPDF({orientation:job.orientation,unit:'mm',format:'a4'}),pw=portrait?210:297,ph=portrait?297:210;
+  const title=job.root.querySelector('h2').textContent,blocks=[...job.root.querySelectorAll('.merged-print-block')];
+  box=document.createElement('div');box.className='print-ready-layout pdf-snapshot';box.style.cssText='position:fixed;top:0;left:0;width:'+(portrait?740:1060)+'px;background:#fff;color:#111;z-index:99998;';document.body.append(box);
+  cover=document.createElement('div');cover.className='pdf-progress-cover';cover.textContent='جاري تجهيز صفحات PDF…';document.body.append(cover);
+  for(const [index,block] of blocks.entries()){
+   const page=document.createElement('section');page.className='report-page merged-schedule-report';const h=document.createElement('h2');h.textContent=title;page.append(h,block.cloneNode(true));box.replaceChildren(page);
+   const canvas=await html2canvas(page,{scale:2,backgroundColor:'#fff',windowWidth:portrait?760:1080});
+   const maxW=pw-16,maxH=ph-16,r=Math.min(maxW/canvas.width,maxH/canvas.height),w=canvas.width*r,height=canvas.height*r;
+   if(index)doc.addPage();doc.addImage(canvas.toDataURL('image/png'),'PNG',(pw-w)/2,8,w,height);
+  }
+  await finishSave(handle,doc.output('blob'),name);
+  if(stablePrintJob===job)status.textContent='تم تجهيز الملف. افتحه من التنزيلات واطبعه بالاتجاه المختار.';
+ }catch(e){if(stablePrintJob===job)status.textContent=e.name==='AbortError'?'تم إلغاء الحفظ':'تعذر تجهيز PDF. تأكد من الاتصال بالإنترنت أو استخدم الطباعة.';}
+ finally{box?.remove();cover?.remove();if(stablePrintJob===job)btn.disabled=false;}
+}
+
 function absenceNote(a){return typeof a?.note==='string'?a.note.trim():'';}
-function openAbsNoteEditor(r,a,onSave,onCancel=closeMenu,title='تعديل ملاحظة الغياب'){
+function openAbsNoteEditor(r,a,onSave,onCancel=closeMenu,title='تعديل ملاحظة الإجازة'){
  hideAbsNoteTooltip();
- $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">📝 ${esc(title)}</div><b>${esc(nm(r,S.rows.indexOf(r)))}</b><p>${esc(a.type)} — ${esc(a.from)}${a.to!==a.from?' ← '+esc(a.to):''}</p><label class="f">سبب الغياب / الملاحظات (اختياري)<textarea id="absNoteModalInput" class="abs-note-input" rows="4" placeholder="اكتب سبب الغياب هنا..."></textarea></label><small class="abs-note-hint">لن يظهر نص الملاحظة في جدول المناوبات أو طباعته. يمكن تركها فارغة.</small><button class="btn p opt" id="absNoteModalSave">✓ ${title==='إضافة حالة غياب'?'حفظ الحالة':'حفظ الملاحظة'}</button><button class="btn opt" id="absNoteModalCancel">إلغاء</button>`;
+ $('mbox').className='wide';$('mbox').innerHTML=`<div class="t">📝 ${esc(title)}</div><b>${esc(nm(r,S.rows.indexOf(r)))}</b><p>${esc(a.type)} — ${esc(a.from)}${a.to!==a.from?' ← '+esc(a.to):''}</p><label class="f">سبب الإجازة / الملاحظات (اختياري)<textarea id="absNoteModalInput" class="abs-note-input" rows="4" placeholder="اكتب سبب الإجازة هنا..."></textarea></label><small class="abs-note-hint">لن يظهر نص الملاحظة في جدول المناوبات أو طباعته. يمكن تركها فارغة.</small><button class="btn p opt" id="absNoteModalSave">✓ ${title==='إضافة حالة إجازة'?'حفظ الحالة':'حفظ الملاحظة'}</button><button class="btn opt" id="absNoteModalCancel">إلغاء</button>`;
  $('absNoteModalInput').value=absenceNote(a);$('absNoteModalSave').onclick=()=>onSave($('absNoteModalInput').value.trim());$('absNoteModalCancel').onclick=onCancel;$('menu').classList.add('on');
 }
 function editAbsNoteOnly(r,a,onCancel=closeMenu,onSaved=null){
@@ -1953,6 +2181,7 @@ function noteEntries(indices,date,scope=null){
    for(let m=ms(from);m<=ms(to);m+=DAY){const k=iso(m);if(belongs(k)&&scheduleDayValue(r,k)===a.type&&findAbs(r,k)===a){matched=true;break;}}
    if(matched)out.push({r,a,i});
   }
+  if(date&&belongs(date)){const a=activeDayNote(r,date);if(a)out.push({r,a,i,day:true});}
  }
  return out.sort((x,y)=>x.i-y.i||x.a.from.localeCompare(y.a.from));
 }
@@ -1966,20 +2195,20 @@ function noteDetailsHTML(entries,editable=false){
 const absNoteTooltip=document.createElement('div');absNoteTooltip.id='absNoteTooltip';absNoteTooltip.className='noprint';absNoteTooltip.setAttribute('role','tooltip');absNoteTooltip.hidden=true;document.body.append(absNoteTooltip);
 let absNoteHoverTarget=null;
 function hideAbsNoteTooltip(){absNoteHoverTarget=null;absNoteTooltip.hidden=true;absNoteTooltip.replaceChildren();}
-function showAbsNoteTooltip(entries,event){if(!entries.length||$('menu').classList.contains('on'))return;absNoteHoverTarget=event.currentTarget;absNoteTooltip.innerHTML='<b>📝 ملاحظات الغياب</b>'+noteDetailsHTML(entries);absNoteTooltip.hidden=false;moveAbsNoteTooltip(event);}
+function showAbsNoteTooltip(entries,event){if(!entries.length||$('menu').classList.contains('on'))return;absNoteHoverTarget=event.currentTarget;absNoteTooltip.innerHTML='<b>📝 الملاحظات</b>'+noteDetailsHTML(entries);absNoteTooltip.hidden=false;moveAbsNoteTooltip(event);}
 function moveAbsNoteTooltip(e){if(absNoteTooltip.hidden)return;const w=absNoteTooltip.offsetWidth,h=absNoteTooltip.offsetHeight;absNoteTooltip.style.left=Math.max(6,Math.min(e.clientX+14,innerWidth-w-8))+'px';absNoteTooltip.style.top=Math.max(6,Math.min(e.clientY+14,innerHeight-h-8))+'px';}
 function showAbsNoteDetails(entries){
  hideAbsNoteTooltip();
  // Only live records from the selected employee/day are editable; never use a matched name.
- const live=entries.filter(({r,a})=>S.rows.includes(r)&&r.abs.includes(a)).map(({r,a})=>({r,a,i:S.rows.indexOf(r)}));
+ const live=entries.filter(({r,a,day})=>S.rows.includes(r)&&(day?activeDayNote(r,a.from)===a:r.abs.includes(a))).map(({r,a,day})=>({r,a,day,i:S.rows.indexOf(r)}));
  if(!live.length){closeMenu();return;}
  const box=$('mbox');
  box.className='wide';
- box.innerHTML='<div class="t">📝 ملاحظات الغياب</div>'+noteDetailsHTML(live,true)+'<button class="btn opt" onclick="closeMenu()">إغلاق</button>';
+ box.innerHTML='<div class="t">📝 الملاحظات</div>'+noteDetailsHTML(live,true)+'<button class="btn opt" onclick="closeMenu()">إغلاق</button>';
  const back=()=>showAbsNoteDetails(live);
  box.querySelectorAll('[data-note-edit]').forEach(b=>{
-  const {r,a}=live[Number(b.dataset.noteEdit)];
-  b.onclick=()=>editAbsNoteOnly(r,a,back,back);
+  const {r,a,day}=live[Number(b.dataset.noteEdit)];
+  b.onclick=()=>day?editDayNote(r,a.from,back,()=>{const fresh=activeDayNote(r,a.from);showAbsNoteDetails([...live.filter(x=>x!==live[Number(b.dataset.noteEdit)]),...(fresh?[{r,a:fresh,day:true}]:[])]);}):editAbsNoteOnly(r,a,back,back);
  });
  $('menu').classList.add('on');
 }
@@ -1987,7 +2216,7 @@ let absNoteIgnoreReleaseClick=false;
 document.addEventListener('pointerdown',()=>{absNoteIgnoreReleaseClick=false;},true);
 document.addEventListener('click',e=>{if(absNoteIgnoreReleaseClick){absNoteIgnoreReleaseClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
 function decorateAbsNote(target,entries){if(!entries.length)return;
- const b=document.createElement('button');b.type='button';b.className='absence-note-icon noprint';b.setAttribute('aria-label','عرض وتعديل ملاحظات الغياب');b.title='عرض وتعديل ملاحظات الغياب';b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3zM10 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>';b.onclick=e=>{e.stopPropagation();showAbsNoteDetails(entries);};target.append(b);
+ const b=document.createElement('button');b.type='button';b.className='absence-note-icon noprint';b.setAttribute('aria-label','عرض وتعديل الملاحظات');b.title='عرض وتعديل الملاحظات';b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3zM10 1.5v3h3M5.5 8h5M5.5 11h5"/></svg>';b.onclick=e=>{e.stopPropagation();showAbsNoteDetails(entries);};target.append(b);
  target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showAbsNoteTooltip(entries,e);});target.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(absNoteTooltip.hidden)showAbsNoteTooltip(entries,e);else moveAbsNoteTooltip(e);}});target.addEventListener('pointerleave',hideAbsNoteTooltip);
  // Touch hold: cancel on scrolling/movement, and keep normal cell tap for shift changes.
  let timer=null,x=0,y=0,held=false;const clear=()=>{clearTimeout(timer);timer=null;};
@@ -2064,16 +2293,17 @@ renderTable=function(){
  }
  decorateSwapCells();
  decorateTableOrderControls();
+ markTodayColumn();
 };
 window.addEventListener('scroll',()=>{if(absNoteHoverTarget&&!absNoteHoverTarget.matches(':hover'))hideAbsNoteTooltip();},true);window.addEventListener('resize',hideAbsNoteTooltip);window.addEventListener('beforeprint',hideAbsNoteTooltip);
 
-applyTheme();render();annualDraw();remFields();remRefresh(true);setInterval(()=>remRefresh(true),30000);
+applyTheme();ensureTodayPeriod();render();annualDraw();remFields();remRefresh(true);setInterval(()=>remRefresh(true),30000);
 
 
 function mergedRuns(values){const runs=[];for(const v of values){const last=runs[runs.length-1];if(last&&last.value===v)last.count++;else runs.push({value:v,count:1});}return runs;}
 function mergedDayCell(run){const td=document.createElement('td');td.colSpan=run.count;td.textContent=run.value;td.className='merged-day';if(T[run.value]){td.style.background=tc(run.value);td.style.color='white';}else if(run.value===L)td.style.color='#d81b4a';return td;}
-function buildMergedScheduleSection(){
- const src=$('t'), total=src.tHead.rows[0].cells.length-1; const tables=[]; for(let offset=0;offset<total;offset+=16){const count=Math.min(16,total-offset),table=src.cloneNode(true);table.removeAttribute('id');table.classList.add('merged-print-table'); for(const row of table.rows){[...row.cells].slice(1).forEach((cell,i)=>{if(i<offset||i>=offset+count)cell.remove();});} table.dataset.period=iso(ms(S.start)+offset*DAY)+' — '+iso(ms(S.start)+(offset+count-1)*DAY);
+function buildMergedScheduleSection(maxDays=16){
+ const src=$('t'), total=src.tHead.rows[0].cells.length-1; const tables=[]; for(let offset=0;offset<total;offset+=maxDays){const count=Math.min(maxDays,total-offset),table=src.cloneNode(true);table.removeAttribute('id');table.classList.add('merged-print-table'); for(const row of table.rows){[...row.cells].slice(1).forEach((cell,i)=>{if(i<offset||i>=offset+count)cell.remove();});} table.dataset.period=iso(ms(S.start)+offset*DAY)+' — '+iso(ms(S.start)+(offset+count-1)*DAY);
  const cols=document.createElement('colgroup');const nameCol=document.createElement('col');nameCol.style.width='16%';cols.append(nameCol);for(let i=0;i<count;i++){const c=document.createElement('col');c.style.width=(84/count)+'%';cols.append(c);}table.prepend(cols);
  for(const row of [...table.tBodies[0].rows]){
   const days=[...row.cells].slice(1), members=row.cells[0].querySelectorAll('.group-person').length;
@@ -2112,7 +2342,7 @@ const btn=ui.querySelector('#quickNavBtn'),top=ui.querySelector('#quickTopBtn'),
 const close=()=>{panel.hidden=true;btn.setAttribute('aria-expanded','false')};
 const land=()=>document.body.classList.contains('land');
 const jump=target=>{if(!target)return;const d=target.querySelector('details');if(d)d.open=true;close();if(land()){inner.scrollTo({top:target.offsetTop-inner.offsetTop,behavior:'smooth'})}else target.scrollIntoView({behavior:'smooth',block:'start'});};
-for(const [label,id] of [['📅 المناوبات','cap'],['👥 الأشخاص والدورات','ord'],['🩺 الغياب','ap'],['📇 الموظفون','dirEdit'],['🗂 الأرشيف','arList']]){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=()=>jump(document.getElementById(id)?.closest('.card'));panel.append(b)}
+for(const [label,id] of [['📅 المناوبات','cap'],['👥 الأشخاص والدورات','ord'],['🩺 الإجازات','ap'],['📇 الموظفون','dirEdit'],['🗂 الأرشيف','arList']]){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=()=>jump(document.getElementById(id)?.closest('.card'));panel.append(b)}
 btn.onclick=()=>{if(!panel.hidden)return close();if(typeof remHide==='function'&&!document.getElementById('remPopup').hidden)remHide();panel.hidden=false;btn.setAttribute('aria-expanded','true')};
 top.onclick=()=>{close();(land()?inner:window).scrollTo({top:0,behavior:'smooth'})};
 const refresh=()=>{top.hidden=land()?inner.scrollTop<cap.offsetTop+cap.offsetHeight-inner.offsetTop:cap.getBoundingClientRect().bottom>0};
@@ -2143,8 +2373,9 @@ const previousRender=render;render=function(){const result=previousRender.apply(
   if(countRows(a)!==countRows(b))return countRows(b)>countRows(a)?'إضافة شخص إلى المناوبات':'إزالة شخص من المناوبات';
   if(!equal(a.swapLog,b.swapLog)){const x=(a.swapLog||[]).length,y=(b.swapLog||[]).length;return y>x?'تبديل مناوبات بين موظفين':y<x?'حذف سجل تبديل':'تحديث أو إلغاء تبديل المناوبات';}
   if(!equal(a.rows,b.rows)){
-   if(countAbs(a)!==countAbs(b))return countAbs(b)>countAbs(a)?'إضافة أو تقسيم حالة غياب':'حذف أو دمج حالة غياب';
-   if(!equal(a.rows.map(r=>r.abs),b.rows.map(r=>r.abs)))return 'تعديل حالة غياب أو ملاحظة أو تنبيه';
+   if(countAbs(a)!==countAbs(b))return countAbs(b)>countAbs(a)?'إضافة أو تقسيم حالة إجازة':'حذف أو دمج حالة إجازة';
+   if(!equal(a.rows.map(r=>r.dayNotes),b.rows.map(r=>r.dayNotes)))return 'تعديل ملاحظة المناوبة';
+   if(!equal(a.rows.map(r=>r.abs),b.rows.map(r=>r.abs)))return 'تعديل حالة إجازة أو ملاحظة أو تنبيه';
    if(!equal(a.rows.map(r=>[r.ov,r.groupDayOv,r.swapTemp]),b.rows.map(r=>[r.ov,r.groupDayOv,r.swapTemp])))return 'تغيير أو تبديل حالة في الجدول';
    if(!equal(a.rows.map(r=>[r.groupId,r.groupName]),b.rows.map(r=>[r.groupId,r.groupName])))return 'تعديل مجموعات المناوبات';
    return 'تعديل الأشخاص أو الدورات';
@@ -2176,7 +2407,7 @@ const previousRender=render;render=function(){const result=previousRender.apply(
 </script>
 
 <script>
-/* دورات متعددة لكل موظف، دون تكرار صف الموظف أو فقد الغياب. */
+/* دورات متعددة لكل موظف، دون تكرار صف الموظف أو فقد الإجازات. */
 (()=>{
  const max='9999-12-31';
  const hit=(a,b)=>a.cs<=(b.ce||max)&&b.cs<=(a.ce||max);
@@ -2187,7 +2418,7 @@ const previousRender=render;render=function(){const result=previousRender.apply(
  const copy=p=>({...p,cycle:[...p.cycle]});
  function put(r,periods){storeCyclePeriods(r,periods);}
  function conflicts(rows,p,editing){return rows.flatMap(r=>cyclePeriods(r).filter(x=>!(editing&&x.cs===editing)&&hit(x,p)).map(x=>({r,x})));}
- function conflictHTML(hits,p){return `<div class="t">⚠️ يوجد تعارض مع دورة مناوبات سابقة</div><p>الفترة الجديدة: ${range(p)}</p><p>الدورة: ${esc(label(p))}</p><p>📝 الملاحظات الجديدة: ${note(p)}</p>${hits.map(({r,x})=>`<div class="ab" style="display:block"><b>${esc(nameOf(r))} — ${esc(x.groupId?(x.groupName||'مجموعة مناوبات'):'دورة فردية')}</b><div>${esc(label(x))}</div><div>${range(x)}</div><div>📝 ملاحظات الدورة: ${note(x)}</div>${r.abs.filter(a=>a.from<=(p.ce||max)&&a.to>=p.cs&&a.from<=(x.ce||max)&&a.to>=x.cs).map(a=>`<div>${esc(a.type)} — ${esc(a.from)} ← ${esc(a.to)}<br>📝 ملاحظات الغياب: ${esc(absenceNote(a)||'لا توجد ملاحظات')}</div>`).join('')}</div>`).join('')}<p class="hint">لم تتغير أي بيانات. اختر فترة لا تتداخل مع دورة أخرى.</p>`;}
+ function conflictHTML(hits,p){return `<div class="t">⚠️ يوجد تعارض مع دورة مناوبات سابقة</div><p>الفترة الجديدة: ${range(p)}</p><p>الدورة: ${esc(label(p))}</p><p>📝 الملاحظات الجديدة: ${note(p)}</p>${hits.map(({r,x})=>`<div class="ab" style="display:block"><b>${esc(nameOf(r))} — ${esc(x.groupId?(x.groupName||'مجموعة مناوبات'):'دورة فردية')}</b><div>${esc(label(x))}</div><div>${range(x)}</div><div>📝 ملاحظات الدورة: ${note(x)}</div>${r.abs.filter(a=>a.from<=(p.ce||max)&&a.to>=p.cs&&a.from<=(x.ce||max)&&a.to>=x.cs).map(a=>`<div>${esc(a.type)} — ${esc(a.from)} ← ${esc(a.to)}<br>📝 ملاحظات الإجازات: ${esc(absenceNote(a)||'لا توجد ملاحظات')}</div>`).join('')}</div>`).join('')}<p class="hint">لم تتغير أي بيانات. اختر فترة لا تتداخل مع دورة أخرى.</p>`;}
  function warn(hits,p,back){$('mbox').className='wide';$('mbox').innerHTML=conflictHTML(hits,p)+'<button class="btn p opt" id="cycleBack">تعديل التواريخ</button><button class="btn opt" onclick="closeMenu()">إلغاء</button>';$('cycleBack').onclick=back;$('menu').classList.add('on');}
  function ask(rows,editing='',draft=null,placeholder=null,groupPeriod=null){
   if(!rows.length||rows.some(r=>!S.rows.includes(r)))return;
@@ -2452,6 +2683,7 @@ universalMenuObserver.observe($('menu'),{attributes:true,attributeFilter:['class
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&$('menu').classList.contains('on')){e.preventDefault();closeMenu();}});
 $('mbox').setAttribute('role','dialog');$('mbox').setAttribute('aria-modal','true');
 renderPersons();if($('menu').classList.contains('on'))arrangeModal();
+requestAnimationFrame(()=>requestAnimationFrame(()=>jumpToToday(false)));
 const quickPanel=$('quickNavPanel');
 if(quickPanel){
  const oldHeading=quickPanel.querySelector('b'),heading=document.createElement('div');heading.className='quick-nav-heading';
