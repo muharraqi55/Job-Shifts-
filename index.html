@@ -587,14 +587,27 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
  body.stable-print-preview{overflow:hidden!important}
  body.stable-print-preview #reportPrint{display:block!important;position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:10001;background:#dee5ef;color:#111;padding:0 10px 20px;direction:rtl}
  body.stable-print-preview #app{visibility:hidden!important}
- .stable-print-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;margin:0 -10px 12px;background:var(--card);color:var(--fg);padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));box-shadow:0 2px 12px #0003}
+ .stable-print-toolbar{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:2;margin:0 -10px 12px;background:var(--card);color:var(--fg);padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));box-shadow:0 2px 12px #0003}
+ .stable-print-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .stable-print-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:17px;min-width:0}
+ .stable-print-title small{color:var(--mut);font-size:12px}
+ #stablePrintClose.stable-print-return{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#f8bc3d!important;color:#302100!important;border:2px solid #e2a329!important;border-radius:12px;font-weight:900;box-shadow:0 0 0 3px #f8bc3d35,0 3px 13px #d59a2359;padding:8px 15px;animation:print-return-glow 2.4s ease-in-out infinite}
+ #stablePrintClose.stable-print-return span{font-size:19px;line-height:1}
+ #stablePrintClose.stable-print-return:hover,#stablePrintClose.stable-print-return:focus-visible{background:#ffd875!important;outline:2px solid #b57606;outline-offset:3px}
+ @keyframes print-return-glow{0%,100%{box-shadow:0 0 0 2px #f8bc3d40,0 2px 9px #d59a2359}50%{box-shadow:0 0 0 5px #f8bc3d55,0 4px 18px #d59a2390}}
+ @media (prefers-reduced-motion:reduce){#stablePrintClose.stable-print-return{animation:none}}
  .stable-print-actions{display:flex;flex-wrap:wrap;gap:6px}
- .stable-print-toolbar small:not(:empty){flex-basis:100%;color:var(--mut)}
- .stable-print-document{width:100%;max-width:1100px;margin:auto;background:white;color:#111;box-shadow:0 3px 18px #1232}
- .stable-print-document.portrait{max-width:760px}
+ .stable-print-actions .btn{min-height:42px}
+ .stable-print-toolbar [hidden],.stable-print-toolbar small:empty{display:none!important}
+ .stable-print-toolbar #stablePrintMessage,.stable-print-hint{color:var(--mut);font-size:12px;line-height:1.45}
+ .stable-print-viewport{width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ .stable-print-stage{position:relative;width:var(--stage-width,100%);height:var(--stage-height,1px);margin-inline:auto;overflow:hidden;background:white}
+ .stable-print-document{position:absolute;top:0;right:0;width:var(--paper-width,1060px);max-width:none;margin:0;background:white;color:#111;transform:scale(var(--paper-scale,1));transform-origin:top right}
  .stable-print-document .report-page{padding:12px 8px}
- .print-ready-layout .merged-print-table th,.print-ready-layout .merged-print-table td{font-size:clamp(7px,1vw,11px)!important;padding:4px 2px!important;line-height:1.25;white-space:normal!important;overflow-wrap:anywhere!important}
- .print-ready-layout .merged-print-table th.name{width:auto!important;min-width:0!important;white-space:normal!important}
+ #reportPrint .stable-print-document .report-page h2{font-size:18px!important;line-height:1.35;margin:0 0 12px}
+ #reportPrint .stable-print-document .report-page h3{font-size:14px!important;margin:12px 0 6px}
+ .print-ready-layout .merged-print-table th,.print-ready-layout .merged-print-table td{font-size:11px!important;padding:4px 2px!important;line-height:1.3;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+ .print-ready-layout .merged-print-table th.name{width:auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
  .print-ready-layout .merged-print-table .temporary-duty-label{white-space:normal!important}
  .print-ready-layout .merged-print-table tr.d th{background:#b8c4e6;color:#181818}
  .print-ready-layout .merged-print-table th.wk{background:#c4c4c4;color:#181818}
@@ -603,7 +616,13 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
  .pdf-progress-cover{position:fixed;inset:0;z-index:100000;background:#000d;color:#fff;display:grid;place-items:center}
  .filtered-cases-report{overflow:auto}
  .filtered-cases-report table{min-width:650px}
- @media(max-width:600px){.stable-print-toolbar{align-items:flex-start}.stable-print-toolbar b{flex-basis:100%}.stable-print-actions .btn{font-size:12px;padding:8px;min-height:37px}}
+ @media(max-width:600px){
+  .stable-print-toolbar{gap:9px;padding-block:10px}
+  .stable-print-title{font-size:15px;flex-direction:column;align-items:flex-start;gap:2px}
+  #stablePrintClose.stable-print-return{font-size:13px;padding-inline:10px}
+  .stable-print-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .stable-print-actions .btn{font-size:12px;padding:7px 4px;min-height:40px;text-align:center}
+ }
 }
 .report-filter-label{text-align:center;font-size:12px;color:#333}
 .filtered-cases-table th:nth-child(1){width:4%}
@@ -613,6 +632,13 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
 .filtered-cases-table td:last-child{white-space:pre-wrap!important;overflow-wrap:anywhere!important;text-align:right}
 @media print{
  .today-toolbar,.stable-print-toolbar{display:none!important}
+ .stable-print-viewport,.stable-print-stage{display:block!important;position:static!important;width:100%!important;height:auto!important;max-width:none!important;margin:0!important;overflow:visible!important;transform:none!important}
+ .stable-print-document{position:static!important;transform:none!important;height:auto!important}
+ body.direct-cases-print #reportPrint{display:block!important;position:static!important;width:100%!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important}
+ .direct-cases-document .filtered-cases-report{overflow:visible!important}
+ .direct-cases-document .filtered-cases-table{width:100%!important;min-width:0!important}
+ .direct-cases-document .filtered-cases-table thead{display:table-header-group}
+ .direct-cases-document .filtered-cases-table tr{break-inside:avoid;page-break-inside:avoid}
  body.stable-print-preview{overflow:visible!important}
  body.stable-print-preview #app{display:none!important}
  body.stable-print-preview #reportPrint{position:static!important;inset:auto!important;display:block!important;overflow:visible!important;width:100%!important;height:auto!important;max-width:none!important;padding:0!important;margin:0!important}
@@ -620,7 +646,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
  .stable-print-document .merged-print-table{width:100%!important;table-layout:fixed!important}
  .stable-print-document .merged-print-table th,.stable-print-document .merged-print-table td,.stable-print-document .temporary-duty-label{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;min-width:0!important;position:static!important}
  #reportPrint .stable-print-document .merged-print-table th.name{width:auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
- #reportPrint .stable-print-document .merged-print-table thead th:not(.name),#reportPrint .stable-print-document .merged-print-table td.merged-day{white-space:normal!important;overflow-wrap:anywhere!important}
+ #reportPrint .stable-print-document .merged-print-table thead th:not(.name),#reportPrint .stable-print-document .merged-print-table td.merged-day{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
  .stable-print-document .merged-print-block{break-inside:avoid;page-break-inside:avoid}
  .stable-print-document .report-page h2{font-size:14px!important}
  .stable-print-document .filtered-cases-table{width:100%!important;min-width:0!important}
@@ -1547,6 +1573,7 @@ function personScheduleAsk(){
  $('mbox').className='';$('mbox').innerHTML=`<div class="t">طباعة جدول موظف محدد</div><label class="f">الموظف<select id="psPerson">${options}</select></label><label class="f">من تاريخ<input id="psFrom" type="date" value="${esc(S.start)}"></label><label class="f">إلى تاريخ<input id="psTo" type="date" value="${esc(S.end)}"></label><button class="btn opt" onclick="personSchedulePrint()">🖨 طباعة</button><button class="btn opt" onclick="askOpt('print')">رجوع</button>`;
 }
 function personSchedulePrint(){
+ clearDirectCasesPrint();
  const r=S.rows[Number($('psPerson').value)],f=$('psFrom').value,t=$('psTo').value;
  if(!r||!f||!t||t<f||!Number.isFinite(ms(f))||!Number.isFinite(ms(t))||!scheduleRowVisible(r,f,t))return alert('حدد الموظف والفترة الصحيحة');
  const count=(ms(t)-ms(f))/DAY+1;if(count>3660)return alert('اختر فترة لا تتجاوز 3660 يوماً');
@@ -1625,7 +1652,7 @@ else if(kind==='swaplog'){const rows=swapReportRows(),headers=['الموظف ا�
 else if(kind==='archive')page('أرشيف الأشهر',reportTable(['م','الفترة','البداية','النهاية','تاريخ الحفظ','عدد الأشخاص'],S.archive.map((a,i)=>[i+1,a.label,a.start,a.end,a.saved,a.rows.length])));
 else {const src=$('t'),count=src.rows[0].cells.length-1,groups=Math.ceil(count/16),size=Math.ceil(count/groups);for(let g=0;g<groups;g+=2){let content='';if(g===0&&wr&&$('ref').style.display!=='none')content+='<div class="ref">'+$('ref').innerHTML+'</div>';for(let j=g;j<Math.min(g+2,groups);j++){const from=j*size+1,to=Math.min(count,(j+1)*size),t=src.cloneNode(true);t.removeAttribute('id');for(const row of t.rows){for(let k=row.cells.length-1;k>=1;k--)if(k<from||k>to)row.deleteCell(k);}t.querySelectorAll('[onclick]').forEach(x=>x.removeAttribute('onclick'));t.querySelectorAll('.warn,.sw').forEach(x=>x.classList.remove('warn','sw'));content+='<h3>'+iso(ms(S.start)+(from-1)*DAY)+' — '+iso(ms(S.start)+(to-1)*DAY)+'</h3>'+t.outerHTML;}page('جدول المناوبات — '+period,content);}}
 return root;}
-function printReport(kind,wr=true){let el=$('reportPrint');if(!el){el=document.createElement('div');el.id='reportPrint';document.body.appendChild(el);}el.replaceChildren(buildReport(kind,wr));document.body.classList.add('report-mode');const clean=()=>document.body.classList.remove('report-mode');window.addEventListener('afterprint',clean,{once:true});try{window.print()}catch(e){clean();say('الطباعة غير مدعومة في هذا العرض');}}
+function printReport(kind,wr=true){clearDirectCasesPrint();let el=$('reportPrint');if(!el){el=document.createElement('div');el.id='reportPrint';document.body.appendChild(el);}el.replaceChildren(buildReport(kind,wr));document.body.classList.add('report-mode');const clean=()=>document.body.classList.remove('report-mode');window.addEventListener('afterprint',clean,{once:true});try{window.print()}catch(e){clean();say('الطباعة غير مدعومة في هذا العرض');}}
 printDir=function(){closeMenu();printReport('dir')};doPrint=function(wr){printReport('schedule',wr)};
 async function loadLib(test,urls){if(test())return;for(const url of urls){try{await new Promise((ok,no)=>{const el=document.createElement('script');el.src=url;el.onload=ok;el.onerror=no;document.head.appendChild(el);});if(test())return;}catch(e){}}throw Error('تعذر تحميل المكتبة');}
 makePdf=async function(wr){await loadLib(()=>window.html2canvas,['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js']);await loadLib(()=>window.jspdf,['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js']);const root=buildReport('schedule',wr);root.style.cssText='position:absolute;top:0;left:0;width:1060px;z-index:99999;background:white;';document.body.appendChild(root);const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#000e;color:white;display:grid;place-items:center';overlay.textContent='جاري إنشاء PDF…';document.body.appendChild(overlay);const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});let first=true;try{for(const page of root.children){const cv=await html2canvas(page,{scale:2,backgroundColor:'#fff',windowWidth:1100});const w=281,h=cv.height*w/cv.width;const ratio=Math.min(1,194/h);if(!first)doc.addPage();first=false;doc.addImage(cv.toDataURL('image/png'),'PNG',(297-w*ratio)/2,8,w*ratio,h*ratio);}}finally{root.remove();overlay.remove();}return doc.output('blob');};
@@ -1762,6 +1789,7 @@ function absencePrintRanges(r,t,monthMatch,full,includeNotes=true){
 }
 function absencePrintDayLabel(n){return n+' '+(n>=3&&n<=10?'أيام':'يوم');}
 function absencePrintRun(grouped=false){
+ clearDirectCasesPrint();
  const includeNotes=$('absPrintNotes')?.checked!==false,full=$('absPrintRange').value==='full',mode=grouped?$('absPrintGroup').value:'normal',groups=mode==='both'?['inside','outside']:[mode];
  const types=Array.from(document.querySelectorAll('.absPrintType:checked'),x=>Object.keys(T)[+x.value]),person=$('absPrintPerson').value;
  const selected=Array.from(document.querySelectorAll('.absPrintMonth:checked'),x=>({year:+x.dataset.year,month:+x.value})).filter(x=>Number.isInteger(x.year)&&x.year>=1900&&x.year<=9999&&x.month>=1&&x.month<=12).sort((a,b)=>a.year-b.year||a.month-b.month);
@@ -2059,7 +2087,42 @@ function printFilteredAbsCases(){
  const headers=['م','الموظف','النوع','من','إلى','عدد أيام الإجازة','الحالة','التنبيه','الملاحظات'];
  const rows=items.map(({r,i,a},n)=>[n+1,nm(r,i),a.type,a.from,a.to,absencePrintDayLabel((ms(a.to)-ms(a.from))/DAY+1),a.to<today?'منتهية':a.from<=today?'جارية':'قادمة',a.reminder?a.reminder.date+' '+a.reminder.time:'—',absenceNote(a)||'—']);
  page.innerHTML='<h2>طباعة حالات الإجازات</h2><p class="report-filter-label">'+esc(filters.join(' | '))+' — '+items.length+' سجل</p>'+reportTable(headers,rows,'filtered-cases-table');
- root.append(page);showStablePrintPreview(root,'landscape',null);printStableReport();
+ root.append(page);printCasesDirect(root);
+}
+
+
+// The filtered report stays hidden on screen; the print media rules reveal it only in native print.
+let directCasesJob=null;
+function clearDirectCasesPrint(job=directCasesJob){
+ if(!job||directCasesJob!==job)return;
+ directCasesJob=null;
+ window.removeEventListener('afterprint',job.after);
+ document.removeEventListener('pointerdown',job.resume,true);
+ document.removeEventListener('click',job.resume,true);
+ document.removeEventListener('keydown',job.resume,true);
+ job.style.remove();
+ document.body.classList.remove('direct-cases-print','report-mode');
+ if(job.target.firstElementChild===job.root)job.target.replaceChildren();
+}
+function printCasesDirect(root){
+ clearDirectCasesPrint();closeStablePrintPreview();closeMenu();
+ let target=$('reportPrint');if(!target){target=document.createElement('div');target.id='reportPrint';document.body.append(target);}
+ root.classList.add('direct-cases-document');
+ const style=document.createElement('style');style.textContent='@page{size:A4 landscape;margin:8mm}';document.head.append(style);
+ target.replaceChildren(root);
+ document.body.classList.add('report-mode','direct-cases-print');
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+ const job={target,root,style,resume:null,after:null,returned:false};directCasesJob=job;
+ // iOS can report afterprint early. Keep its hidden snapshot until the next real
+ // interaction rather than remove the printable DOM before the system captures it.
+ job.resume=e=>{if(job.returned&&e.isTrusted&&!window.matchMedia('print').matches)clearDirectCasesPrint(job);};
+ job.after=()=>{if(!ios)clearDirectCasesPrint(job);};
+ window.addEventListener('afterprint',job.after);
+ document.addEventListener('pointerdown',job.resume,true);
+ document.addEventListener('click',job.resume,true);
+ document.addEventListener('keydown',job.resume,true);
+ try{void target.offsetHeight;window.print();}catch(e){clearDirectCasesPrint(job);say('الطباعة غير متاحة في هذا المتصفح');}
+ finally{job.returned=true;}
 }
 
 // Build a print snapshot, restore the actual schedule immediately, and keep the snapshot
@@ -2097,23 +2160,54 @@ function openSchedulePrintPreview(mode,orientation){
 let stablePrintJob=null;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stablePrintJob&&!$('menu').classList.contains('on')){e.preventDefault();closeStablePrintPreview();}});
 function showStablePrintPreview(root,orientation,mode){
- closeStablePrintPreview();closeMenu();
+ clearDirectCasesPrint();closeStablePrintPreview();closeMenu();
  let target=$('reportPrint');if(!target){target=document.createElement('div');target.id='reportPrint';document.body.append(target);}
  const toolbar=document.createElement('div');toolbar.className='stable-print-toolbar noprint';
- toolbar.innerHTML='<b>معاينة الطباعة — '+(orientation==='portrait'?'عمودي':'أفقي')+'</b><div class="stable-print-actions"><button class="btn p" type="button" id="stablePrintNow">🖨 طباعة</button>'+(mode?'<button class="btn" type="button" id="stablePrintRotate">تغيير الاتجاه</button><button class="btn" type="button" id="stablePrintPdf">PDF للطباعة</button>':'')+'<button class="btn" type="button" id="stablePrintClose">رجوع</button></div><small id="stablePrintMessage" role="status"></small>';
+ toolbar.innerHTML='<div class="stable-print-heading"><div class="stable-print-title"><b>معاينة الطباعة</b><small>'+ (orientation==='portrait'?'عمودي (A4)':'أفقي (A4)')+'</small></div><button class="btn stable-print-return" type="button" id="stablePrintClose" aria-label="رجوع إلى جدول المناوبات"><span aria-hidden="true">↩</span> رجوع للجدول</button></div><div class="stable-print-actions"><button class="btn p" type="button" id="stablePrintNow">🖨 طباعة</button>'+(mode?'<button class="btn" type="button" id="stablePrintRotate">تغيير الاتجاه</button><button class="btn" type="button" id="stablePrintPdf">PDF للطباعة</button><button class="btn stable-print-zoom" type="button" id="stablePrintZoom" aria-pressed="false" hidden>🔍 تكبير للقراءة</button>':'')+'</div><small id="stablePrintMessage" role="status"></small><small class="stable-print-hint" id="stablePrintHint" hidden></small>';
  root.classList.add('stable-print-document',orientation);
  const style=document.createElement('style');style.id='stablePrintPage';style.textContent='@page{size:A4 '+orientation+';margin:8mm}';document.head.append(style);
- stablePrintJob={root,orientation,mode,style};
- target.replaceChildren(toolbar,root);
+ const viewport=document.createElement('div');viewport.className='stable-print-viewport';viewport.setAttribute('role','region');viewport.setAttribute('aria-label','عرض ورقة الطباعة');
+ const stage=document.createElement('div');stage.className='stable-print-stage';stage.append(root);viewport.append(stage);
+ const job={root,orientation,mode,style,viewport,stage,zoomed:false,observer:null,onResize:null};
+ stablePrintJob=job;
+ target.replaceChildren(toolbar,viewport);
  document.body.classList.add('report-mode','stable-print-preview');
  $('stablePrintNow').onclick=printStableReport;
  $('stablePrintClose').onclick=closeStablePrintPreview;
- if(mode){$('stablePrintRotate').onclick=()=>openSchedulePrintPreview(mode,orientation==='portrait'?'landscape':'portrait');$('stablePrintPdf').onclick=()=>saveStablePrintPdf();}
- target.scrollTop=0;
+ if(mode){
+  $('stablePrintRotate').onclick=()=>openSchedulePrintPreview(mode,orientation==='portrait'?'landscape':'portrait');
+  $('stablePrintPdf').onclick=()=>saveStablePrintPdf();
+  $('stablePrintZoom').onclick=()=>{job.zoomed=!job.zoomed;layoutStablePrint(job);viewport.scrollLeft=0;};
+ }
+ job.onResize=()=>layoutStablePrint(job);
+ window.addEventListener('resize',job.onResize);
+ if(typeof ResizeObserver==='function'){job.observer=new ResizeObserver(job.onResize);job.observer.observe(viewport);job.observer.observe(root);}
+ layoutStablePrint(job);
+ target.scrollTop=0;viewport.scrollLeft=0;
+}
+function stablePaperMetrics(available,orientation,zoomed=false){
+ const width=orientation==='portrait'?760:1060;
+ const scale=zoomed?1:Math.min(1,Math.max(1,available)/width);
+ return {width,scale,canZoom:available<width};
+}
+function layoutStablePrint(job){
+ if(stablePrintJob!==job||window.matchMedia('print').matches)return;
+ const available=job.viewport.clientWidth;if(!available)return;
+ const metrics=stablePaperMetrics(available,job.orientation,job.zoomed);
+ if(!metrics.canZoom)job.zoomed=false;
+ if(job.zoomed)job.viewport.tabIndex=0;else job.viewport.removeAttribute('tabindex');
+ job.root.style.setProperty('--paper-width',metrics.width+'px');
+ job.root.style.setProperty('--paper-scale',String(metrics.scale));
+ job.stage.style.setProperty('--stage-width',Math.floor(metrics.width*metrics.scale)+'px');
+ job.stage.style.setProperty('--stage-height',Math.ceil(job.root.offsetHeight*metrics.scale)+'px');
+ const zoom=$('stablePrintZoom'),hint=$('stablePrintHint');
+ if(zoom){zoom.hidden=!metrics.canZoom;zoom.setAttribute('aria-pressed',String(job.zoomed));zoom.textContent=job.zoomed?'↙ ملاءمة الشاشة':'🔍 تكبير للقراءة';}
+ hint.hidden=!metrics.canZoom;hint.textContent=job.zoomed?'اسحب الورقة أفقياً لعرض الأعمدة، أو اختر ملاءمة الشاشة.':'الورقة كاملة دون ضغط الأعمدة. اختر تكبير للقراءة عند الحاجة.';
 }
 function closeStablePrintPreview(){
  if(!stablePrintJob)return;
- stablePrintJob.style.remove();stablePrintJob=null;
+ const job=stablePrintJob;stablePrintJob=null;
+ job.style.remove();job.observer?.disconnect();window.removeEventListener('resize',job.onResize);
  document.body.classList.remove('report-mode','stable-print-preview');
  $('reportPrint')?.replaceChildren();
 }
