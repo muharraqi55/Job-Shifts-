@@ -655,18 +655,72 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
  #reportPrint .stable-print-document .filtered-cases-report{overflow:visible!important}
 }
 </style>
+
+<style id="sectionColorStyles">
+@media screen {
+ /* Scoped to UI only; never change the worksheet's fixed --t-* colors. */
+ :root:is([data-section-colors="auto"],[data-section-colors="custom"]) #inner [data-section-color] {
+  --card:var(--section-bg);--fg:var(--section-ink);--mut:var(--section-muted);
+  --bd:var(--section-border);--acc:var(--section-accent);--inp:var(--section-field);
+  --sub:var(--section-sub);--field-edge:var(--section-edge);
+  --popup:var(--section-field);--popup-edge:var(--section-edge);
+  --option:var(--section-field);--option-edge:var(--section-edge);
+  --option-hover:var(--section-hover);--picked:var(--section-sub);--picked-ink:var(--section-ink);
+  --picked-edge:var(--section-accent);--focus:var(--section-accent);--danger:var(--section-danger);
+  color-scheme:var(--section-scheme);
+  color:var(--fg);background:var(--card);border-color:var(--bd);
+ }
+ :root:is([data-section-colors="auto"],[data-section-colors="custom"]) #inner>.card[data-section-color] {
+  border-inline-start:5px solid var(--section-accent);
+ }
+ :root:is([data-section-colors="auto"],[data-section-colors="custom"]) #inner .premium-kpi[data-section-color] {
+  border-top:4px solid var(--section-accent);
+ }
+ :root:is([data-section-colors="auto"],[data-section-colors="custom"]) #inner [data-section-color] .group-delete-action {
+  color:var(--danger);border-color:var(--danger)
+ }
+ #sectionColorButton{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+ #sectionColorModeText{font-size:11px;font-weight:600;line-height:1.6;padding:1px 6px;border:1px solid var(--bd);border-radius:6px;color:var(--fg);background:var(--sub)}
+ #mbox.section-color-dialog fieldset{margin:0 0 13px;padding:0;border:0;min-width:0}
+ #mbox.section-color-dialog legend{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--mut)}
+ #mbox.section-color-dialog [hidden]{display:none!important}
+ .sc-mode-list{display:grid;gap:7px}
+ .sc-mode-option{display:flex;align-items:center;gap:10px;border:1px solid var(--field-edge);border-radius:11px;background:var(--inp);padding:10px;cursor:pointer;min-height:54px}
+ .sc-mode-option:has(input:checked){border:2px solid var(--acc);padding:9px;background:var(--picked)}
+ .sc-mode-option input,.sc-theme-tabs input{margin:0;flex:none;accent-color:var(--primary);width:18px;height:18px}
+ .sc-mode-option strong,.sc-mode-option small{display:block}
+ .sc-mode-option strong{font-size:14px}
+ .sc-mode-option small{font-size:12px;color:var(--fg);line-height:1.6;margin-top:3px}
+ .sc-theme-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .sc-theme-tabs label{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--field-edge);border-radius:9px;color:var(--fg);background:var(--inp);padding:10px;cursor:pointer;font-weight:600}
+ .sc-theme-tabs label:has(input:checked){border-color:var(--acc);background:var(--picked);outline:1px solid var(--acc)}
+ .sc-custom-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+ .sc-custom-heading .btn{font-size:12px}
+ .sc-color-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+ .sc-color-row{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--sc-preview);color:var(--sc-ink)}
+ .sc-color-name{font-size:13px;line-height:1.5;flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+ .sc-color-value{display:block;font-size:11px;font-family:monospace;opacity:.92;margin-top:3px;direction:ltr;text-align:right}
+ #mbox .sc-color-row input[type="color"]{width:49px;min-width:49px;height:42px;padding:3px;flex:none;border:1px solid var(--sc-ink);border-radius:8px;background:var(--sc-preview);cursor:pointer}
+ .sc-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .sc-preview-chip{padding:9px;line-height:1.5;min-height:44px;font-size:12px;font-weight:700;border:1px solid var(--sc-edge);border-inline-start:4px solid var(--sc-accent);border-radius:8px;background:var(--sc-preview);color:var(--sc-ink)}
+ .sc-subtitle{font-weight:700;font-size:13px;margin:12px 0 8px}
+ @media(min-width:540px){.sc-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:360px){.sc-preview-grid{grid-template-columns:1fr}}
+}
+@media print{#sectionColorButton{display:none!important}}
+</style>
 </head>
 <body>
 <div id="app"><div id="inner">
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="tools">
   <div class="top"><div class="logo">📅</div><div><h1>نظام إدارة المناوبات</h1><small>إدارة دورات الموظفين والإجازات</small></div></div>
   <div class="tools" id="tools"></div>
-  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" onclick="exportExcel()">📗 تصدير XLSX</button><button class="btn" style="color:#d81b4a" onclick="resetAsk()">🗑 حذف جميع البيانات</button></div><div id="st" role="status"></div>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" id="sectionColorButton" onclick="openSectionColors()">🎨 ألوان الحاويات <span id="sectionColorModeText">عادي</span></button><button class="btn" onclick="exportExcel()">📗 تصدير XLSX</button><button class="btn" style="color:#d81b4a" onclick="resetAsk()">🗑 حذف جميع البيانات</button></div><div id="st" role="status"></div>
 </div>
 
-<div class="premium-kpis noprint"><div class="premium-kpi"><span>إجمالي الموظفين</span><b id="pkPeople">—</b></div><div class="premium-kpi"><span>المكلفون بدورات</span><b id="pkRows">—</b></div><div class="premium-kpi"><span>الإجازات اليوم</span><b id="pkAbs">—</b></div><div class="premium-kpi"><span>الأشهر المؤرشفة</span><b id="pkArchive">—</b></div></div>
-<div class="card noprint">
+<div class="premium-kpis noprint"><div class="premium-kpi" data-section-color="kpi-employees"><span>إجمالي الموظفين</span><b id="pkPeople">—</b></div><div class="premium-kpi" data-section-color="kpi-cycles"><span>المكلفون بدورات</span><b id="pkRows">—</b></div><div class="premium-kpi" data-section-color="kpi-leave"><span>الإجازات اليوم</span><b id="pkAbs">—</b></div><div class="premium-kpi" data-section-color="kpi-archive"><span>الأشهر المؤرشفة</span><b id="pkArchive">—</b></div></div>
+<div class="card noprint" data-section-color="dates">
   <div class="dates">
     <label class="f">تاريخ بداية الجدول<input type="date" id="start"></label>
     <label class="f">تاريخ نهاية الجدول<input type="date" id="end"></label>
@@ -675,7 +729,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   <div class="hint">"الشهر التالي" يحفظ الشهر الحالي في الأرشيف ثم ينتقل، والدورات تكمل تلقائياً من تواريخ بدئها.</div>
 </div>
 
-<div class="card paper" id="cap">
+<div class="card paper" id="cap" data-section-color="schedule">
   <div class="ptitle" id="pt"></div><div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><label>عرض الجدول <select id="scheduleView" onchange="scheduleMode=this.value;renderTable()"><option value="both">المجموعات والمنفردون</option><option value="groups">المجموعات فقط</option><option value="single">جميع الموظفين (منفردون)</option></select></label></div>
   <div id="historyToolbar" class="noprint history-toolbar" aria-label="التراجع وإعادة العمليات"><button type="button" class="btn" id="histUndo" disabled title="تراجع (Ctrl/⌘ + Z)">↶ تراجع <span id="histUndoCount">0</span></button><button type="button" class="btn" id="histRedo" disabled title="إعادة (Ctrl/⌘ + Shift + Z)">↷ إعادة <span id="histRedoCount">0</span></button><button type="button" class="btn" id="histOpen">◷ سجل العمليات</button><small id="histHint" aria-live="polite">آخر 100 عملية خلال الجلسة الحالية</small></div>
   <div class="swap-tools noprint"><button type="button" class="btn p" onclick="toggleSwap()" id="swapTableBtn">↔ تبديل المناوبات</button><button type="button" class="btn" onclick="swapLogAsk()">📋 سجل التبديلات <span id="swapLogCount">0</span></button><small class="hint" id="swapTableHint">اللون والرقم نفسهما يربطان طرفي التبديل. اضغط العلامة للتفاصيل.</small></div>
@@ -685,7 +739,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   <div class="foot">تم إنشاء الموقع بواسطة <bdi dir="ltr">muharraqi</bdi> — جميع الحقوق محفوظة © <bdi dir="ltr">muharraqi</bdi></div>
 </div>
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="alerts">
   <details><summary id="alSum">⚠ تنبيه نقص المناوبات</summary>
     <div class="hint">الحد الأدنى لعدد الأشخاص في كل مناوبة يومياً (0 = بدون تنبيه). الأيام الناقصة يتلون تاريخها بالأحمر على الشاشة فقط.</div>
     <div class="fg3">
@@ -697,13 +751,13 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   </details>
 </div>
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="stats">
   <details><summary>📊 إحصائية الأشخاص (للفترة المعروضة)</summary><button class="btn" onclick="printReport('stats')">🖨 طباعة الإحصائية</button>
     <div class="dwrap"><table class="dtb sdt" id="stTbl"></table></div>
   </details>
 </div>
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="cycles">
   <details open><summary>👥 الأشخاص والدورات</summary>
     <div id="groupPanel"></div><div id="ord"></div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -714,7 +768,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   </details>
 </div>
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="leave">
   <details><summary>🩺 إجازات لعدة أيام (مرضية / وفاة / تعويضية / دورة تدريبية / سنوية)</summary>
     <div class="fg">
       <label class="f">الشخص<select id="ap"></select></label>
@@ -731,7 +785,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   </details>
 </div>
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="archive">
   <details><summary>🗂 أرشيف الأشهر</summary>
     <div style="margin-top:10px"><button class="btn p" onclick="archiveCurrent(false)">حفظ الفترة الحالية في الأرشيف</button> <button class="btn" onclick="printReport('archive')">🖨 طباعة الأرشيف</button></div>
     <div id="arList"></div>
@@ -739,7 +793,7 @@ select option,select optgroup{color:var(--fg);background-color:var(--card)}
   </details>
 </div>
 
-<div class="card noprint">
+<div class="card noprint" data-section-color="employees">
   <details open><summary>📇 قائمة الموظفين</summary>
     <div class="dwrap"><table class="dtb"><thead><tr><th>م</th><th>رقم التسلسل الموظف</th><th>الدرجات الوظيفية</th><th>الاسم</th><th>رقم الهاتف</th><th>الملاحظات</th><th></th></tr></thead><tbody id="dirEdit"></tbody></table></div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -1557,8 +1611,119 @@ function say(t){$('st').textContent=t}
 $('start').onchange=e=>{if(e.target.value){S.start=e.target.value;say('');render()}};
 $('end').onchange=e=>{if(e.target.value){S.end=e.target.value;say('');render()}};
 
+
+// Appearance only: the stored preference never modifies dates, shifts or leave data.
+const SECTION_COLOR_DEFS=[
+ ['tools','نظام إدارة المناوبات','#e7effb','#182e51','#315ab0','#a8c9ff'],
+ ['dates','تحديد فترة الجدول','#eee9fc','#30294e','#6544a9','#cfbaff'],
+ ['schedule','جدول المناوبات','#e2f2fa','#153344','#216485','#a1dcf4'],
+ ['alerts','تنبيه نقص المناوبات','#fff0d7','#45351d','#8b520a','#ffd68b'],
+ ['stats','إحصائية الأشخاص','#def5f1','#173a39','#137568','#9ce6d8'],
+ ['cycles','الأشخاص والدورات','#f1e6fc','#382750','#7641a8','#e0baff'],
+ ['leave','الإجازات لعدة أيام','#fce6ed','#47283b','#a43761','#ffbcda'],
+ ['archive','أرشيف الأشهر','#f3e7da','#3d3026','#855122','#f5cba4'],
+ ['employees','قائمة الموظفين','#e3f3e6','#1b3a2f','#256f40','#a8ecc0'],
+ ['kpi-employees','إجمالي الموظفين','#e3f3e6','#1b3a2f','#256f40','#a8ecc0'],
+ ['kpi-cycles','المكلفون بدورات','#f1e6fc','#382750','#7641a8','#e0baff'],
+ ['kpi-leave','الإجازات اليوم','#fce6ed','#47283b','#a43761','#ffbcda'],
+ ['kpi-archive','الأشهر المؤرشفة','#f3e7da','#3d3026','#855122','#f5cba4']
+];
+const SECTION_COLOR_LABELS={normal:'عادي',auto:'ألوان مقترحة',custom:'ألوان مخصصة'};
+const sectionValidColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+function sectionColorPrefs(raw=S.cardColors){
+ const out={mode:['normal','auto','custom'].includes(raw?.mode)?raw.mode:'normal',light:{},dark:{}};
+ for(const [key] of SECTION_COLOR_DEFS)for(const theme of ['light','dark']){
+  const v=raw?.[theme]?.[key];if(sectionValidColor(v))out[theme][key]=v.toLowerCase();
+ }
+ return out;
+}
+const sectionRGB=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+function sectionMix(a,b,t){const ar=sectionRGB(a),br=sectionRGB(b);return '#'+ar.map((x,i)=>Math.round(x+(br[i]-x)*t).toString(16).padStart(2,'0')).join('');}
+function sectionLum(hex){return sectionRGB(hex).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);}
+function sectionContrast(a,b){const x=sectionLum(a),y=sectionLum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function sectionColorTokens(bg,def){
+ const dark=sectionContrast(bg,'#ffffff')>=sectionContrast(bg,'#000000');
+ const base=dark?'#ffffff':'#000000',opposite=dark?'#000000':'#ffffff';
+ const candidate=dark?'#f4f7ff':'#17243a';
+ const ink=sectionContrast(bg,candidate)>=4.5?candidate:base;
+ const field=sectionMix(bg,opposite,.48),sub=sectionMix(bg,opposite,.22),hover=sectionMix(bg,opposite,.32);
+ const surfaceContrast=c=>Math.min(...[bg,field,sub,hover].map(s=>sectionContrast(s,c)));
+ const readable=c=>surfaceContrast(c)>=4.5?c:ink;
+ const accent=readable(def[dark?5:4]),muted=readable(sectionMix(bg,ink,.83));
+ const borderCandidate=sectionMix(bg,ink,.43),edgeCandidate=sectionMix(field,ink,.57);
+ const border=sectionContrast(bg,borderCandidate)>=3?borderCandidate:ink;
+ const edge=sectionContrast(field,edgeCandidate)>=3?edgeCandidate:ink;
+ return {bg,ink,muted,border,accent,field,sub,edge,hover,danger:readable(dark?'#ffc5d0':'#a12442'),scheme:dark?'dark':'light'};
+}
+function sectionColorBackground(prefs,theme,def){
+ return prefs.mode==='custom'&&sectionValidColor(prefs[theme][def[0]])?prefs[theme][def[0]]:def[theme==='dark'?3:2];
+}
+function applySectionColors(){
+ const prefs=sectionColorPrefs(),theme=S.theme==='dark'?'dark':'light';
+ document.documentElement.dataset.sectionColors=prefs.mode;
+ for(const el of document.querySelectorAll('#inner [data-section-color]')){
+  const def=SECTION_COLOR_DEFS.find(x=>x[0]===el.dataset.sectionColor);
+  if(!def)continue;
+  const tokens=sectionColorTokens(sectionColorBackground(prefs,theme,def),def);
+  for(const [key,value] of Object.entries(tokens)){
+   if(prefs.mode==='normal')el.style.removeProperty('--section-'+key);
+   else el.style.setProperty('--section-'+key,value);
+  }
+ }
+ const mode=$('sectionColorModeText');if(mode)mode.textContent=SECTION_COLOR_LABELS[prefs.mode];
+}
+function openSectionColors(){
+ const draft=sectionColorPrefs();let editTheme=S.theme==='dark'?'dark':'light';
+ const currentTheme=editTheme,box=$('mbox');
+ box.className='wide section-color-dialog';
+ box.innerHTML=`<div class="t">🎨 ألوان الحاويات</div>
+  <fieldset><legend>طريقة العرض</legend><div class="sc-mode-list">
+   <label class="sc-mode-option"><input type="radio" name="sectionColorMode" value="normal"><span><strong>الوضع العادي</strong><small>اللون الموحد الأصلي حسب الثيم النهاري أو الليلي.</small></span></label>
+   <label class="sc-mode-option"><input type="radio" name="sectionColorMode" value="auto"><span><strong>ألوان مقترحة</strong><small>لون مميز لكل قسم، متناسق مع الثيم الحالي.</small></span></label>
+   <label class="sc-mode-option"><input type="radio" name="sectionColorMode" value="custom"><span><strong>ألوان مخصصة</strong><small>اختر خلفية كل حاوية بنفسك.</small></span></label>
+  </div></fieldset>
+  <div id="scAutoPreview" hidden><div class="sc-subtitle">معاينة الألوان المقترحة</div><div class="sc-preview-grid" id="scPreviewGrid"></div></div>
+  <div id="scCustom" hidden>
+   <fieldset><legend>تخصيص ألوان الثيم</legend><div class="sc-theme-tabs">
+    <label><input type="radio" name="sectionColorTheme" value="light"> ☀ نهاري</label>
+    <label><input type="radio" name="sectionColorTheme" value="dark"> ☾ ليلي</label>
+   </div></fieldset>
+   <div class="sc-custom-heading"><strong>ألوان الحاويات</strong><button type="button" class="btn s" id="scResetColors">استعادة الألوان المقترحة</button></div>
+   <div class="sc-color-grid" id="scColorGrid"></div>
+  </div>
+  <button type="button" class="btn p opt" id="sectionColorsSave">حفظ</button>
+  <button type="button" class="btn opt" id="sectionColorsCancel">إلغاء</button>`;
+ function decorate(el,def,bg){const t=sectionColorTokens(bg,def);el.style.setProperty('--sc-preview',bg);el.style.setProperty('--sc-ink',t.ink);el.style.setProperty('--sc-edge',t.border);el.style.setProperty('--sc-accent',t.accent);}
+ function draw(){
+  $('scCustom').hidden=draft.mode!=='custom';$('scAutoPreview').hidden=draft.mode!=='auto';
+  if(draft.mode==='auto'){
+   const grid=$('scPreviewGrid');grid.replaceChildren();
+   for(const def of SECTION_COLOR_DEFS.slice(0,9)){const chip=document.createElement('div');chip.className='sc-preview-chip';chip.textContent=def[1];decorate(chip,def,sectionColorBackground(draft,currentTheme,def));grid.append(chip);}
+  }
+  if(draft.mode!=='custom')return;
+  const grid=$('scColorGrid');grid.replaceChildren();
+  for(const def of SECTION_COLOR_DEFS){
+   const row=document.createElement('label');row.className='sc-color-row';
+   const name=document.createElement('span');name.className='sc-color-name';name.textContent=def[1];
+   const value=document.createElement('small');value.className='sc-color-value';name.append(value);
+   const input=document.createElement('input');input.type='color';input.setAttribute('aria-label','لون '+def[1]);
+   input.value=sectionColorBackground(draft,editTheme,def);
+   const preview=()=>{value.textContent=input.value.toUpperCase();decorate(row,def,input.value);};
+   const change=()=>{draft[editTheme][def[0]]=input.value;preview();};
+   input.addEventListener('input',change);input.addEventListener('change',change);
+   preview();row.append(name,input);grid.append(row);
+  }
+ }
+ box.querySelectorAll('input[name="sectionColorMode"]').forEach(input=>{input.checked=input.value===draft.mode;input.onchange=()=>{if(input.checked){draft.mode=input.value;draw();}};});
+ box.querySelectorAll('input[name="sectionColorTheme"]').forEach(input=>{input.checked=input.value===editTheme;input.onchange=()=>{if(input.checked){editTheme=input.value;draw();}};});
+ $('scResetColors').onclick=()=>{draft[editTheme]={};draw();};
+ $('sectionColorsSave').onclick=()=>{S.cardColors=sectionColorPrefs(draft);applySectionColors();save();closeMenu();say('تم حفظ ألوان الحاويات');};
+ $('sectionColorsCancel').onclick=()=>closeMenu();
+ draw();$('menu').classList.add('on');
+}
+
 function isDark(){return document.documentElement.dataset.theme==='dark'}
-function applyTheme(){document.documentElement.dataset.theme=S.theme;
+function applyTheme(){document.documentElement.dataset.theme=S.theme;applySectionColors();
   $('thb').innerHTML='<svg viewBox="0 0 24 24">'+(isDark()?IC.sun:IC.moon)+'</svg><span>'+(isDark()?'نهاري':'ليلي')+'</span>'}
 function toggleTheme(){S.theme=isDark()?'light':'dark';applyTheme();save()}
 function toggleRot(){const on=document.body.classList.toggle('land');$('rob').querySelector('span').textContent=on?'عمودي':'تدوير'}
@@ -2454,7 +2619,7 @@ const previousRender=render;render=function(){const result=previousRender.apply(
 (()=>{
  const LIMIT=100, past=[],future=[];let restoring=false;
  const snapshot=()=>JSON.stringify(S);
- const dataKey=raw=>{const {start,end,theme,...data}=JSON.parse(raw);return JSON.stringify(data);};
+ const dataKey=raw=>{const {start,end,theme,cardColors,...data}=JSON.parse(raw);return JSON.stringify(data);};
  let baseline=snapshot(),baselineKey=dataKey(baseline);
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const countAbs=x=>(x.rows||[]).reduce((n,r)=>n+(r.abs||[]).length,0);
@@ -2484,7 +2649,7 @@ const previousRender=render;render=function(){const result=previousRender.apply(
  };
  function restore(raw){
   restoring=true;
-  try{const theme=S.theme;closeMenu();cancelAbsEdit();hideAbsSaved();cal=null;swap.on=false;swap.first=null;updSwap();S=JSON.parse(raw);S.theme=theme;norm();applyTheme();render();annualDraw();remFields();}
+  try{const theme=S.theme,cardColors=S.cardColors;closeMenu();cancelAbsEdit();hideAbsSaved();cal=null;swap.on=false;swap.first=null;updSwap();S=JSON.parse(raw);S.theme=theme;if(cardColors)S.cardColors=cardColors;else delete S.cardColors;norm();applyTheme();render();annualDraw();remFields();}
   finally{restoring=false;baseline=snapshot();baselineKey=dataKey(baseline);update();}
  }
  function undo(){if(!past.length)return;const e=past.pop();future.push(e);restore(e.before);say('تم التراجع: '+e.label);}
